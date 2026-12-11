@@ -5,7 +5,7 @@
     // once to keep contact queries cheap even on mobile and interpolate the drawn triangles.
     const terrainGridOrigin=-218,terrainGridSize=147,terrainGrid=new Float64Array(terrainGridSize*terrainGridSize);
     for(let i=0;i<terrainGridSize;i++)for(let j=0;j<terrainGridSize;j++)terrainGrid[i*terrainGridSize+j]=h(terrainGridOrigin+i*3,terrainGridOrigin+j*3);
-    function terrainHeight(x,z){
+    /*@MARK ww:tgrid1*/function terrainHeight(x,z){
         let u=(x-terrainGridOrigin)/3,v=(z-terrainGridOrigin)/3,i=Math.floor(u),j=Math.floor(v);
         if(i<0||j<0||i>=terrainGridSize-1||j>=terrainGridSize-1)return h(x,z);
         u-=i;v-=j;let k=i*terrainGridSize+j,a=terrainGrid[k],b=terrainGrid[k+terrainGridSize],c=terrainGrid[k+1],d=terrainGrid[k+terrainGridSize+1];

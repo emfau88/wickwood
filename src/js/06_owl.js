@@ -52,4 +52,4 @@
         }
         const lids=new Mesh();lids.smoothEll=true;for(let s of [-1,1])ell(lids,[s*.22,.11,-.541],[.123,.133,.037],plum,0,14,7);return { body, head, tail, wingParts,lids,feet };
     }
-    const { body, head, tail, wingParts,lids,feet } = createOwl();
+    const { body, head, tail, wingParts,lids,feet } = createOwl();/*@MARK ww:owl1 seed*/

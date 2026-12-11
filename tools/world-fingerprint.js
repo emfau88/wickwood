@@ -42,8 +42,9 @@ const gl = (() => {
 
 const __n = { calls: 0, seeds: {}, randCalls: {}, mark(name) { this.seeds[name] = this.getSeed(); this.randCalls[name] = this.calls; } };
 const t0 = process.hrtime.bigint();
-const out = new Function('gl', '__n', '"use strict";__n.getSeed=()=>seed;' + part +
-  ';__n.mark("effects");return {worldChunks,decoChunks,waterChunks,coll:worldData.coll,perches:worldData.perches,houses:worldData.houses};')(gl, __n);
+// window ist leer: die ruhenden Zeitmarken einer Auslieferung (window.__WW_TEST__===true&&...) bleiben aus.
+const out = new Function('gl', '__n', 'window', '"use strict";__n.getSeed=()=>seed;' + part +
+  ';__n.mark("effects");return {worldChunks,decoChunks,waterChunks,coll:worldData.coll,perches:worldData.perches,houses:worldData.houses};')(gl, __n, {});
 const ms = Number(process.hrtime.bigint() - t0) / 1e6;
 
 const fnv = () => { let h = 2166136261 >>> 0; return { add(u) { h = Math.imul(h ^ u, 16777619) >>> 0; }, get v() { return h.toString(16).padStart(8, '0'); } }; };

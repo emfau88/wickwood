@@ -307,5 +307,5 @@
         for(let j=0;j<7;j++){let a=1.05+j*.64;let pts=[];for(let k=0;k<8;k++){let level=k*1.35,r=4.8*(1-level/2.05*.047)+.11;pts.push([tx+Math.sin(a+.05*k)*r+.12*level/2.05,ty+level,tz-Math.cos(a+.05*k)*r+.09*level/2.05]);}tube(world,pts,pts.map((_,k)=>.15-.01*k),C('524a40'),5,0);}
         return { world, deco, sky, water, coll, perches, locations, river, riverY, lake, surface, h, houses, wheelMesh, wy2, tx, tz, ty, trunkR, home, nestFloor,nestX,nestZ,walkBranches };
     }
-    const worldData = createWorld();
+    /*@MARK ww:world0*/const worldData = createWorld();/*@MARK ww:world1 seed*/
     const { world, deco, sky, water, coll, perches, locations, river, riverY, lake, surface, h, houses, wheelMesh, wy2, tx, tz, ty, trunkR, home, nestFloor,nestX,nestZ,walkBranches } = worldData;

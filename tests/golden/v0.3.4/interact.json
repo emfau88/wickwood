@@ -338,5 +338,6 @@
   }
  ],
  "saveRaw": "{\"version\":1,\"items\":[{\"id\":\"key\",\"p\":[-7,-0.5755782925398732,-11],\"stored\":false,\"returned\":true},{\"id\":\"gem\",\"p\":[-27.155532155906304,14.241237232353617,36.49860934210991],\"stored\":true,\"returned\":false},{\"id\":\"feather\",\"p\":[-27.27,14.241237232353617,35.5],\"stored\":true,\"returned\":false},{\"id\":\"coin\",\"p\":[-40.74558491087142,-0.24357199197181073,-36.16850842073984],\"stored\":false,\"returned\":false},{\"id\":\"gem2\",\"p\":[-10.074807341359556,1.4752556037766338,-62.14113680506125],\"stored\":false,\"returned\":false}],\"foxCount\":0,\"returned\":1}",
+ "realtimeFrames": 0,
  "errs": []
 }

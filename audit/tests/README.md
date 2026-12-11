@@ -1,5 +1,7 @@
 # Testumgebung (Audit V0.3.2, Abnahme V0.3.4)
 
+Eingefrorener Stand. Ab dem Fundament werden die Tests in [`tests/`](../../tests/README.md) gepflegt (`npm test`).
+
 Voraussetzung: Node.js und Playwright mit Chromium (`npm i -g playwright` oder lokal `npm i playwright`).
 `lib.js` findet Playwright automatisch, lokal oder global.
 

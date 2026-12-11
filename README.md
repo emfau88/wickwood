@@ -52,7 +52,7 @@ audit/                    technischer, visueller und Gameplay-Audit von V0.3.2, 
 audit/tests/              automatisierte Tests mit Playwright (Kollision, Landen, Kamera, Leistung, Touch, V0.3.4-Abnahme, Welt-Hash)
 src/                      Quelltext in Teilen (HTML-Gerüst, CSS, 21 Skript-Abschnitte, Shader); siehe src/README.md
 tools/                    Build (build.js), Welt-Fingerabdruck ohne Browser, Prüfsummen der eingefrorenen Versionen
-tests/golden/v0.3.4/      Sollwerte von V0.3.4 für das Regressions-Gate
+tests/                    Regressions-Gate (npm test), Browser-Tests, Sollwerte von V0.3.4
 ARCHITEKTUR_PLAN.md       Plan für den Umbau zu Modulen (Fundament)
 experimente/look-test_v3/ Look-Varianten, Vergleichsbild, Build-Skript für V0.3.3
 ROADMAP.md                Plan bis V1.0
@@ -70,10 +70,10 @@ cd audit/tests && node t1_smoke.js && node t3_move.js && node t4_interact.js && 
 
 V0.3.3 neu erzeugen: `node experimente/look-test_v3/build_v0.3.3.js`
 
-Build und schnelle Prüfungen ohne Browser (im Repo-Wurzelordner):
+Build und Regressions-Gate ab dem Fundament (im Repo-Wurzelordner, siehe [`tests/README.md`](tests/README.md)):
 
 ```
-node tools/build.js --expect Wickwood_V0.3.4/wickwood_v0.3.4.html
-node tools/world-fingerprint.js dist/wickwood.html --expect tests/golden/v0.3.4/world.json
-node tools/check-frozen.js
+npm run build        # dist/wickwood.html
+npm run test:fast    # ohne Browser, etwa 2 s
+npm test             # alles, etwa 75 s
 ```

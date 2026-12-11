@@ -9,3 +9,5 @@ node_modules/
 *.log
 # build output (node tools/build.js)
 dist/
+# test output (node tests/run.js)
+tests/out/

@@ -7,18 +7,28 @@ Erstellt am 11.12.2026 mit Node 22.17.1, Playwright 1.60.0 und Chromium 148 (`--
 | Datei | erzeugt von | Inhalt |
 |---|---|---|
 | `world.json` | `node tools/world-fingerprint.js <datei> --expect tests/golden/v0.3.4/world.json` | Zufalls-Fingerabdruck (`seed` nach Welt, Eule, Glühwürmchen), Weltzahlen, Farb-Hash, Geometrie-Hash unter Node. Ohne Browser, unter 1 s |
-| `hash.json` | `audit/tests/t12_hash.js` | Geometrie-Hash `7269840d` und Farb-Hash `9b082672` aus dem GPU-Speicher, Weltzahlen, 0 Konsolenfehler |
-| `move.json` | `audit/tests/t3_move.js` | Flugbahnen: Kollision, Landen, Laufen, Abheben, Kamera (60 Hz, fester Zeitschritt) |
-| `interact.json` | `audit/tests/t4_interact.js` | Greifen, Nestanflug, Kamera-Routen, Spielstand |
-| `v034.json` | `audit/tests/t11_v034.js` | Abnahme V0.3.4: Gegenstände auf Hindernissen, Landeplätze, Tiefflug, Abheben, Reparatur alter Spielstände |
+| `hash.json` | `tests/browser/t12_hash.js` | Geometrie-Hash `7269840d` und Farb-Hash `9b082672` aus dem GPU-Speicher, Weltzahlen, 0 Konsolenfehler |
+| `move.json` | `tests/browser/t3_move.js` (wie `audit/tests/t3_move.js`) | Flugbahnen: Kollision, Landen, Laufen, Abheben, Kamera (60 Hz, fester Zeitschritt) |
+| `interact.json` | `tests/browser/t4_interact.js` | Greifen, Nestanflug, Kamera-Routen, Spielstand; dazu `realtimeFrames` (muss 0 sein, siehe unten) |
+| `v034.json` | `tests/browser/t11_v034.js` (wie `audit/tests/t11_v034.js`) | Abnahme V0.3.4: Gegenstände auf Hindernissen, Landeplätze, Tiefflug, Abheben, Reparatur alter Spielstände |
 
 ## Wiederholbarkeit
 
-Alle vier Browser-Ergebnisse wurden zweimal hintereinander erzeugt und waren beide Male Byte für Byte gleich.
-`move.json`, `interact.json` und `v034.json` sind außerdem Byte für Byte gleich mit `bewegung_v034.json`,
-`interaktion_v034.json` und `abnahme_v034.json` aus `Wickwood_V0.3.4/messdaten/`, die Tage vorher für den Testbericht entstanden.
-Es gibt also kein Feld, das von Lauf zu Lauf schwankt; alle Felder gelten als Sollwert.
-`t1_smoke.js` meldet in beiden Läufen 0 Konsolenfehler und -warnungen; seine Ladezeit (`loadWall`) ist Echtzeit und kein Sollwert.
+Stand nach Schritt 2. Die Erkenntnis aus Schritt 0 war zu optimistisch und ist hier korrigiert.
+
+- **Schritt 0:** Alle vier Browser-Ergebnisse kamen zweimal Byte für Byte gleich heraus und glichen den Messdaten aus
+  `Wickwood_V0.3.4/messdaten/`. Ich hatte daraus geschlossen, dass kein Feld schwankt.
+- **Schritt 2:** Im ersten vollständigen Gate wich t4 ab, und zwar auch die Referenz selbst. Betroffen waren die Greif-Werte
+  (`grab`, `foxMouse`). Ursache: Zwischen dem Laden der Seite und dem Teststart laufen Echtzeit-Frames, in denen Fuchs und
+  Mäuse weiterlaufen. Wie viele es sind, hängt vom Rechnertakt ab.
+- **Lösung:** t3, t4 und t11 halten jetzt die Browser-Uhr beim Laden an (`freezeTime()` in `tests/lib.js`, Playwright-Clock).
+  Dann läuft kein einziger Frame in Echtzeit; alles bewegt sich nur durch die Rechenschritte des Tests. t4 schreibt zur
+  Kontrolle `realtimeFrames` (muss 0 sein). Am Spiel ändert sich dafür nichts.
+- **Nachweis:** t4 dreimal gegen die Referenz und dreimal gegen den Build: sechsmal dieselben Bytes. t3 und t11 liefern mit
+  angehaltener Uhr unverändert dieselben Bytes wie zuvor.
+- **Abweichung zu den Messdaten:** `interact.json` unterscheidet sich von `messdaten/interaktion_v034.json` nur durch die
+  neue Zeile `realtimeFrames`. `move.json` und `v034.json` sind weiterhin gleich den Messdaten.
+- **t1_smoke** meldet 0 Konsolenfehler und -warnungen. Seine Ladezeit (`loadWall`) ist Echtzeit und kein Sollwert.
 
 ## Geometrie-Hash und JavaScript-Engine
 
@@ -35,10 +45,7 @@ Folgen:
 
 ## Neu erzeugen
 
-```
-cd audit/tests
-node instrument.js ../../Wickwood_V0.3.4/wickwood_v0.3.4.html
-node t12_hash.js && node t1_smoke.js && node t3_move.js && node t4_interact.js && node t11_v034.js
-```
-
-Die Ergebnisse landen als `res_*.json` im aktuellen Verzeichnis.
+`npm test` erzeugt sie bei jedem Lauf neu für die Referenz (`tests/out/ref/`) und vergleicht sie mit diesen Dateien.
+Weicht die Referenz ab, obwohl V0.3.4 unverändert ist (`tools/check-frozen.js`), hat sich die Testumgebung geändert,
+etwa durch ein Browser-Update. Dann gilt weiter der Vergleich Build = Referenz im selben Lauf, und die Sollwerte werden
+nach Prüfung aus `tests/out/ref/` neu übernommen.

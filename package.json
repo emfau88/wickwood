@@ -9,7 +9,9 @@
     "format:check": "node tools/format.js --check",
     "lint": "node tools/lint.js",
     "test:fast": "node tests/run.js --fast",
-    "test": "node tests/run.js"
+    "test": "node tests/run.js",
+    "test:perf": "node tests/perf.js",
+    "release": "node tools/release.js"
   },
   "engines": {
     "node": ">=22.2"

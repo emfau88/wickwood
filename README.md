@@ -52,8 +52,8 @@ Wickwood_V0.3.2.zip
 audit/                    technischer, visueller und Gameplay-Audit von V0.3.2, Screenshots, Messdaten
 audit/tests/              automatisierte Tests mit Playwright (Kollision, Landen, Kamera, Leistung, Touch, V0.3.4-Abnahme, Welt-Hash)
 src/                      Quelltext: HTML-Gerüst, CSS, 30 ES-Module in 7 Schichten, Shader; siehe src/README.md
-tools/                    Build (build.js), Formatierung, ESLint, Schichtenprüfung, Welt-Fingerabdruck ohne Browser, Prüfsummen der eingefrorenen Versionen
-tests/                    Regressions-Gate (npm test), Browser-Tests, Sollwerte von V0.3.4
+tools/                    Build (build.js), Release (release.js, zip.js), Formatierung, ESLint, Schichtenprüfung, Shader (glsl.js), Welt-Fingerabdruck ohne Browser, Prüfsummen der eingefrorenen Versionen
+tests/                    Regressions-Gate (npm test), Leistungsvergleich (npm run test:perf), Browser-Tests, Sollwerte von V0.3.4
 ARCHITEKTUR_PLAN.md       Plan für den Umbau zu Modulen (Fundament)
 experimente/look-test_v3/ Look-Varianten, Vergleichsbild, Build-Skript für V0.3.3
 experimente/hud-test_v1/  HUD-Varianten A Klar, B Märchenbuch, C Mondlicht (Testdatei, Vergleichsbilder, Build-Skript)
@@ -81,4 +81,25 @@ npm run format       # Quellen formatieren (Prettier)
 npm run lint         # ESLint: unbekannte und verschattete Namen
 npm run test:fast    # ohne Browser, etwa 3 s
 npm test             # alles, etwa 90 s
+npm run test:perf    # Leistung im Wechsel gegen V0.3.4, etwa 5 min, nur bei ruhigem Rechner
 ```
+
+### Neue Version ablegen (`npm run release`)
+
+```
+npm run release                                # echtes Release, Version aus package.json
+node tools/release.js --dry-run                # Probelauf in einen neuen Temp-Ordner, im Repo ändert sich nichts
+node tools/release.js --dry-run <ordner> --skip-gate   # Probelauf ohne Gate, nur um den Ablauf auszuprobieren
+```
+
+Ablauf: bauen, vollständiges Gate (`npm test`), bei Rot sofort Abbruch. Dann legt das Skript
+`Wickwood_V<Version>/wickwood_v<Version>.html` und `Wickwood_V<Version>.zip` an (genau diese eine Datei, ohne Ordner im ZIP),
+liest beide zur Kontrolle zurück, gibt Bytes und SHA-256 für den Testbericht aus und trägt beide in `tools/frozen.json` ein.
+Ab dann prüft `check-frozen` sie bei jedem Testlauf.
+
+- Gibt es den Versionsordner oder das ZIP schon, bricht es vor dem Bauen ab. Eine abgelegte Version wird nie überschrieben;
+  für einen neuen Stand die Version in `package.json` erhöhen.
+- `--skip-gate` gibt es nur im Probelauf. Der Probelauf lässt `tools/frozen.json` unverändert und zeigt nur, was eingetragen würde.
+- Das ZIP schreibt `tools/zip.js` ohne Fremdpakete: fester Zeitstempel (1980-01-01), feste Reihenfolge. Dieselbe HTML-Datei ergibt
+  mit derselben Node-Version immer dasselbe ZIP, Byte für Byte.
+- Von Hand bleiben: Link auf der Startseite `index.html` und oben in dieser README, Testbericht im Versionsordner, Commit.

@@ -1,4 +1,4 @@
-# Quelltext (Fundament, Stand Schritt 3)
+# Quelltext (Fundament, Stand Schritt 4)
 
 Aus diesen Dateien baut `npm run build` (`node tools/build.js`) zwei Dateien:
 
@@ -39,6 +39,6 @@ Wichtig in diesem Zwischenstand:
   `node tools/world-fingerprint.js dist/wickwood.html --expect tests/golden/v0.3.4/world.json`
   in unter einer Sekunde, ob sie noch stimmt.
 - Dateien nur mit LF-Zeilenenden und ohne BOM speichern. Der Build bricht sonst ab.
-- Nach Änderungen `npm run format`. Weil die Teile keine eigenständigen Dateien sind, formatiert `tools/format.js` sie zusammen und teilt sie wieder; ein Editor-Formatierer würde an einem einzelnen Teil scheitern.
+- Nach Änderungen `npm run format` und `npm run lint` (ESLint findet unbekannte, verschattete und zu früh benutzte Namen). Weil die Teile keine eigenständigen Dateien sind, formatiert `tools/format.js` sie zusammen und teilt sie wieder; ein Editor-Formatierer würde an einem einzelnen Teil scheitern.
 
 Den weiteren Umbau zu echten Modulen beschreibt `ARCHITEKTUR_PLAN.md` (Schritte 3 bis 8).

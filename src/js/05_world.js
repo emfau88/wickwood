@@ -1,6 +1,7 @@
   // -----------------------------------------------------------------------------
   // 05 / WORLD FACTORY — static scenery, collision proxies, perches
   // -----------------------------------------------------------------------------
+  /* eslint-disable no-shadow -- factory locals deliberately share names with the world data it returns */
   function createWorld() {
     const world = new Mesh(),
       deco = new Mesh(),
@@ -911,6 +912,7 @@
       walkBranches,
     };
   }
+  /* eslint-enable no-shadow */
   /*@MARK ww:world0*/ const worldData = createWorld(); /*@MARK ww:world1 seed*/
   const {
     world,

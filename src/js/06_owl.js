@@ -1,6 +1,7 @@
   // -----------------------------------------------------------------------------
   // 06 / OWL FACTORY — model & joint meshes
   // -----------------------------------------------------------------------------
+  /* eslint-disable no-shadow -- factory locals deliberately share names with the owl parts it returns */
   function createOwl() {
     const body = new Mesh(),
       head = new Mesh(),
@@ -56,8 +57,8 @@
       for (let k = 0; k < m.a.length; k += 10) {
         let v = m.a.slice(k, k + 3);
         if (v[1] > -0.09) continue;
-        let key = Math.round(v[0] / 0.07) + ',' + Math.round(v[2] / 0.08);
-        if (!bins.has(key) || bins.get(key)[1] > v[1]) bins.set(key, v);
+        let bin = Math.round(v[0] / 0.07) + ',' + Math.round(v[2] / 0.08);
+        if (!bins.has(bin) || bins.get(bin)[1] > v[1]) bins.set(bin, v);
       }
       let samples = [...bins.values()];
       feet.push({ side: i, mesh: m.build(), samples });
@@ -170,4 +171,5 @@
     for (let s of [-1, 1]) ell(lids, [s * 0.22, 0.11, -0.541], [0.123, 0.133, 0.037], plum, 0, 14, 7);
     return { body, head, tail, wingParts, lids, feet };
   }
+  /* eslint-enable no-shadow */
   const { body, head, tail, wingParts, lids, feet } = createOwl(); /*@MARK ww:owl1 seed*/

@@ -615,7 +615,7 @@
         score = Infinity,
         oldScore = Infinity,
         old = nearest;
-      for (let a of [...items, ...agents.filter(a => a.type === 'mouse' || a.type === 'fox')]) {
+      for (let a of [...items, ...agents.filter(ag => ag.type === 'mouse' || ag.type === 'fox')]) {
         if (a.returned || a.carried || a.fall) continue;
         if (a.type === 'fox' && (flight.perched || a.alarm > 0)) continue;
         let d = sub(a.p, flight.pos),
@@ -652,29 +652,29 @@
     function interact() {
       if (!runtime.active) return;
       if (held) {
-        let a = held;
+        let drop = held;
         held = null;
-        a.carried = false;
+        drop.carried = false;
         let p = carryPos();
-        let ownerNear = a === lost && len(sub(p, human.p)) < 4.2 && !nearHome(p);
+        let ownerNear = drop === lost && len(sub(p, human.p)) < 4.2 && !nearHome(p);
         if (ownerNear) {
-          a.returned = true;
-          a.stored = false;
+          drop.returned = true;
+          drop.stored = false;
           returned = 1;
           toast('Der Nachtwächter hat seinen Schlüssel zurück!');
           save();
           return;
         }
-        if (a.type !== 'mouse' && nearHome(p) && flight.perched) {
-          let i = items.indexOf(a),
+        if (drop.type !== 'mouse' && nearHome(p) && flight.perched) {
+          let i = items.indexOf(drop),
             angle = (i * TAU) / items.length;
           p = [home[0] + Math.cos(angle) * 1.05, nestFloor + 0.16, home[2] + Math.sin(angle) * 1.05];
         }
-        a.p = p;
-        a.vy = 0;
-        a.fall = true;
-        a.stored = false;
-        toast(label(a) + ' losgelassen');
+        drop.p = p;
+        drop.vy = 0;
+        drop.fall = true;
+        drop.stored = false;
+        toast(label(drop) + ' losgelassen');
         return;
       }
       let a = candidate();
@@ -797,7 +797,7 @@
         draw(mouseBody, MM(root, T(0, a.carried ? -0.09 : Math.abs(Math.sin(a.phase)) * 0.045, 0)));
       } else draw(hen, MM(root, T(0, Math.abs(Math.sin(a.phase)) * 0.035, 0)));
     }
-    function render() {
+    function renderLiving() {
       gl.uniform1i(u.kind, 3);
       for (let a of agents) drawAgent(a);
       for (let a of items) {
@@ -884,7 +884,7 @@
           ? (attack ? 'Angriff: ' : 'Greifen: ') + label(nearest)
           : 'Krallen frei';
       $('nestcount').textContent =
-        items.filter(a => a.stored).length + ' im Nest' + (saveOK ? '' : ' · Speicher aus');
+        items.filter(it => it.stored).length + ' im Nest' + (saveOK ? '' : ' · Speicher aus');
       if (held)
         $('hint').innerHTML =
           '<strong>' +
@@ -920,7 +920,7 @@
     }
     return {
       update,
-      render,
+      render: renderLiving,
       hud,
       interact,
       onCall,

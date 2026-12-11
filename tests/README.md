@@ -16,8 +16,9 @@ Anker ist die eingefrorene `Wickwood_V0.3.4/wickwood_v0.3.4.html`.
 |---|---|
 | eingefrorene Versionen (`tools/check-frozen.js`) | V0.3.2 bis V0.3.4, HTML und ZIP, unverändert |
 | Build | läuft fehlerfrei, zweimal gebaut Byte für Byte gleich |
-| Build ohne Hook (`dist/wickwood.pure.html`) | gleich V0.3.4 in der Normalform von `tools/normalize.js` (Einstellung `PURE_CHECK` in `run.js`): Schritt 3 `ws` = nur Leerraum und Schreibweise anders, Schritt 4 `min` = nur lokale Namen anders. Ab Schritt 5 (Bündeln) entfällt der Vergleich, dann tragen die Verhaltenstests |
+| Build ohne Hook (`dist/wickwood.pure.html`) | gleich V0.3.4 in der Normalform von `tools/normalize.js` (Einstellung `PURE_CHECK` in `run.js`): Schritt 3 `ws` = nur Leerraum und Schreibweise anders, Schritt 4 `alpha` = nur Variablennamen anders (jede Variable bekommt vor dem Vergleich einen Einheitsnamen nach ihrer Deklarationsreihenfolge). Ab Schritt 5 (Bündeln) entfällt der Vergleich, dann tragen die Verhaltenstests |
 | Formatierung (`tools/format.js --check`) | alle Quellen so, wie Prettier sie schreibt |
+| ESLint (`tools/lint.js`, Regeln in `eslint.config.js`) | keine unbekannten Namen (`no-undef`), keine Verschattung (`no-shadow`), keine Nutzung vor der Deklaration; Ausnahmen nur als begründeter Kommentar um die vier Fabriken |
 | Welt ohne Browser (`tools/world-fingerprint.js`) | Zufallsfolge, Weltzahlen, Farb-Hash wie `golden/v0.3.4/world.json` |
 | t12 Welt-Hash, t3 Bewegung, t4 Interaktion, t11 Abnahme V0.3.4, t15 Layout | Ergebnis des Builds Byte für Byte gleich dem der Referenz im selben Lauf |
 | dieselben Tests, Referenz gegen `golden/v0.3.4/` | gleich; sonst WARNUNG: Die Testumgebung hat sich geändert, z. B. durch ein Browser-Update |

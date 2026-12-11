@@ -63,12 +63,12 @@
     };
   }
   function topAt(o, x, z, minNy = 0) {
-    const T = o.tops;
-    if (!T || x < T.min[0] || x > T.max[0] || z < T.min[2] || z > T.max[2]) return null;
-    const t = T.t;
+    const tops = o.tops;
+    if (!tops || x < tops.min[0] || x > tops.max[0] || z < tops.min[2] || z > tops.max[2]) return null;
+    const t = tops.t;
     let best = null;
     for (let i = 0, k = 0; i < t.length; i += 9, k++) {
-      if (T.n[k] < minNy) continue;
+      if (tops.n[k] < minNy) continue;
       let ax = t[i],
         az = t[i + 2],
         bx = t[i + 3],
@@ -77,11 +77,11 @@
         cz = t[i + 8],
         d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
       if (Math.abs(d) < 1e-9) continue;
-      let u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d,
-        v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d,
-        w = 1 - u - v;
-      if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue;
-      let y = u * t[i + 1] + v * t[i + 4] + w * t[i + 7];
+      let bu = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d,
+        bv = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d,
+        bw = 1 - bu - bv;
+      if (bu < -1e-6 || bv < -1e-6 || bw < -1e-6) continue;
+      let y = bu * t[i + 1] + bv * t[i + 4] + bw * t[i + 7];
       if (best === null || y > best) best = y;
     }
     return best;

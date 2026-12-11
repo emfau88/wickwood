@@ -60,11 +60,18 @@
           ),
         );
     }
-    for (let h of houses) {
-      if (Math.hypot(h.x - flight.pos[0], h.z - flight.pos[2]) < 48)
+    for (let house of houses) {
+      if (Math.hypot(house.x - flight.pos[0], house.z - flight.pos[2]) < 48)
         for (let j = 0; j < 3; j++) {
           let q = (runtime.simTime * 0.65 + j / 3) % 1;
-          draw(smokeMesh, T(h.x + 1.3 + q * 1.6, h.y + h.H + h.roofH + 1.1 + q * 3, h.z - 1.3 + q * 0.5));
+          draw(
+            smokeMesh,
+            T(
+              house.x + 1.3 + q * 1.6,
+              house.y + house.H + house.roofH + 1.1 + q * 3,
+              house.z - 1.3 + q * 0.5,
+            ),
+          );
         }
     }
   }
@@ -76,10 +83,13 @@
       ? 0
       : Math.sin(Math.PI * clamp((anim.attackUntil - runtime.simTime) / 0.38, 0, 1));
     let step = flight.walkPhase,
-      walk = flight.walkBlend;
+      walkAmount = flight.walkBlend;
     let root = MM(
       T(...flight.pos),
-      MM(RY(-flight.yaw), MM(RX(flight.pitch + 0.4 * fold), RZ(flight.bank + Math.sin(step) * 0.075 * walk))),
+      MM(
+        RY(-flight.yaw),
+        MM(RX(flight.pitch + 0.4 * fold), RZ(flight.bank + Math.sin(step) * 0.075 * walkAmount)),
+      ),
     );
     let sc = CONFIG.owl.scale,
       scale = I();
@@ -89,7 +99,9 @@
       root,
       T(
         0,
-        0.025 * fold + Math.sin(runtime.simTime * 2) * 0.012 * fold + Math.abs(Math.sin(step)) * 0.055 * walk,
+        0.025 * fold +
+          Math.sin(runtime.simTime * 2) * 0.012 * fold +
+          Math.abs(Math.sin(step)) * 0.055 * walkAmount,
         0,
       ),
     );
@@ -97,12 +109,12 @@
     for (let foot of feet) {
       let s = foot.side,
         cycle = step + (s === 1 ? PI : 0),
-        swing = Math.sin(cycle) * 0.38 * walk,
-        lift = Math.max(0, Math.cos(cycle)) * 0.11 * walk;
+        swing = Math.sin(cycle) * 0.38 * walkAmount,
+        lift = Math.max(0, Math.cos(cycle)) * 0.11 * walkAmount;
       let fm = MM(
         root,
         MM(
-          T(s * 0.24, -0.26 + lift - strike * 0.19, 0.2 - Math.sin(cycle) * 0.1 * walk - strike * 0.4),
+          T(s * 0.24, -0.26 + lift - strike * 0.19, 0.2 - Math.sin(cycle) * 0.1 * walkAmount - strike * 0.4),
           RX(-0.2 * fold + swing - strike * 0.45),
         ),
       );

@@ -191,19 +191,19 @@
     flight.yaw += sx * dt * CONFIG.flight.turnRate * (1 - 0.28 * clamp((flight.speed - 12) / 13, 0, 1));
     let desired = sy * CONFIG.flight.pitchLimit + (boost && Math.abs(sy) < 0.12 ? 0.095 : 0),
       f = forward(),
-      look = CONFIG.collision.clearanceLookAhead + flight.speed * 0.12;
+      lookAhead = CONFIG.collision.clearanceLookAhead + flight.speed * 0.12;
     let floor = ground(flight.pos[0], flight.pos[2]),
       ahead = ground(
-        flight.pos[0] + Math.sin(flight.yaw) * look,
-        flight.pos[2] - Math.cos(flight.yaw) * look,
+        flight.pos[0] + Math.sin(flight.yaw) * lookAhead,
+        flight.pos[2] - Math.cos(flight.yaw) * lookAhead,
       ),
       gap = flight.pos[1] - floor;
     // Continuous terrain-following envelope. Holding down cannot trigger a bounce cycle.
     let protect = clamp((2.3 - gap) / 2.3, 0, 1),
-      slope = Math.atan2(ahead - floor, look);
+      slope = Math.atan2(ahead - floor, lookAhead);
     desired = Math.max(desired, mix(-0.78, Math.max(-0.018, slope + 0.025), protect));
     if (flight.pos[1] < ahead + 1.0 && slope > 0)
-      desired = Math.max(desired, clamp(Math.atan2(ahead + 1 - flight.pos[1], look), 0, 0.76));
+      desired = Math.max(desired, clamp(Math.atan2(ahead + 1 - flight.pos[1], lookAhead), 0, 0.76));
     if (flight.pos[1] > CONFIG.world.ceiling - 3) desired = Math.min(desired, 0);
     let bx = flight.pos[0],
       bz = flight.pos[2],

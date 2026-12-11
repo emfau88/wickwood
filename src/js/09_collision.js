@@ -10,19 +10,21 @@
     for (let j = 0; j < terrainGridSize; j++)
       terrainGrid[i * terrainGridSize + j] = h(terrainGridOrigin + i * 3, terrainGridOrigin + j * 3);
   /*@MARK ww:tgrid1*/ function terrainHeight(x, z) {
-    let u = (x - terrainGridOrigin) / 3,
-      v = (z - terrainGridOrigin) / 3,
-      i = Math.floor(u),
-      j = Math.floor(v);
+    let gx = (x - terrainGridOrigin) / 3,
+      gz = (z - terrainGridOrigin) / 3,
+      i = Math.floor(gx),
+      j = Math.floor(gz);
     if (i < 0 || j < 0 || i >= terrainGridSize - 1 || j >= terrainGridSize - 1) return h(x, z);
-    u -= i;
-    v -= j;
+    gx -= i;
+    gz -= j;
     let k = i * terrainGridSize + j,
       a = terrainGrid[k],
       b = terrainGrid[k + terrainGridSize],
       c = terrainGrid[k + 1],
       d = terrainGrid[k + terrainGridSize + 1];
-    return u + v <= 1 ? a * (1 - u - v) + b * u + c * v : d * (u + v - 1) + b * (1 - v) + c * (1 - u);
+    return gx + gz <= 1
+      ? a * (1 - gx - gz) + b * gx + c * gz
+      : d * (gx + gz - 1) + b * (1 - gz) + c * (1 - gx);
   }
   function waterHeight(x, z) {
     let y = -Infinity;
@@ -40,8 +42,8 @@
   // Walkable geometry is separate from the coarse flight-collision proxies.
   function walkSupport(x, z, maxY, wet = false) {
     let best = null;
-    const offer = (y, name, edge = 1) => {
-      if (y <= maxY + 0.0001 && (!best || y > best.y)) best = { y, name, edge };
+    const offer = (offerY, name, edge = 1) => {
+      if (offerY <= maxY + 0.0001 && (!best || offerY > best.y)) best = { y: offerY, name, edge };
     };
     let y = terrainHeight(x, z),
       surf = physicalSurface(x, z);
@@ -50,8 +52,8 @@
     if (nestDeck(x, z, 0.1)) offer(nestFloor, 'Nest');
     for (let o of collisionGrid.get(Math.floor(x / cell) + ',' + Math.floor(z / cell)) || []) {
       if (o.tops) {
-        let y = topAt(o, x, z, 0.55);
-        if (y !== null) offer(y + 0.01, o.name);
+        let topY = topAt(o, x, z, 0.55);
+        if (topY !== null) offer(topY + 0.01, o.name);
         continue;
       }
       if (o.type !== 'house') continue;
@@ -115,16 +117,16 @@
       if (rr > ri - margin && rr < r + margin && !(level < 6.95 && Math.abs(a) < 0.62)) return true;
     }
     for (let o of collisionGrid.get(Math.floor(x / cell) + ',' + Math.floor(z / cell)) || []) {
-      let dx = x - o.x,
-        dz = z - o.z;
-      if (o.lean) dx -= o.lean * (y - o.b);
+      let ox = x - o.x,
+        oz = z - o.z;
+      if (o.lean) ox -= o.lean * (y - o.b);
       if (o.type === 'cyl') {
-        if (y > o.b - 0.1 && y < o.t + 0.2 && dx * dx + dz * dz < (o.r + margin) ** 2) return true;
+        if (y > o.b - 0.1 && y < o.t + 0.2 && ox * ox + oz * oz < (o.r + margin) ** 2) return true;
       } else {
         let a = Math.cos(o.angle),
           b = Math.sin(o.angle),
-          xx = dx * a - dz * b,
-          zz = dx * b + dz * a;
+          xx = ox * a - oz * b,
+          zz = ox * b + oz * a;
         if (
           Math.abs(xx) < o.w + 0.17 + margin &&
           Math.abs(zz) < o.d + 0.15 + margin &&
@@ -156,20 +158,20 @@
         return true;
     }
     for (let o of collisionGrid.get(Math.floor(x / cell) + ',' + Math.floor(z / cell)) || []) {
-      let dx = x - o.x,
-        dz = z - o.z;
+      let ox = x - o.x,
+        oz = z - o.z;
       if (o.tops) {
         if (y > o.b - 0.2) {
           let top = topAt(o, x, z);
           if (top !== null && y < top) return true;
         }
       } else if (o.type === 'cyl') {
-        if (y > o.b - 0.1 && y < o.t && dx * dx + dz * dz < o.r * o.r) return true;
+        if (y > o.b - 0.1 && y < o.t && ox * ox + oz * oz < o.r * o.r) return true;
       } else {
         let a = Math.cos(o.angle),
           b = Math.sin(o.angle),
-          xx = dx * a - dz * b,
-          zz = dx * b + dz * a,
+          xx = ox * a - oz * b,
+          zz = ox * b + oz * a,
           w = o.w + 0.17;
         if (
           Math.abs(xx) < w &&
@@ -210,10 +212,10 @@
   }
   function slide(step) {
     let p = flight.pos,
-      limit = q => {
-        let x = clamp(q[0], CONFIG.world.min, CONFIG.world.max),
-          z = clamp(q[2], CONFIG.world.min, CONFIG.world.max);
-        return [x, clamp(q[1], ground(x, z), CONFIG.world.ceiling), z];
+      limit = pt => {
+        let x = clamp(pt[0], CONFIG.world.min, CONFIG.world.max),
+          z = clamp(pt[2], CONFIG.world.min, CONFIG.world.max);
+        return [x, clamp(pt[1], ground(x, z), CONFIG.world.ceiling), z];
       },
       q = limit(add(p, step));
     if (!solid(q)) {

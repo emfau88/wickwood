@@ -1,6 +1,7 @@
   // -----------------------------------------------------------------------------
   // 11 / AUDIO — synthesis & user-gesture activation
   // -----------------------------------------------------------------------------
+  /* eslint-disable no-shadow -- module-pattern functions are re-exported under the same names */
   const AudioSystem = (() => {
     let ac = null,
       ambient = null,
@@ -76,6 +77,7 @@
       },
     };
   })();
+  /* eslint-enable no-shadow */
   const { enableAudio } = AudioSystem;
   function hoot() {
     AudioSystem.hoot();

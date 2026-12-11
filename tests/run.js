@@ -15,8 +15,8 @@ const REFERENCE = path.join(ROOT, 'Wickwood_V0.3.4', 'wickwood_v0.3.4.html');
 const fast = process.argv.includes('--fast');
 // Wie die Variante ohne Hook (dist/wickwood.pure.html) gegen V0.3.4 geprueft wird. Je Fundament-Schritt strenger
 // moeglich: 'bytes' (Schritt 1/2), 'ws' = gleiche Normalform, nur Leerraum/Schreibweise anders (Schritt 3),
-// 'min' = gleich bis auf lokale Namen (Schritt 4). Ab Schritt 5 buendelt esbuild; dann tragen die Verhaltenstests allein.
-const PURE_CHECK = 'ws';
+// 'alpha' = gleich bis auf Variablennamen (Schritt 4). Ab Schritt 5 buendelt esbuild; dann tragen die Verhaltenstests allein.
+const PURE_CHECK = 'alpha';
 const rows = [];
 let failed = 0;
 const report = (ok, name, detail = '') => { rows.push([ok === true ? 'ok' : ok === 'warn' ? 'WARNUNG' : 'FEHLER', name, detail]); if (ok === false) failed++; };
@@ -45,15 +45,19 @@ const t0 = Date.now();
   if (PURE_CHECK === 'bytes') {
     let k = 0; while (k < ref.length && k < pure.length && ref[k] === pure[k]) k++;
     report(ref.equals(pure), 'Build ohne Hook = V0.3.4 Byte fuer Byte', ref.equals(pure) ? '' : 'erste Abweichung bei Byte ' + k + ': ' + JSON.stringify(pure.subarray(Math.max(0, k - 20), k + 40).toString('utf8')));
-  } else if (PURE_CHECK === 'ws' || PURE_CHECK === 'min') {
+  } else if (PURE_CHECK === 'ws' || PURE_CHECK === 'alpha') {
     const r = require('../tools/normalize').compare(dist('wickwood.pure.html'), REFERENCE, PURE_CHECK);
-    report(r.same, 'Build ohne Hook = V0.3.4 in Normalform ' + PURE_CHECK + (PURE_CHECK === 'ws' ? ' (nur Leerraum/Schreibweise anders)' : ' (nur lokale Namen anders)'),
+    report(r.same, 'Build ohne Hook = V0.3.4 in Normalform ' + PURE_CHECK + (PURE_CHECK === 'ws' ? ' (nur Leerraum/Schreibweise anders)' : ' (nur Variablennamen anders)'),
       r.same ? '' : r.diffs.map(d => d.part + ' ab Zeichen ' + d.at + ': ' + JSON.stringify(d.a.slice(30))).join(' / '));
   }
 }
 {
   const r = node(['tools/format.js', '--check']);
   report(r.code === 0, 'Quellen formatiert (Prettier)', r.code === 0 ? '' : lastLine(r.out));
+}
+{
+  const r = node(['tools/lint.js']);
+  report(r.code === 0, 'ESLint: keine unbekannten, verschatteten oder zu frueh benutzten Namen', r.code === 0 ? '' : r.out.trim().split('\n').slice(0, 3).join(' / '));
 }
 {
   const golden = path.join(GOLDEN, 'world.json');

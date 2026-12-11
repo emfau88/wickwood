@@ -20,8 +20,8 @@
     },
     R = (a, b) => mix(a, b, rand()),
     pick = a => a[Math.floor(rand() * a.length)],
-    C = h => {
-      let n = parseInt(h.replace('#', ''), 16);
+    C = hex => {
+      let n = parseInt(hex.replace('#', ''), 16);
       return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
     },
     shade = (c, s) => c.map(v => clamp(v * s, 0, 1));

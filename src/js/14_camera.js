@@ -13,11 +13,11 @@
       a = flight.yaw + camera.orbit + (camera.viewMode === 1 ? 1.35 : camera.viewMode === 2 ? 2.8 : 0),
       r = mix(CONFIG.camera.flightDistance * 0.83 + speedFactor * 1.2, 2.5, anim.fold),
       height = mix(CONFIG.camera.flightHeight * 0.86, 1.15, anim.fold) + Math.sin(camera.elevation) * r;
-    let inside =
+    let hollow =
       clamp((4.6 - Math.hypot(flight.pos[0] - tx, flight.pos[2] - tz)) / 2, 0, 1) *
       clamp((ty + 16 - flight.pos[1]) / 3, 0, 1);
-    r = mix(r, 1.65, inside);
-    height = mix(height, 0.83 + Math.sin(camera.elevation) * 1.5, inside);
+    r = mix(r, 1.65, hollow);
+    height = mix(height, 0.83 + Math.sin(camera.elevation) * 1.5, hollow);
     let anchor = add(flight.pos, [0, 0.24, 0]);
     let want = add(anchor, [
       -Math.sin(a) * r * Math.cos(camera.elevation),

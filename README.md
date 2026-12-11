@@ -78,6 +78,7 @@ Build und Regressions-Gate ab dem Fundament (im Repo-Wurzelordner, siehe [`tests
 npm ci               # einmal: Entwicklungswerkzeuge (esbuild, Prettier, ESLint); das Spiel selbst braucht keine
 npm run build        # dist/wickwood.html
 npm run format       # Quellen formatieren (Prettier)
+npm run lint         # ESLint: unbekannte und verschattete Namen
 npm run test:fast    # ohne Browser, etwa 2 s
 npm test             # alles, etwa 80 s
 ```

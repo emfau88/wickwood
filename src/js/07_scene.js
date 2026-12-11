@@ -53,6 +53,7 @@
       }
   }
 
+  /* eslint-disable no-shadow -- factory locals deliberately share names with the effects it returns */
   function createEffects() {
     let particle = new Mesh();
     ell(particle, [0, 0, 0], [0.055, 0.055, 0.055], C('f7d68a'), 1, 5, 3);
@@ -67,4 +68,5 @@
     let smokeMesh = smoke.build();
     return { fireMesh, flies, smokeMesh };
   }
+  /* eslint-enable no-shadow */
   const { fireMesh, flies, smokeMesh } = createEffects();

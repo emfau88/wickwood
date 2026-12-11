@@ -8,6 +8,7 @@ Das Spiel ist eine einzige HTML-Datei mit eigenem WebGL2-Renderer. Es läuft off
 **[Jetzt spielen: V0.3.4](https://emfau88.github.io/wickwood/Wickwood_V0.3.4/wickwood_v0.3.4.html)**
 
 - Startseite mit allen Versionen: https://emfau88.github.io/wickwood/
+- **HUD-Test (drei Varianten zum Umschalten, oben in der Mitte):** https://emfau88.github.io/wickwood/experimente/hud-test_v1/wickwood_hud-test.html
 - V0.3.3 (neuer Farblook, noch ohne Fehlerbehebungen): https://emfau88.github.io/wickwood/Wickwood_V0.3.3/wickwood_v0.3.3.html
 - Referenz V0.3.2 (alter Farblook): https://emfau88.github.io/wickwood/Wickwood_V0.3.2/wickwood_v0.3.2.html
 - Offline: [`Wickwood_V0.3.4.zip`](Wickwood_V0.3.4.zip) herunterladen, entpacken, die HTML-Datei im Browser öffnen.
@@ -55,6 +56,7 @@ tools/                    Build (build.js), Welt-Fingerabdruck ohne Browser, Pr�
 tests/                    Regressions-Gate (npm test), Browser-Tests, Sollwerte von V0.3.4
 ARCHITEKTUR_PLAN.md       Plan für den Umbau zu Modulen (Fundament)
 experimente/look-test_v3/ Look-Varianten, Vergleichsbild, Build-Skript für V0.3.3
+experimente/hud-test_v1/  HUD-Varianten A Klar, B Märchenbuch, C Mondlicht (Testdatei, Vergleichsbilder, Build-Skript)
 ROADMAP.md                Plan bis V1.0
 index.html                Startseite für GitHub Pages
 ```

@@ -11,6 +11,7 @@ Erstellt am 11.12.2026 mit Node 22.17.1, Playwright 1.60.0 und Chromium 148 (`--
 | `move.json` | `tests/browser/t3_move.js` (wie `audit/tests/t3_move.js`) | Flugbahnen: Kollision, Landen, Laufen, Abheben, Kamera (60 Hz, fester Zeitschritt) |
 | `interact.json` | `tests/browser/t4_interact.js` | Greifen, Nestanflug, Kamera-Routen, Spielstand; dazu `realtimeFrames` (muss 0 sein, siehe unten) |
 | `v034.json` | `tests/browser/t11_v034.js` (wie `audit/tests/t11_v034.js`) | Abnahme V0.3.4: Gegenstände auf Hindernissen, Landeplätze, Tiefflug, Abheben, Reparatur alter Spielstände |
+| `images.json` | `tests/browser/t14_images.js` | Bild-Hashes von acht festen Ansichten (960 × 540). Gilt nur für die hier eingetragene GPU (`gpu`) mit demselben Treiber und Browser |
 
 ## Wiederholbarkeit
 

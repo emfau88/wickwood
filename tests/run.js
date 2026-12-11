@@ -79,9 +79,9 @@ if (!fast) {
   if (prep.code !== 0) { report(false, 'Referenz vorbereiten', prep.out.trim()); }
   targets.ref.inst = path.join(targets.ref.dir, 'inst.html'); targets.ref.orig = path.join(targets.ref.dir, 'orig.html');
 
-  const TESTS = ['t12_hash', 't1_smoke', 't3_move', 't4_interact', 't11_v034', 't15_layout'];
-  const RESULTS = { t12_hash: 'res_hash.json', t3_move: 'res_move.json', t4_interact: 'res_interact.json', t11_v034: 'res_v034.json', t15_layout: 'res_layout.json' };
-  const GOLD = { 'res_hash.json': 'hash.json', 'res_move.json': 'move.json', 'res_interact.json': 'interact.json', 'res_v034.json': 'v034.json', 'res_layout.json': 'layout.json' };
+  const TESTS = ['t12_hash', 't1_smoke', 't3_move', 't4_interact', 't11_v034', 't14_images', 't15_layout'];
+  const RESULTS = { t12_hash: 'res_hash.json', t3_move: 'res_move.json', t4_interact: 'res_interact.json', t11_v034: 'res_v034.json', t14_images: 'res_images.json', t15_layout: 'res_layout.json' };
+  const GOLD = { 'res_hash.json': 'hash.json', 'res_move.json': 'move.json', 'res_interact.json': 'interact.json', 'res_v034.json': 'v034.json', 'res_images.json': 'images.json', 'res_layout.json': 'layout.json' };
   const run = (name, t) => {
     const s = Date.now();
     const r = node([path.join(__dirname, 'browser', name + '.js')], { cwd: t.dir, env: { ...process.env, WW_INST: t.inst, WW_ORIG: t.orig } });

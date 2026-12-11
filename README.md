@@ -80,5 +80,5 @@ npm run build        # dist/wickwood.html
 npm run format       # Quellen formatieren (Prettier)
 npm run lint         # ESLint: unbekannte und verschattete Namen
 npm run test:fast    # ohne Browser, etwa 2 s
-npm test             # alles, etwa 80 s
+npm test             # alles, etwa 95 s
 ```

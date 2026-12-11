@@ -46,6 +46,7 @@
       return (s >>> 0) / 4294967296;
     };
   }
+  var VOLUME = 1.5;
   function createKit(ac2) {
     const sr = ac2.sampleRate, rnd = makeRandom(795556893);
     const white = ac2.createBuffer(1, sr * 2, sr);
@@ -69,7 +70,7 @@
       }
     }
     const master = ac2.createGain(), comp = ac2.createDynamicsCompressor();
-    master.gain.value = 0.9;
+    master.gain.value = VOLUME;
     comp.threshold.value = -14;
     comp.knee.value = 10;
     comp.ratio.value = 3.5;
@@ -80,7 +81,7 @@
     verb.buffer = ir;
     verbOut.gain.value = 0.55;
     wet.connect(verb).connect(verbOut).connect(master);
-    return { ac: ac2, rnd, white, brown, master, comp, dry: master, wet };
+    return { ac: ac2, rnd, white, brown, master, comp, dry: master, wet, volume: VOLUME };
   }
   var Q = 1e-4;
   function envelope(param, t, attack, peak, decay) {

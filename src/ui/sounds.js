@@ -15,6 +15,10 @@ function makeRandom(seed) {
   };
 }
 
+// Overall volume before the compressor. 1.5 lifts the quiet mix (loudest sounds about -14 dB) by about 4 dB for phone
+// speakers; the compressor (threshold -14 dB) catches the peaks.
+const VOLUME = 1.5;
+
 // createKit(ac): noise buffers, reverb, master (gain -> compressor -> speakers). kit.dry and kit.wet are the inputs.
 export function createKit(ac) {
   const sr = ac.sampleRate,
@@ -45,7 +49,7 @@ export function createKit(ac) {
   }
   const master = ac.createGain(),
     comp = ac.createDynamicsCompressor();
-  master.gain.value = 0.9;
+  master.gain.value = VOLUME;
   comp.threshold.value = -14;
   comp.knee.value = 10;
   comp.ratio.value = 3.5;
@@ -58,7 +62,7 @@ export function createKit(ac) {
   verb.buffer = ir;
   verbOut.gain.value = 0.55;
   wet.connect(verb).connect(verbOut).connect(master);
-  return { ac, rnd, white, brown, master, comp, dry: master, wet };
+  return { ac, rnd, white, brown, master, comp, dry: master, wet, volume: VOLUME };
 }
 
 // ---- small building blocks ----------------------------------------------------------------------------------------

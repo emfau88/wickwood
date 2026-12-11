@@ -88,7 +88,7 @@ export function initAudio() {
     sound = value;
     clearTimeout(suspendTimer);
     if (sound) ac.resume();
-    kit.master.gain.setTargetAtTime(sound ? 0.9 : 0, ac.currentTime, 0.2);
+    kit.master.gain.setTargetAtTime(sound ? kit.volume : 0, ac.currentTime, 0.2);
     // after the fade-out the context sleeps and costs no processor time
     if (!sound) suspendTimer = setTimeout(() => !sound && ac.suspend(), 900);
     $('sound').textContent = sound ? TEXT.hud.soundOff : TEXT.hud.soundOn;

@@ -3,7 +3,8 @@
 //   node tests/run.js --fast    nur die schnellen Pruefungen ohne Browser, wenige Sekunden            (npm run test:fast)
 //
 // Anker ist immer die eingefrorene Wickwood_V0.3.4/wickwood_v0.3.4.html. Jeder Browser-Test laeuft im selben Durchgang
-// einmal gegen sie (Referenz) und einmal gegen dist/wickwood.html (Build); verglichen werden die beiden Ergebnisse.
+// einmal gegen sie (Referenz) und einmal gegen den Build (dist/gate/wickwood.html: die Auslieferung mit dem Versionstext
+// der Referenz, siehe Gate-Kopie unten); verglichen werden die beiden Ergebnisse.
 // So stoeren Browser- oder Treiber-Updates nicht. Die Sollwerte in tests/golden/v0.3.4/ zeigen zusaetzlich,
 // ob sich die Referenzlaeufe selbst verschoben haben (dann hat sich die Testumgebung geaendert).
 // Ergebnisse und Protokolle: tests/out/ref/ und tests/out/dist/ (nicht im Git).
@@ -11,7 +12,7 @@
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), GOLDEN = path.join(__dirname, 'golden', 'v0.3.4');
-const REFERENCE = path.join(ROOT, 'Wickwood_V0.3.4', 'wickwood_v0.3.4.html');
+const REFERENCE = path.join(ROOT, 'Wickwood_V0.3.4', 'wickwood_v0.3.4.html'), REF_VERSION = '0.3.4';
 const fast = process.argv.includes('--fast');
 // Wie die Variante ohne Hook (dist/wickwood.pure.html) gegen V0.3.4 geprueft wird. Je Fundament-Schritt strenger
 // moeglich: 'bytes' (Schritt 1/2), 'ws' = gleiche Normalform, nur Leerraum/Schreibweise anders (Schritt 3),
@@ -42,6 +43,19 @@ const t0 = Date.now();
   report(r1.code === 0 && r2.code === 0, 'Build ohne Fehler', r1.code === 0 && r2.code === 0 ? '' : (r1.code ? r1 : r2).out.trim());
   if (!first || !second) { console.log(rows.map(r => r.join('  ')).join('\n')); process.exit(1); }
   report(first[0].equals(second[0]) && first[1].equals(second[1]), 'Build zweimal gebaut, Bytes gleich');
+  // Gate-Kopie: derselbe Build mit dem Versionstext der Referenz (REF_VERSION), damit Layout und Texte vergleichbar
+  // sind. Gegen sie laufen die Browser-Tests. Sie darf sich von der Auslieferung nur im Versionstext unterscheiden.
+  const g = node(['tools/build.js', '--version', REF_VERSION, '--out', 'dist/gate']);
+  if (g.code !== 0) report(false, 'Gate-Kopie bauen', g.out.trim());
+  else {
+    const version = JSON.parse(fs.readFileSync(dist('build-info.json'), 'utf8')).version;
+    const same = ['wickwood.html', 'wickwood.pure.html'].map(f => {
+      const real = fs.readFileSync(dist(f), 'utf8'), gate = fs.readFileSync(dist('gate/' + f), 'utf8');
+      return { n: real.split(version).length - 1, ok: real.split(version).join(REF_VERSION) === gate };
+    });
+    report(same.every(x => x.ok), 'Gate-Kopie (Version ' + REF_VERSION + ') = Auslieferung (Version ' + version + ') bis auf den Versionstext',
+      same.map((x, i) => (i ? 'ohne Hook ' : 'Auslieferung ') + x.n + ' Stellen').join(', '));
+  }
   const ref = fs.readFileSync(REFERENCE), pure = second[1];
   if (PURE_CHECK === 'bytes') {
     let k = 0; while (k < ref.length && k < pure.length && ref[k] === pure[k]) k++;
@@ -76,7 +90,7 @@ const t0 = Date.now();
 if (!fast) {
   const targets = {
     ref: { dir: path.join(OUT, 'ref') },
-    dist: { dir: path.join(OUT, 'dist'), inst: path.join(ROOT, 'dist', 'wickwood.html'), orig: path.join(ROOT, 'dist', 'wickwood.pure.html') },
+    dist: { dir: path.join(OUT, 'dist'), inst: path.join(ROOT, 'dist', 'gate', 'wickwood.html'), orig: path.join(ROOT, 'dist', 'gate', 'wickwood.pure.html') },
   };
   fs.rmSync(OUT, { recursive: true, force: true });
   for (const t of Object.values(targets)) fs.mkdirSync(path.join(t.dir, 'shots'), { recursive: true });

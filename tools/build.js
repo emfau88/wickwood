@@ -2,6 +2,8 @@
 // Das Spiel selbst hat keine Abhaengigkeiten; esbuild ist nur Entwicklungswerkzeug (npm ci).
 //
 //   node tools/build.js   -> dist/wickwood.html, dist/wickwood.pure.html, dist/build-info.json
+//   node tools/build.js --version 0.3.4 --out dist/gate   andere Versionsangabe, anderer Ordner (fuer das Gate:
+//                         gleicher Versionstext wie die Referenz V0.3.4, sonst waere das Layout nicht vergleichbar)
 //
 // Zwei Ausgaben aus denselben Quellen:
 //   wickwood.html       die Auslieferung. Enthaelt den Test-Zugang (src/debug/testhook.js) und die Zeitmarken
@@ -12,13 +14,16 @@
 // Aufbau von src/ siehe src/README.md. Einstieg ist src/main.js; dort steht die Startreihenfolge.
 // Das Geruest src/index.html bekommt CSS (/*@CSS*/) und Skript (/*@JS*/). Shader (.glsl) kommen als Text ins Skript,
 // vorher setzt tools/glsl.js #include ein und entfernt Kommentare und Einrueckung.
-// Konstanten zur Bauzeit: __WW_HOOK__ (true/false), __WW_VERSION__ (aus package.json).
+// Konstanten zur Bauzeit: __WW_HOOK__ (true/false), __WW_VERSION__ (aus package.json). Im Geruest setzt der Build
+// /*@VERSION*/ ein (Kopfkommentar, Untertitel, Startbildschirm); die Version steht nur in package.json.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const esbuild = require('esbuild');
 const { glslPlugin } = require('./glsl');
 
-const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), DIST = path.join(ROOT, 'dist');
+const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src');
+const args = process.argv.slice(2), opt = name => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
+const DIST = path.resolve(ROOT, opt('--out') || 'dist');
 const fail = msg => { console.error('BUILD-FEHLER: ' + msg); process.exit(1); };
 const rel = p => path.relative(ROOT, p).replace(/\\/g, '/');
 
@@ -32,7 +37,7 @@ for (const f of sources) {
 }
 const read = p => fs.readFileSync(p, 'utf8');
 const template = read(path.join(SRC, 'index.html')), css = read(path.join(SRC, 'styles.css'));
-const version = JSON.parse(read(path.join(ROOT, 'package.json'))).version;
+const version = opt('--version') || JSON.parse(read(path.join(ROOT, 'package.json'))).version;
 if (!/^[\w.-]+$/.test(version)) fail('Version in package.json ungueltig: ' + version);
 
 async function bundle(withHook, usedShaders) {
@@ -60,7 +65,13 @@ const fillOnce = (text, mark, value) => {
   if (n !== 1) fail(mark + ' kommt in src/index.html ' + n + '-mal vor, erwartet genau 1-mal');
   return text.replace(mark, () => value);
 };
-const page = js => Buffer.from(fillOnce(fillOnce(template, '/*@CSS*/', css), '/*@JS*/', js), 'utf8');
+const VERSION_MARKS = 3; // Kopfkommentar, Untertitel, Startbildschirm
+const fillVersion = text => {
+  const n = text.split('/*@VERSION*/').length - 1;
+  if (n !== VERSION_MARKS) fail('/*@VERSION*/ kommt in src/index.html ' + n + '-mal vor, erwartet ' + VERSION_MARKS + '-mal');
+  return text.split('/*@VERSION*/').join(version);
+};
+const page = js => Buffer.from(fillOnce(fillOnce(fillVersion(template), '/*@CSS*/', css), '/*@JS*/', js), 'utf8');
 
 (async () => {
 const shaders = new Set();
@@ -82,6 +93,6 @@ const info = {
   'dist/wickwood.pure.html': { bytes: pureBuf.length, sha256: sha(pureBuf) },
 };
 fs.writeFileSync(path.join(DIST, 'build-info.json'), JSON.stringify(info, null, 1) + '\n');
-console.log('dist/wickwood.html       ' + shipBuf.length + ' B  SHA-256 ' + sha(shipBuf) + '  (Auslieferung, Hook ruht)');
-console.log('dist/wickwood.pure.html  ' + pureBuf.length + ' B  SHA-256 ' + sha(pureBuf) + '  (ohne Hook)');
+console.log((rel(DIST) + '/wickwood.html').padEnd(30) + shipBuf.length + ' B  SHA-256 ' + sha(shipBuf) + '  (Auslieferung, Hook ruht, Version ' + version + ')');
+console.log((rel(DIST) + '/wickwood.pure.html').padEnd(30) + pureBuf.length + ' B  SHA-256 ' + sha(pureBuf) + '  (ohne Hook)');
 })().catch(e => fail(e.message));

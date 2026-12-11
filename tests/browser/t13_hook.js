@@ -7,7 +7,10 @@
 const fs = require('fs'), path = require('path');
 const { launch, open } = require('../lib');
 const golden = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'golden', 'v0.3.4', 'world.json'), 'utf8'));
-const version = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8')).version;
+// Erwartete Version: die, mit der die gepruefte Datei gebaut wurde (build-info.json daneben; im Gate die Gate-Kopie),
+// sonst die aus package.json.
+const info = process.env.WW_INST && path.join(path.dirname(process.env.WW_INST), 'build-info.json');
+const version = JSON.parse(fs.readFileSync(info && fs.existsSync(info) ? info : path.join(__dirname, '..', '..', 'package.json'), 'utf8')).version;
 const NAMES = ['flight', 'camera', 'input', 'anim', 'runtime', 'graphics', 'metrics', 'Living', 'move', 'walk', 'autoLanding', 'landing',
   'slide', 'solid', 'block', 'walkSupport', 'walkBlocked', 'terrainHeight', 'physicalSurface', 'ground', 'h', 'surface', 'coll',
   'collisionGrid', 'perches', 'houses', 'home', 'tx', 'tz', 'ty', 'nestFloor', 'nestX', 'nestZ', 'walkBranches', 'worldChunks',

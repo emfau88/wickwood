@@ -25,12 +25,13 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 | 7 | V0.7–0.9 | Produktion und Feinschliff | Onboarding, Einstellungen, Balancing, Tests | Plattform und Veröffentlichung |
 | 8 | V1.0 | Veröffentlichung | Browser, Spieleportale, eventuell Android | – |
 
-## 1 · V0.3.4-src – Fundament (ohne sichtbare Änderung)
+## 1 · V0.3.4-src – Fundament (ohne sichtbare Änderung, abgelegt am 11.12.2026)
 
 - Erledigt: Git-Repository (github.com/emfau88/wickwood), GitHub Pages als Playlink, jede Version als Tag.
 - Code in Module aufgeteilt, Shader als eigene `.glsl`-Dateien. Ein Build erzeugt `dist/wickwood.html` plus ZIP, ohne Laufzeit-Abhängigkeiten.
 - Die Audit-Tests werden zur Regressionssuite (`npm test`).
-- Ablauf in 9 Schritten nach [`ARCHITEKTUR_PLAN.md`](ARCHITEKTUR_PLAN.md). Stand 11.12.2026: Schritte 0 bis 2 erledigt, auf dem Zweig `fundament`: Messlatte, byte-identischer Schnitt in `src/` mit Build `tools/build.js`, eingebauter Test-Zugang und `npm test`.
+- Ablauf nach [`ARCHITEKTUR_PLAN.md`](ARCHITEKTUR_PLAN.md). Stand 11.12.2026: Schritte 0 bis 6, 7a, 7b und 8 erledigt; abgelegt als `Wickwood_V0.3.4-src/` (siehe [Testbericht](Wickwood_V0.3.4-src/TESTBERICHT.md)). 36 ES-Module in 7 Schichten, Build mit esbuild, lesbare Shader mit `#include`, Farbpalette und Inhalte als Daten, Gate mit 27 Prüfungen. Offen und verschoben (Entscheidung 4): 7c (Weltfabrik in Bauphasen) und 7d (`Living` teilen).
+- **Offen:** dein Handy-Vergleich V0.3.4 gegen V0.3.4-src.
 - **Abnahme:**
   - identische Welt (213.649 Dreiecke, gleicher Vertexpuffer-Hash wie V0.3.4)
   - identische Bewegungsspuren
@@ -53,7 +54,7 @@ Umgesetzt wie unten beschrieben, Ergebnisse im Testbericht. Offen ist nur „Hei
 
 Alle Punkte gelten unabhängig vom späteren Spielkonzept: Dorf, Baum und Eule bleiben in jedem Konzept erhalten. Reihenfolge nach Nutzen pro Aufwand:
 
-1. **Farbe und Licht:** mit V0.3.3 erledigt (Look V3). Offen ist nur noch, die Palette beim Fundament in die CONFIG zu verschieben.
+1. **Farbe und Licht:** mit V0.3.3 erledigt (Look V3). Die Palette steht seit dem Fundament als `PALETTE` in `src/core/config.js`.
 2. **Post-Pass** (ein zusätzlicher Bildschirm-Durchgang):
    - Tone Mapping und Farbkorrektur (kühle Schatten, warme Lichter)
    - dezentes Bloom nur auf Fenstern, Laternen, Mond und Glühwürmchen

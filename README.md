@@ -8,6 +8,7 @@ Das Spiel ist eine einzige HTML-Datei mit eigenem WebGL2-Renderer. Es läuft off
 **[Jetzt spielen: V0.3.4](https://emfau88.github.io/wickwood/Wickwood_V0.3.4/wickwood_v0.3.4.html)**
 
 - Startseite mit allen Versionen: https://emfau88.github.io/wickwood/
+- **V0.3.4-src (Fundament: dasselbe Spiel, aus Modulen gebaut; zum Vergleich mit V0.3.4):** https://emfau88.github.io/wickwood/Wickwood_V0.3.4-src/wickwood_v0.3.4-src.html
 - **HUD-Test (drei Varianten zum Umschalten, oben in der Mitte):** https://emfau88.github.io/wickwood/experimente/hud-test_v1/wickwood_hud-test.html
 - V0.3.3 (neuer Farblook, noch ohne Fehlerbehebungen): https://emfau88.github.io/wickwood/Wickwood_V0.3.3/wickwood_v0.3.3.html
 - Referenz V0.3.2 (alter Farblook): https://emfau88.github.io/wickwood/Wickwood_V0.3.2/wickwood_v0.3.2.html
@@ -32,6 +33,7 @@ Ton und Qualität liegen als Buttons am Bildschirmrand.
 
 | Version | Inhalt |
 |---|---|
+| V0.3.4-src | Fundament: dasselbe Spiel wie V0.3.4, aber aus 36 Modulen in `src/` gebaut, mit lesbaren Shadern, Farbpalette und Inhalten als Daten und einem Regressions-Gate (`npm test`). Im Spiel ändert sich nichts außer dem Schriftzug „0.3.4-src“. Siehe [Testbericht](Wickwood_V0.3.4-src/TESTBERICHT.md). |
 | **V0.3.4** | Fehlerbehebungen aus dem Audit: Gegenstände gehen nicht mehr in Felsen und Pfeilern verloren, alte Spielstände werden repariert. Ruinenpfeiler, Mondinsel und Höhleneingang sind Landeplätze. Das Nest ist im Flug erreichbar, und die Kamera springt nicht mehr. Siehe [Testbericht](Wickwood_V0.3.4/TESTBERICHT.md). |
 | V0.3.3 | Neuer Farblook (Look-Test V3): Farbtonkontrast, farbiges Himmelslicht, weniger Nebel, wärmere Lichter. Spiellogik, Welt und Speicherstand sind identisch mit V0.3.2. Siehe [Testbericht](Wickwood_V0.3.3/TESTBERICHT.md). |
 | V0.3.2 | Referenzstand aus der Projektübergabe, unverändert. Siehe [Audit](audit/AUDIT_V0.3.2.md). |
@@ -44,6 +46,7 @@ Nächste Schritte: [ROADMAP.md](ROADMAP.md).
 
 ```
 Wickwood_V0.3.4/          aktuelle spielbare Version, Testbericht, Screenshots
+Wickwood_V0.3.4-src/      dieselbe Version aus dem Fundament gebaut (npm run release), Testbericht
 Wickwood_V0.3.4.zip       Offline-Paket
 Wickwood_V0.3.3/          Farblook V3 ohne Fehlerbehebungen
 Wickwood_V0.3.3.zip

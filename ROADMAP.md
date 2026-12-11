@@ -1,0 +1,91 @@
+# Wickwood – Roadmap
+
+Stand: 11.12.2026. Grundlage: Übergabe-Roadmap, ergänzt um die Befunde aus `audit/AUDIT_V0.3.2.md` und den Look-Test V3 (`experimente/look-test_v3/`).
+
+Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher/Nachher-Bildern, Testbericht und einem Handy-Test durch dich. Erst danach beginnt der nächste Schritt.
+
+## Erledigt
+
+| Version | Inhalt | Nachweis |
+|---|---|---|
+| V0.3.2 | Referenzstand aus der Übergabe, unverändert | `audit/AUDIT_V0.3.2.md` |
+| V0.3.3 | Farblook V3 (von dir am 11.12.2026 gewählt): Farbtonkontrast, farbiges Himmelslicht, weniger Nebel, wärmere Lichter, Vignette. Welt, Flug und Speicherstand sind identisch. | `Wickwood_V0.3.3/TESTBERICHT.md` |
+
+## Übersicht
+
+| # | Version | Ziel | Was du danach siehst | Deine Entscheidung danach |
+|---|---|---|---|---|
+| 1 | V0.3.3-src | Fundament | Das Spiel ist unverändert, aber sicher änderbar | – |
+| 2 | V0.3.4 | Nachgewiesene Fehler beheben | Nest anfliegbar, keine verlorenen Gegenstände, ruhige Kamera | Verhalten von „Heimkehr“ |
+| 3 | V0.3.5 „Look 1“ | Licht, Schatten, Eule (Farbe ist mit V0.3.3 erledigt) | Sichtbar hochwertigere Märchennacht | Look-Abnahme anhand von Vergleichsbildern |
+| 4 | V0.4 | Gameplay Discovery | Eine spielbare Nacht (Konzept „Nachtbote“) | Go/No-Go für das Konzept |
+| 5 | V0.5 | Identität und Progression | Mehrere Nächte, Beziehungen, das Nest als Spiegel | Umfang für die Produktion |
+| 6 | V0.6 „Look 2“ | Welt und Optik ausbauen | Vegetation, Landmarken, Ersatz der Platzhalter, Klang | Inhalt für V1.0 |
+| 7 | V0.7–0.9 | Produktion und Feinschliff | Onboarding, Einstellungen, Balancing, Tests | Plattform und Veröffentlichung |
+| 8 | V1.0 | Veröffentlichung | Browser, Spieleportale, eventuell Android | – |
+
+## 1 · V0.3.3-src – Fundament (ohne sichtbare Änderung)
+
+- Erledigt: Git-Repository (github.com/emfau88/wickwood), GitHub Pages als Playlink, V0.3.2 und V0.3.3 als Tags.
+- Code in Module aufgeteilt, Shader als eigene `.glsl`-Dateien. Ein Build erzeugt `dist/wickwood.html` plus ZIP, ohne Laufzeit-Abhängigkeiten.
+- Die Audit-Tests werden zur Regressionssuite (`npm test`).
+- **Abnahme:**
+  - identische Welt (213.649 Dreiecke, gleicher Vertexpuffer-Hash)
+  - identische Bewegungsspuren
+  - Handy-Test: Das Spiel verhält sich wie vorher
+- **Warum zuerst:** Die Look-Arbeit findet fast komplett im Shader statt. In einer Datei mit 4.000-Zeichen-Zeilen ist das fehleranfällig; als eigene Shader-Datei ist es sauber.
+
+## 2 · V0.3.4 – Foundation Polish
+
+- **Kollisionsmodell:** Jedes Hindernis hat zugleich „fest“ und „Oberseite“. Gegenstände gehen nicht mehr verloren, und die Eule kann auf Ruinenpfeilern und der Mondinsel landen.
+- **Nest:** Der Anflug durchs Portal landet im Nest, und „Landen“ bevorzugt in Baumnähe das Nest.
+- **Kamera:** keine harten Sprünge an Hindernissen.
+- **Landehinweis:** wird ehrlich formuliert, oder die Landeregel wird vereinheitlicht.
+- **Heimkehr:** nach deiner Entscheidung.
+- **Abnahme:** wie in Abschnitt 5 des Audits, AP2.
+
+## 3 · V0.3.5 „Look 1“ – Hochwertigere Märchennacht
+
+Alle Punkte gelten unabhängig vom späteren Spielkonzept: Dorf, Baum und Eule bleiben in jedem Konzept erhalten. Reihenfolge nach Nutzen pro Aufwand:
+
+1. **Farbe und Licht:** mit V0.3.3 erledigt (Look V3). Offen ist nur noch, die Palette beim Fundament in die CONFIG zu verschieben.
+2. **Post-Pass** (ein zusätzlicher Bildschirm-Durchgang):
+   - Tone Mapping und Farbkorrektur (kühle Schatten, warme Lichter)
+   - dezentes Bloom nur auf Fenstern, Laternen, Mond und Glühwürmchen
+   - Mondhof und Vignette
+   - Auf der Qualitätsstufe „Niedrig“ ist Bloom abschaltbar
+3. **Schatten:**
+   - Kontaktschatten unter Eule, Figuren und Gegenständen
+   - Mondschatten für Häuser, Bäume und den alten Baum: Der Mond bewegt sich nicht, deshalb wird die Shadow-Map **einmal beim Laden** berechnet. Das kostet pro Frame fast nichts.
+4. **Eule:**
+   - Rückengefieder aus geschichteten Federn statt Stein-Ellipsoiden, weiche Silhouette, keine Pol-Artefakte
+   - Gefiederzeichnung über Vertexfarben
+   - eventuell in Blender modelliert und kompakt eingebettet
+5. **Gelände:** exakte weiche Normalen aus der Höhenfunktion und Farbflecken nach Neigung, Höhe und Rauschen.
+6. **Schnelle Platzhalter-Ersetzungen:** weicher Rauch, Mondhof, Mausgröße (heute etwa neunmal zu groß).
+
+**Abnahme:**
+- Vergleichsbilder von festen Kamerapositionen (die 5 aus dem Look-Test plus Nest, Baumhöhle und See) und dein Urteil auf dem Handy
+- 60 FPS bei 4-facher CPU-Drosselung; Renderzeit auf deinem Handy höchstens 8 ms (gemessen per Chrome Remote Debugging)
+- Ladezeit höchstens 20 % länger
+- alle Bewegungs- und Interaktionstests unverändert grün
+
+## 4 · V0.4 – Gameplay Discovery („Der Nachtbote“, nach deiner Konzeptentscheidung)
+
+- **Umfang:** eine Nacht von 10–15 Minuten mit 3 Bewohnern, 4–5 Gegenständen auf Fensterbänken und 1 Geheimnis; danach eine Zusammenfassung im Morgengrauen und sichtbare Folgen in der nächsten Nacht.
+- **Grenzen:** keine Dialogbäume, keine Inventar-Oberfläche.
+- **Abnahme:**
+  - mindestens 3 unterschiedliche Ausgänge, die nur durch Handlungen entstehen
+  - die Folgen sind in der Welt sichtbar
+  - dein Go/No-Go nach mindestens 3 Durchgängen
+
+## 5–8 · Danach
+
+Diese Phasen folgen der Übergabe-Roadmap. Sie werden erst konkretisiert, wenn V0.4 trägt.
+
+## Ausdrücklich noch nicht
+
+- Weltvergrößerung, Tag/Nacht-Zyklus, Wetter
+- Kampf und Lebenspunkte, Skilltree, Inventar-Oberfläche, Dialogbäume
+- Base-Building, weitere Eulenarten
+- Android-Verpackung, Monetarisierung, Engine-Wechsel

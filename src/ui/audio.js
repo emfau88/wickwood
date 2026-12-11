@@ -167,7 +167,7 @@ export function initAudio() {
   function ambient(now) {
     const perched = flight.perched,
       speed = flight.speed;
-    // Wind about half as loud as in V0.3.4, so that wings, landings and the call stand out.
+    // Wind about a third quieter than in V0.3.4 (with kit.volume 1.5), so that wings, landings and the call stand out.
     levels.wind = perched ? 0.05 : 0.07 + speed * 0.0035;
     layers.wind.set(
       { level: levels.wind, cutoff: perched ? 350 : 420 + speed * 43, speed: perched ? 0 : speed },

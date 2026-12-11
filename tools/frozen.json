@@ -1,0 +1,11 @@
+{
+  "comment": "Eingefrorene Auslieferungen. Diese Dateien werden nie wieder veraendert; tools/check-frozen.js prueft das.",
+  "files": {
+    "Wickwood_V0.3.2/wickwood_v0.3.2.html": { "bytes": 107737, "sha256": "66a6eb0ff34ed053046e8cacb957b93b17d5de1f5074886ba15fac95740fca15" },
+    "Wickwood_V0.3.2.zip": { "bytes": 35556, "sha256": "713c7d567f7c99f70a15953a83dee63abb60ee14f76b4394a950eac83633a4d1" },
+    "Wickwood_V0.3.3/wickwood_v0.3.3.html": { "bytes": 108485, "sha256": "56790c5309d31c913199764d0928cc496a7eb4271d593bd21d6ca09f81758c28" },
+    "Wickwood_V0.3.3.zip": { "bytes": 36012, "sha256": "8cf26a3eafbabd8f319f47c1593f38d149c18a9b283d936767c6ea5bdc0e1f43" },
+    "Wickwood_V0.3.4/wickwood_v0.3.4.html": { "bytes": 115095, "sha256": "8a8112e59a1c2fd7896ff0ab2169ba50f4f53a563bdef6e5c6a6a5d74fd9275f" },
+    "Wickwood_V0.3.4.zip": { "bytes": 38316, "sha256": "7734934d1a397acaa8d7b964cc3082bc3d0abf694b6f8ec491fea12441e0f155" }
+  }
+}

@@ -20,7 +20,12 @@ node t9_misc.js               # Erster Paint, Heimkehr mit Gegenstand
 node t10_landpick.js          # Zielwahl der manuellen Landung am Nest
 node t11_v034.js              # Abnahme V0.3.4 (nur ab V0.3.4): Gegenstände auf Hindernissen, Landeplätze,
                               # Tiefflug über Felsen, Abheben, Reparatur alter Spielstände -> res_v034.json
+node t12_hash.js              # Geometrie- und Farb-Hash der Welt aus dem GPU-Speicher -> res_hash.json
 ```
+
+Sollwerte für V0.3.4 liegen in `tests/golden/v0.3.4/`. Ohne Browser prüft
+`node tools/world-fingerprint.js <datei.html> --expect tests/golden/v0.3.4/world.json` (im Repo-Wurzelordner)
+in unter einer Sekunde Zufallsfolge, Weltzahlen und Farb-Hash.
 
 `inst.html` ändert keine Spiellogik. Es setzt nur Zeitmarken und legt die vorhandenen Closure-Objekte
 unter `window.__ww` offen, damit die Tests die spieleigenen Funktionen (`move`, `walkSupport`, `solid`, …)

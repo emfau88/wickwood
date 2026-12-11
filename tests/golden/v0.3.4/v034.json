@@ -1,0 +1,185 @@
+{
+ "items": {
+  "drops": 890,
+  "distinctSpots": 890,
+  "inside": 0,
+  "unreachable": 0,
+  "by": {
+   "Ruinenpfeiler": {
+    "drops": 21,
+    "inside": 0,
+    "unreachable": 0,
+    "restedOn": {
+     "Boden": 7,
+     "Ruinenpfeiler": 14
+    }
+   },
+   "Fels": {
+    "drops": 632,
+    "inside": 0,
+    "unreachable": 0,
+    "restedOn": {
+     "Fels": 632
+    }
+   },
+   "Mondinsel": {
+    "drops": 3,
+    "inside": 0,
+    "unreachable": 0,
+    "restedOn": {
+     "Mondinsel": 3
+    }
+   },
+   "Baum": {
+    "drops": 210,
+    "inside": 0,
+    "unreachable": 0,
+    "restedOn": {
+     "Boden": 210
+    }
+   },
+   "Haus": {
+    "drops": 24,
+    "inside": 0,
+    "unreachable": 0,
+    "restedOn": {
+     "Dach": 24
+    }
+   }
+  },
+  "fails": []
+ },
+ "perchLanding": {
+  "by": {
+   "Dachfirst": {
+    "n": 48,
+    "atPerch": 22,
+    "honored": 48,
+    "noTarget": 0,
+    "stuck03": 0,
+    "chosen": {
+     "Dach": 46,
+     "Dachfirst": 2
+    }
+   },
+   "Ruinenpfeiler": {
+    "n": 28,
+    "atPerch": 10,
+    "honored": 28,
+    "noTarget": 0,
+    "stuck03": 0,
+    "chosen": {
+     "Ruinenpfeiler": 28
+    }
+   },
+   "Alter Ast": {
+    "n": 18,
+    "atPerch": 10,
+    "honored": 18,
+    "noTarget": 0,
+    "stuck03": 0,
+    "chosen": {
+     "Nest": 5,
+     "Alter Ast": 11,
+     "Ast": 2
+    }
+   },
+   "Heimatast": {
+    "n": 4,
+    "atPerch": 1,
+    "honored": 4,
+    "noTarget": 0,
+    "stuck03": 0,
+    "chosen": {
+     "Heimatast": 1,
+     "Nest": 3
+    }
+   },
+   "Nestkammer": {
+    "n": 4,
+    "atPerch": 1,
+    "honored": 4,
+    "noTarget": 0,
+    "stuck03": 0,
+    "chosen": {
+     "Nest": 1,
+     "Alter Ast": 3
+    }
+   },
+   "Eingang zur Baumhöhle": {
+    "n": 4,
+    "atPerch": 4,
+    "honored": 4,
+    "noTarget": 0,
+    "stuck03": 0,
+    "chosen": {
+     "Eingang zur Baumhöhle": 2,
+     "Ast": 2
+    }
+   },
+   "Baumhöhle": {
+    "n": 1,
+    "atPerch": 0,
+    "honored": 1,
+    "noTarget": 0,
+    "stuck03": 0,
+    "chosen": {
+     "Baumhöhle": 1
+    }
+   },
+   "Mondinsel": {
+    "n": 4,
+    "atPerch": 2,
+    "honored": 4,
+    "noTarget": 0,
+    "stuck03": 0,
+    "chosen": {
+     "Mondinsel": 4
+    }
+   }
+  },
+  "fails": []
+ },
+ "skim": {
+  "passes": 1090,
+  "landed": 1,
+  "onWhat": {
+   "Baumhöhle": 1
+  },
+  "stuck03": 4
+ },
+ "deliberate": {
+  "downLanding": {
+   "n": 39,
+   "onTop": 5
+  },
+  "takeoff": {
+   "n": 209,
+   "ok": 209
+  }
+ },
+ "errors": [],
+ "saveRepair": [
+  {
+   "id": "coin",
+   "pos": [
+    -40.75,
+    -0.24,
+    -36.17
+   ],
+   "inside": false,
+   "reachableFrom": 64
+  },
+  {
+   "id": "gem2",
+   "pos": [
+    -11.18,
+    0.36,
+    -62.6
+   ],
+   "inside": false,
+   "reachableFrom": 92
+  }
+ ],
+ "saveRepairErrors": []
+}

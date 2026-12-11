@@ -1,0 +1,26 @@
+{
+ "_comment": "Sollwerte fuer tools/world-fingerprint.js (Node, ohne Browser), aufgenommen an Wickwood_V0.3.4/wickwood_v0.3.4.html mit Node v22.17.1. Derselbe Code ergibt in Chromium 148 den Geometrie-Hash 7269840d (siehe hash.json).",
+ "seeds": {
+  "world": 55267312,
+  "owl": 3170615222,
+  "effects": 1588269626
+ },
+ "randCalls": {
+  "world": 229482,
+  "owl": 230448,
+  "effects": 230628
+ },
+ "verts": 627555,
+ "tris": 209185,
+ "chunks": [
+  196,
+  42,
+  24
+ ],
+ "colliders": 1073,
+ "perches": 29,
+ "houses": 11,
+ "colourHash": "9b082672",
+ "geoHashNode": "5948ee46",
+ "_v8": "12.4.254.21-node.27"
+}

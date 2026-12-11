@@ -1,0 +1,15 @@
+{
+ "geoHash": "7269840d",
+ "colourHash": "9b082672",
+ "verts": 627555,
+ "tris": 209185,
+ "chunks": [
+  196,
+  42,
+  24
+ ],
+ "colliders": 1073,
+ "perches": 29,
+ "houses": 11,
+ "consoleErrors": 0
+}

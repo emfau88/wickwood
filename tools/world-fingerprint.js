@@ -67,8 +67,8 @@ if (fromSrc) {
   };
   const r = await esbuild.build({
     stdin: { contents: entry, resolveDir: ROOT, sourcefile: 'world-entry.js' }, bundle: true, write: false, format: 'cjs',
-    platform: 'neutral', target: 'esnext', charset: 'utf8', logLevel: 'silent', loader: { '.glsl': 'text' },
-    define: { __WW_HOOK__: 'false', __WW_VERSION__: '"fingerprint"' }, plugins: [countRand],
+    platform: 'neutral', target: 'esnext', charset: 'utf8', logLevel: 'silent', plugins: [countRand, require('./glsl').glslPlugin()],
+    define: { __WW_HOOK__: 'false', __WW_VERSION__: '"fingerprint"' },
   });
   const mod = { exports: {} };
   new Function('module', 'exports', r.outputFiles[0].text)(mod, mod.exports);

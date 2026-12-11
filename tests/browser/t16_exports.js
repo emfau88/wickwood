@@ -24,7 +24,7 @@ const entry = [
   const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
   const r = await esbuild.build({
     stdin: { contents: entry, resolveDir: ROOT, sourcefile: 'exports-probe.js' }, bundle: true, write: false, format: 'iife',
-    target: 'esnext', charset: 'utf8', logLevel: 'silent', loader: { '.glsl': 'text' }, banner: { js: '"use strict";' },
+    target: 'esnext', charset: 'utf8', logLevel: 'silent', plugins: [require('../../tools/glsl').glslPlugin()], banner: { js: '"use strict";' },
     define: { __WW_HOOK__: 'true', __WW_VERSION__: JSON.stringify(version) },
   });
   const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8')

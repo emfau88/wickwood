@@ -10,37 +10,38 @@
 //   wickwood.pure.html  dasselbe ohne Test-Zugang und Zeitmarken (__WW_HOOK__ = false; esbuild laesst den Hook weg).
 //
 // Aufbau von src/ siehe src/README.md. Einstieg ist src/main.js; dort steht die Startreihenfolge.
-// Das Geruest src/index.html bekommt CSS (/*@CSS*/) und Skript (/*@JS*/). Shader (.glsl) werden als Text importiert.
+// Das Geruest src/index.html bekommt CSS (/*@CSS*/) und Skript (/*@JS*/). Shader (.glsl) kommen als Text ins Skript,
+// vorher setzt tools/glsl.js #include ein und entfernt Kommentare und Einrueckung.
 // Konstanten zur Bauzeit: __WW_HOOK__ (true/false), __WW_VERSION__ (aus package.json).
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const esbuild = require('esbuild');
+const { glslPlugin } = require('./glsl');
 
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), DIST = path.join(ROOT, 'dist');
 const fail = msg => { console.error('BUILD-FEHLER: ' + msg); process.exit(1); };
 const rel = p => path.relative(ROOT, p).replace(/\\/g, '/');
 
-// Alle Quellen pruefen: nur LF, kein BOM; Shader beginnen mit #version.
+// Alle Quellen pruefen: nur LF, kein BOM. (#version als erste Zeile der Shader prueft tools/glsl.js.)
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const sources = walk(SRC).filter(f => /\.(js|css|html|glsl)$/.test(f));
 for (const f of sources) {
   const buf = fs.readFileSync(f);
   if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) fail('BOM am Dateianfang: ' + rel(f));
   if (buf.includes(13)) fail('CR-Zeichen (Windows-Zeilenende) in ' + rel(f) + ' – nur LF erlaubt');
-  if (f.endsWith('.glsl') && !buf.toString('utf8').startsWith('#version 300 es\n')) fail(rel(f) + ': erste Zeile muss #version 300 es sein');
 }
 const read = p => fs.readFileSync(p, 'utf8');
 const template = read(path.join(SRC, 'index.html')), css = read(path.join(SRC, 'styles.css'));
 const version = JSON.parse(read(path.join(ROOT, 'package.json'))).version;
 if (!/^[\w.-]+$/.test(version)) fail('Version in package.json ungueltig: ' + version);
 
-function bundle(withHook) {
+async function bundle(withHook, usedShaders) {
   let r;
   try {
-    r = esbuild.buildSync({
+    r = await esbuild.build({
       entryPoints: [path.join(SRC, 'main.js')], absWorkingDir: ROOT, bundle: true, write: false, format: 'iife',
       target: 'esnext', charset: 'utf8', legalComments: 'none', minify: false, logLevel: 'silent',
-      loader: { '.glsl': 'text' },
+      plugins: [glslPlugin(usedShaders)],
       define: { __WW_HOOK__: String(withHook), __WW_VERSION__: JSON.stringify(version) },
       // Das Buendel ist ein normales Skript; ES-Module sind immer strikt, also auch das Buendel.
       banner: { js: '"use strict";' },
@@ -61,10 +62,12 @@ const fillOnce = (text, mark, value) => {
 };
 const page = js => Buffer.from(fillOnce(fillOnce(template, '/*@CSS*/', css), '/*@JS*/', js), 'utf8');
 
-const ship = bundle(true), pure = bundle(false);
+(async () => {
+const shaders = new Set();
+const ship = await bundle(true, shaders), pure = await bundle(false, null);
 const shipBuf = page(ship.js), pureBuf = page(pure.js);
-// Jede Quelldatei muss im Buendel landen; sonst liegt dort toter Code.
-const used = new Set(ship.inputs.map(p => p.replace(/\\/g, '/')));
+// Jede Quelldatei muss im Buendel landen (Module per import, Shader-Teile per #include); sonst liegt dort toter Code.
+const used = new Set([...ship.inputs.map(p => p.replace(/\\/g, '/')), ...[...shaders].map(rel)]);
 const unused = sources.filter(f => /\.(js|glsl)$/.test(f) && !used.has(rel(f)));
 if (unused.length) fail('Datei(en) in src/ werden nirgends importiert: ' + unused.map(rel).join(', '));
 
@@ -81,3 +84,4 @@ const info = {
 fs.writeFileSync(path.join(DIST, 'build-info.json'), JSON.stringify(info, null, 1) + '\n');
 console.log('dist/wickwood.html       ' + shipBuf.length + ' B  SHA-256 ' + sha(shipBuf) + '  (Auslieferung, Hook ruht)');
 console.log('dist/wickwood.pure.html  ' + pureBuf.length + ' B  SHA-256 ' + sha(pureBuf) + '  (ohne Hook)');
+})().catch(e => fail(e.message));

@@ -1,4 +1,4 @@
-# Quelltext (Fundament, Stand Schritt 5)
+# Quelltext (Fundament, Stand Schritt 6)
 
 Das Spiel besteht aus 30 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
 HTML-Datei, die offline läuft und nichts nachlädt:
@@ -53,6 +53,13 @@ Jedes Modul beginnt mit drei Kopfzeilen: was es enthält, Schicht und was es bes
 |---|---|
 | `index.html` | HTML-Gerüst mit HUD-Markup. `/*@CSS*/` und `/*@JS*/` setzt der Build ein. Der Leerraum zwischen den Knöpfen ist sichtbar: nicht umformatieren |
 | `styles.css` | das CSS in drei Schichten; spätere Regeln überschreiben frühere, die Reihenfolge muss bleiben |
-| `render/shaders/world.*.glsl` | Vertex- und Fragment-Shader, als Text importiert von `render/program.js` |
+| `render/shaders/world.*.glsl` | Vertex- und Fragment-Shader, lesbar formatiert und kommentiert; importiert von `render/program.js` |
+| `render/shaders/lib/*.glsl` | Shader-Teile für `#include "lib/….glsl"` (ohne `#version`), heute `grade.glsl` (Farbgebung) |
 
-Den weiteren Umbau beschreibt `ARCHITEKTUR_PLAN.md` (Schritte 6 bis 8).
+Shader: `tools/glsl.js` setzt beim Bauen `#include` ein und entfernt Kommentare und Einrückung; ins Spiel kommt die
+kompakte Form. `node tools/glsl.js <datei>` zeigt sie. Weitere Programme (Bloom, Schatten) baut
+`createProgram(vertex, fragment, uniformNamen)` in `render/program.js`. Die festen Koordinaten im Fragment-Shader
+(Laternenlicht, Hausschatten) sind Kopien aus `world/index.js`; wer dort ein Haus oder eine Laterne verschiebt, muss
+sie hier nachziehen (Kommentar im Shader).
+
+Den weiteren Umbau beschreibt `ARCHITEKTUR_PLAN.md` (Schritte 7 und 8).

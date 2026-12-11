@@ -3,7 +3,7 @@
 Voraussetzung: Node.js ab 22.2, einmal `npm ci` (esbuild, Prettier, ESLint, nur zur Entwicklung) und Playwright mit Chromium (`npm i -g playwright`, oder lokal; `lib.js` findet beides).
 
 ```
-npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 95 s
+npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 105 s
 npm run test:fast    # nur ohne Browser, etwa 2 s
 npm run build        # nur bauen: dist/wickwood.html und dist/wickwood.pure.html
 npm run test:perf    # Leistung im Wechsel gegen V0.3.4, etwa 5 min, nur bei ruhigem Rechner (siehe unten)
@@ -12,6 +12,11 @@ npm run test:perf    # Leistung im Wechsel gegen V0.3.4, etwa 5 min, nur bei ruh
 ## Was das Gate prüft (`run.js`)
 
 Anker ist die eingefrorene `Wickwood_V0.3.4/wickwood_v0.3.4.html`.
+
+**Ton (ab V0.3.5):** Alle Tests außer t18 laufen mit der Spieler-Einstellung „Ton aus“ (`lib.js` setzt
+`wickwood.sound.v1 = 'off'` vor dem Laden). Dann startet das Spiel ohne Ton und zeigt „Ton an“ wie V0.3.4, und alle
+Vergleiche mit der Referenz bleiben gültig. Dass der Ton am Spiel nichts ändert, zeigt t18. Browser ohne Testschalter
+(t1 „ohne Hook“) bekommen die Einstellung nicht und laufen mit Ton wie bei einem Spieler. `perf.js` misst mit Ton.
 
 | Prüfung | Soll |
 |---|---|
@@ -28,6 +33,7 @@ Anker ist die eingefrorene `Wickwood_V0.3.4/wickwood_v0.3.4.html`.
 | t17 HUD-Texte | nach 57 festen Aktionen (Greifen, Ablegen, Nest, Schlüssel, Fuchs, Ruf, Ansicht, Qualität, Landen, Heimkehr) Inhalt aller HUD-Felder; Build Byte für Byte gleich der Referenz und `golden/v0.3.4/texts.json` |
 | t13 Test-Zugang | ohne Schalter kein `window.__ww` und keine Zeitmarken; mit Schalter alle 51 Namen, 7 Zeitmarken in Reihenfolge, Zufallsfolge wie die Sollwerte |
 | t16 Exporte | nach dem Start ist kein exportierter Wert eines Moduls `undefined` (ein `init…()` vergessen oder zu spät) |
+| t18 Klang (ab V0.3.5, nur Build) | 29 feste Aktionen bei angehaltener Uhr einmal mit „Ton aus“ und einmal mit Ton: Eule, Kamera, lebendige Welt und HUD danach jeweils gleich (der Ton ändert nichts am Spiel); mit Ton alle 17 Klangarten gespielt (Flügel, Abheben, Landen, Schritte, Anstoßen, Greifen, Loslassen, Nest, Schlüssel, Krallenstoß, Fuchs, Ruf, Heimkehr, Hühner, Maus, Mühle, Frosch), Hintergrundspuren mit Pegel, höchstens 28 Stimmen, 0 Konsolenfehler; „Ton aus“ wird gemerkt und gilt nach Neuladen; alle Klänge offline gerechnet ohne Übersteuerung und ungültige Werte |
 
 Ergebnisse und Protokolle jedes Laufs: `tests/out/ref/` und `tests/out/dist/` (nicht im Git).
 
@@ -88,6 +94,7 @@ muss darüber liegen, oder es braucht mehr Runden und einen ruhigeren Rechner.
 | `browser/t14_images.js` | neu: Bildvergleich an acht festen Kamerapositionen, siehe unten |
 | `browser/t15_layout.js` | neu: Lage, Größe und berechneter Stil jedes HTML-Elements (Handy und Rechner, vor und nach dem Start), bei angehaltener Uhr |
 | `browser/t17_texts.js` | neu: HUD-Texte bei angehaltener Uhr, Frame für Frame (siehe `golden/v0.3.4/README.md`) |
+| `browser/t18_sound.js` | neu (V0.3.5): Klang, siehe Tabelle oben; baut für den Offline-Teil `src/ui/sounds.js` mit esbuild in eine Prüfseite |
 | `browser/t16_exports.js` | neu: baut eine Prüffassung, die jedes Modul als Namensraum importiert, startet das Spiel und prüft alle Exporte |
 | `golden/v0.3.4/` | Sollwerte, siehe dortige README |
 

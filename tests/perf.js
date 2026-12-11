@@ -9,7 +9,10 @@
 // Ergebnis: Tabelle hier, alle Werte in tests/out/perf.json. Kein Bestanden/Durchgefallen: die Schwelle folgt erst aus --self-Laeufen.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
-const { chromium, sleep } = require('./lib');
+const { chromium, sleep, withSound } = require('./lib');
+// Ab V0.3.5 mit Ton wie bei einem Spieler: der Build spielt Klaenge, die Referenz V0.3.4 hat keine beim Start.
+// Der Unterschied zeigt also, was der Ton kostet.
+withSound();
 
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), WORK = path.join(OUT, 'perf');
 const REFERENCE = path.join(ROOT, 'Wickwood_V0.3.4', 'wickwood_v0.3.4.html');

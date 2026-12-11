@@ -137,6 +137,9 @@ if (!fast) {
   let exInfo = '';
   try { const j = JSON.parse(fs.readFileSync(path.join(targets.dist.dir, 'res_exports.json'), 'utf8')); exInfo = j.empty.length ? 'leer: ' + j.empty.join(', ') : j.exports + ' Exporte in ' + j.modules + ' Modulen'; } catch (e) { exInfo = 'Ausgabe fehlt'; }
   report(ex.code === 0, 't16_exports: nach dem Start ist kein exportierter Wert undefined', exInfo);
+  const snd = run('t18_sound', targets.dist);
+  const sndInfo = lastLine(snd.out);
+  report(snd.code === 0, 't18_sound: Spiel mit Ton = ohne Ton, alle Klaenge gespielt, Ton aus merkt sich, Klaenge offline sauber', sndInfo + (snd.code === 0 ? '' : ' (tests/out/dist/res_sound.json)'));
 }
 
 // ---- Bericht --------------------------------------------------------------------------------------------

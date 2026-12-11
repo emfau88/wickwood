@@ -5,6 +5,7 @@
 import { C, shade } from '../core/color.js';
 import { CONFIG, PALETTE } from '../core/config.js';
 import { $ } from '../core/dom.js';
+import { emit } from '../core/events.js';
 import { MM, PI, RX, RY, T, TAU, add, clamp, dot, len, mul, norm, sub, transform } from '../core/math.js';
 import { draw } from '../render/draw.js';
 import { box, ell, tube } from '../render/geometry.js';
@@ -517,10 +518,12 @@ export function initLiving() {
       if (a.type === 'mouse' && d < 6.0 && a.alarm < 0.2) {
         a.alarm = 2.2;
         a.target = flee(a, flight.pos, 5);
+        emit('alarm', a);
       }
       if (a.type === 'hen' && len(sub(a.p, fox.p)) < 5 && a.alarm < 0.2) {
         a.alarm = 3;
         a.target = flee(a, fox.p, 4);
+        emit('alarm', a);
       }
       if (a.alarm > 0) {
         if (a.type === 'human') {
@@ -642,6 +645,7 @@ export function initLiving() {
           drop.stored = false;
           returned = 1;
           toast(TEXT.living.keyReturned);
+          emit('keyReturned');
           save();
           return;
         }
@@ -655,6 +659,7 @@ export function initLiving() {
         drop.fall = true;
         drop.stored = false;
         toast(fill(TEXT.living.released, { name: label(drop) }));
+        emit('release');
         return;
       }
       let a = candidate();
@@ -674,6 +679,7 @@ export function initLiving() {
           save();
         }
         toast(TEXT.living.clawStrike);
+        emit('strike', a);
         anim.attackUntil = runtime.simTime + 0.38;
         return;
       }
@@ -684,6 +690,7 @@ export function initLiving() {
       a.fall = false;
       a.vy = 0;
       toast(fill(TEXT.living.pickedUp, { name: label(a) }));
+      emit('pickup', a === lost ? 'key' : a.type === 'mouse' ? 'mouse' : 'item');
       save();
     }
     function onCall() {
@@ -695,6 +702,7 @@ export function initLiving() {
         count++;
         a.alarm = a.type === 'human' ? 3.5 : a.type === 'fox' ? 4 : 2.4;
         a.target = a.type === 'human' ? null : flee(a, flight.pos, 8);
+        if (a !== fox) emit('alarm', a);
         if (a === fox && foxAlarm <= 0) {
           foxAlarm = 27;
           foxScared = true;
@@ -703,6 +711,7 @@ export function initLiving() {
           a.target = flee(a, coop, 13);
           save();
           toast(TEXT.living.foxFlees);
+          emit('foxFlee', a);
         }
       }
       if (count && !agents.some(a => a === fox && a.alarm > 3.9))
@@ -725,6 +734,7 @@ export function initLiving() {
           rest(a);
           a.stored = nearHome(a.p);
           if (a.stored) toast(fill(TEXT.living.stored, { name: a.name }));
+          emit('itemLanded', a);
           save();
         }
       }

@@ -1,6 +1,6 @@
 # Wickwood – Roadmap
 
-Stand: 11.12.2026. Grundlage: Übergabe-Roadmap, ergänzt um die Befunde aus `audit/AUDIT_V0.3.2.md` und den Look-Test V3 (`experimente/look-test_v3/`).
+Stand: 12.12.2026. Grundlage: Übergabe-Roadmap, ergänzt um die Befunde aus `audit/AUDIT_V0.3.2.md` und den Look-Test V3 (`experimente/look-test_v3/`).
 
 Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher/Nachher-Bildern, Testbericht und einem Handy-Test durch dich. Erst danach beginnt der nächste Schritt.
 
@@ -11,19 +11,22 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 | V0.3.2 | Referenzstand aus der Übergabe, unverändert | `audit/AUDIT_V0.3.2.md` |
 | V0.3.3 | Farblook V3 (von dir am 11.12.2026 gewählt): Farbtonkontrast, farbiges Himmelslicht, weniger Nebel, wärmere Lichter, Vignette. Welt, Flug und Speicherstand sind identisch. | `Wickwood_V0.3.3/TESTBERICHT.md` |
 | V0.3.4 | Foundation Polish, auf deinen Wunsch vor dem Fundament: Gegenstände bleiben greifbar (auch alte Spielstände), Pfeiler, Mondinsel und Höhleneingang sind Landeplätze, Nestanflug ohne Hängenbleiben, ruhige Kamera, klarerer Landehinweis. „Heimkehr“ ist noch unverändert. | `Wickwood_V0.3.4/TESTBERICHT.md` |
+| V0.3.4-src | Fundament: dasselbe Spiel, aus 36 Modulen in `src/` gebaut, mit Regressions-Gate (`npm test`) | `Wickwood_V0.3.4-src/TESTBERICHT.md` |
+| V0.3.5 | Klang 1, auf deinen Wunsch vor dem Look: Wind, Grillen, Wasser, Mühle, Hühner, Frösche, Flügelschläge, Landen nach Untergrund, Schritte, Greifen, Nest, Schlüssel, Fuchs, Eulenruf, Heimkehr. Alles im Browser erzeugt, ohne Sounddateien. Ton startet mit dem Spiel, „Ton aus“ wird gemerkt. | `Wickwood_V0.3.5/TESTBERICHT.md` |
 
 ## Übersicht
 
 | # | Version | Ziel | Was du danach siehst | Deine Entscheidung danach |
 |---|---|---|---|---|
-| 1 | V0.3.4-src | Fundament | Das Spiel ist unverändert, aber sicher änderbar | Verhalten von „Heimkehr“ (offen aus V0.3.4) |
+| 1 | ~~V0.3.4-src~~ | ~~Fundament~~ | erledigt am 11.12.2026, siehe oben | Verhalten von „Heimkehr“ (offen aus V0.3.4) |
 | 2 | ~~V0.3.4~~ | ~~Nachgewiesene Fehler beheben~~ | erledigt am 11.12.2026, siehe oben | – |
-| 3 | V0.3.5 „Look 1“ | Licht, Schatten, Eule (Farbe ist mit V0.3.3 erledigt) | Sichtbar hochwertigere Märchennacht | Look-Abnahme anhand von Vergleichsbildern |
-| 4 | V0.4 | Gameplay Discovery | Eine spielbare Nacht (Konzept „Nachtbote“) | Go/No-Go für das Konzept |
-| 5 | V0.5 | Identität und Progression | Mehrere Nächte, Beziehungen, das Nest als Spiegel | Umfang für die Produktion |
-| 6 | V0.6 „Look 2“ | Welt und Optik ausbauen | Vegetation, Landmarken, Ersatz der Platzhalter, Klang | Inhalt für V1.0 |
-| 7 | V0.7–0.9 | Produktion und Feinschliff | Onboarding, Einstellungen, Balancing, Tests | Plattform und Veröffentlichung |
-| 8 | V1.0 | Veröffentlichung | Browser, Spieleportale, eventuell Android | – |
+| 3 | ~~V0.3.5 „Klang 1“~~ | ~~Klänge und Hintergrund~~ | erledigt am 12.12.2026, siehe oben | dein Urteil nach dem Hören (Hörproben-Seite und im Spiel) |
+| 4 | V0.3.6 „Look 1“ | Licht, Schatten, Eule (Farbe ist mit V0.3.3 erledigt) | Sichtbar hochwertigere Märchennacht | Look-Abnahme anhand von Vergleichsbildern |
+| 5 | V0.4 | Gameplay Discovery | Eine spielbare Nacht (Konzept „Nachtbote“) | Go/No-Go für das Konzept |
+| 6 | V0.5 | Identität und Progression | Mehrere Nächte, Beziehungen, das Nest als Spiegel | Umfang für die Produktion |
+| 7 | V0.6 „Look 2“ | Welt und Optik ausbauen | Vegetation, Landmarken, Ersatz der Platzhalter, Klang 2 (Musik, Stimmen der Bewohner) | Inhalt für V1.0 |
+| 8 | V0.7–0.9 | Produktion und Feinschliff | Onboarding, Einstellungen, Balancing, Tests | Plattform und Veröffentlichung |
+| 9 | V1.0 | Veröffentlichung | Browser, Spieleportale, eventuell Android | – |
 
 ## 1 · V0.3.4-src – Fundament (ohne sichtbare Änderung, abgelegt am 11.12.2026)
 
@@ -50,7 +53,16 @@ Umgesetzt wie unten beschrieben, Ergebnisse im Testbericht. Offen ist nur „Hei
 - **Heimkehr:** nach deiner Entscheidung.
 - **Abnahme:** wie in Abschnitt 5 des Audits, AP2.
 
-## 3 · V0.3.5 „Look 1“ – Hochwertigere Märchennacht
+## 3 · V0.3.5 „Klang 1“ (erledigt am 12.12.2026)
+
+- Alle Klänge entstehen im Browser (Web Audio), ohne Sounddateien und ohne externe Abhängigkeiten. Die Datei bleibt offline spielbar.
+- Hintergrund: Wind (leiser als in V0.3.4, abhängig von Tempo und Höhe), Grillen (leiser in großer Höhe), Wasser am Mondsee und am Fluss, die Mühle mit Schaufelrad, Hühner am Hühnerplatz, Frösche am See. Alles kommt von seinem Ort, links oder rechts.
+- Ereignisse: Flügelschläge im Takt des Bildes, Abheben, Landen je nach Untergrund (Nest, Ast, Dach, Stein, Boden), Schritte, Anstoßen, Greifen (Gegenstand, Schlüssel, Maus), Loslassen, Ablegen im Nest, Schlüssel zurück, Krallenstoß, Fuchs, erschreckte Hühner und Mäuse, Eulenruf mit Echo, Heimkehr.
+- Ton startet mit „Nachtflug beginnen“. „Ton aus“ wird gemerkt und gilt beim nächsten Start weiter.
+- Hörproben zum Antippen: `experimente/klang_v1/klangproben.html`.
+- **Offen für dich:** Klingt es gut? Was ist zu laut, zu leise, zu künstlich? Danach Feinschliff oder später Klang 2 (Musik, Bewohner) in V0.6.
+
+## 4 · V0.3.6 „Look 1“ – Hochwertigere Märchennacht
 
 Alle Punkte gelten unabhängig vom späteren Spielkonzept: Dorf, Baum und Eule bleiben in jedem Konzept erhalten. Reihenfolge nach Nutzen pro Aufwand:
 
@@ -76,7 +88,7 @@ Alle Punkte gelten unabhängig vom späteren Spielkonzept: Dorf, Baum und Eule b
 - Ladezeit höchstens 20 % länger
 - alle Bewegungs- und Interaktionstests unverändert grün
 
-## 4 · V0.4 – Gameplay Discovery („Der Nachtbote“, nach deiner Konzeptentscheidung)
+## 5 · V0.4 – Gameplay Discovery („Der Nachtbote“, nach deiner Konzeptentscheidung)
 
 - **Umfang:** eine Nacht von 10–15 Minuten mit 3 Bewohnern, 4–5 Gegenständen auf Fensterbänken und 1 Geheimnis; danach eine Zusammenfassung im Morgengrauen und sichtbare Folgen in der nächsten Nacht.
 - **Grenzen:** keine Dialogbäume, keine Inventar-Oberfläche.
@@ -85,7 +97,7 @@ Alle Punkte gelten unabhängig vom späteren Spielkonzept: Dorf, Baum und Eule b
   - die Folgen sind in der Welt sichtbar
   - dein Go/No-Go nach mindestens 3 Durchgängen
 
-## 5–8 · Danach
+## 6–9 · Danach
 
 Diese Phasen folgen der Übergabe-Roadmap. Sie werden erst konkretisiert, wenn V0.4 trägt.
 

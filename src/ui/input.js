@@ -11,7 +11,7 @@ import { canvas } from '../render/gl.js';
 import { landing, reset } from '../sim/flight.js';
 import { toast } from '../sim/notify.js';
 import { angleDiff, camera, graphics, input, runtime } from '../sim/state.js';
-import { enableAudio, hoot } from './audio.js';
+import { enableAudio, hoot, startAudio } from './audio.js';
 import { resize } from '../view/resize.js';
 import { TEXT } from '../content/texts.de.js';
 import { fill } from '../core/text.js';
@@ -21,6 +21,7 @@ export function bindInput() {
     runtime.active = true;
     $('intro').classList.add('hide');
     toast(TEXT.start.welcome);
+    startAudio();
   };
   $('reset').onclick = reset;
   $('sound').onclick = enableAudio;

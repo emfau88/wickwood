@@ -3,6 +3,7 @@
 // World RNG: no.
 
 import { CONFIG } from '../core/config.js';
+import { emit } from '../core/events.js';
 import { add, clamp, len, mix, mul, norm, sub } from '../core/math.js';
 import { block, ground, nearbyRock, slide, solid, walkBlocked, walkSupport } from './collision.js';
 import { toast } from './notify.js';
@@ -34,9 +35,11 @@ export function reset() {
   anim.attackUntil = 0;
   camera.cam = null;
   toast(TEXT.flight.home);
+  emit('home');
 }
 
 function beginTakeoff() {
+  emit('takeoff');
   flight.perched = false;
   flight.autoLand = false;
   flight.landTarget = null;
@@ -52,6 +55,7 @@ function beginTakeoff() {
 }
 
 function settle(s) {
+  if (!flight.perched) emit('land', s.name);
   flight.pos[1] = s.y + CONFIG.walking.offset;
   flight.perched = true;
   flight.speed = 0;
@@ -291,6 +295,7 @@ export function move(dt) {
     flight.speed = mix(flight.speed, CONFIG.flight.minSpeed, 1 - Math.exp(-dt * (hit === 0 ? 7 : 2)));
     if (flight.collisionCool === 0) {
       toast(TEXT.flight.obstacle);
+      emit('bump');
       flight.collisionCool = CONFIG.collision.cooldown;
     }
   }

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1e40">
+<title>Wickwood – Hörproben</title>
+<style>
+  html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 68% 18%,#31578a 0%,#18355f 30%,#0b1e40 70%,#07122b 100%) fixed;color:#e9e2cf;font:15px/1.45 system-ui,sans-serif}
+  main{max-width:880px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 36px}
+  h1{font:400 26px/1.2 Georgia,serif;letter-spacing:.14em;color:#f2d9a0;margin:6px 0 4px}
+  h2{font:600 12px/1 system-ui,sans-serif;letter-spacing:.24em;color:#b9c6d8;margin:22px 0 10px;text-transform:uppercase}
+  p{margin:6px 0;color:#c9d2df}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+  button{font:600 15px/1.2 system-ui,sans-serif;color:#e9e2cf;background:rgba(10,20,40,.45);border:1px solid #5b6f8f;border-radius:12px;padding:15px 10px;cursor:pointer;touch-action:manipulation}
+  button:active{background:rgba(230,194,126,.25)}
+  button.scene{border-color:#e6c27e}
+  button.scene.on{background:#e6c27e;color:#1b1a1f}
+  small{display:block;margin-top:24px;color:#8f9bb0}
+</style>
+</head>
+<body>
+<main>
+  <h1>WICKWOOD · HÖRPROBEN</h1>
+  <p>Alle Klänge aus V0.3.5, im Browser erzeugt, ohne Sounddateien. Antippen zum Abspielen. Am besten mit Kopfhörern, Ton am Handy laut stellen.</p>
+  <h2>Stimmungen (Schleife, nochmal tippen zum Stoppen)</h2>
+  <div class="grid"><button class="scene" data-scene="nest">Am Nest</button><button class="scene" data-scene="dorf">Flug übers Dorf</button><button class="scene" data-scene="muehle">An der Mühle</button><button class="scene" data-scene="mondsee">Am Mondsee</button></div>
+  <h2>Eule</h2>
+  <div class="grid"><button data-sound="hoot">Ruf</button><button data-sound="wing" data-options='{"strength":1}'>Flügelschlag</button><button data-sound="takeoff">Abheben</button><button data-sound="bump">Anstoßen</button><button data-sound="home">Heimkehr</button></div>
+  <h2>Landen</h2>
+  <div class="grid"><button data-sound="land" data-options='{"material":"nest"}'>im Nest</button><button data-sound="land" data-options='{"material":"wood"}'>auf dem Ast</button><button data-sound="land" data-options='{"material":"roof"}'>auf dem Dach</button><button data-sound="land" data-options='{"material":"stone"}'>auf Stein</button><button data-sound="land" data-options='{"material":"ground"}'>am Boden</button><button data-sound="step" data-options='{"material":"roof"}'>Schritt (Dach)</button></div>
+  <h2>Fundstücke</h2>
+  <div class="grid"><button data-sound="pickup" data-options='{"kind":"item"}'>Greifen</button><button data-sound="pickup" data-options='{"kind":"key"}'>Schlüssel greifen</button><button data-sound="pickup" data-options='{"kind":"mouse"}'>Maus greifen</button><button data-sound="release">Loslassen</button><button data-sound="itemLand" data-options='{"stored":true}'>Landet im Nest</button><button data-sound="keyReturned">Schlüssel zurück</button></div>
+  <h2>Tiere und Welt</h2>
+  <div class="grid"><button data-sound="fox">Fuchs</button><button data-sound="strike">Krallenstoß</button><button data-sound="cluck">Hühner</button><button data-sound="cluck" data-options='{"alarm":true}'>Hühner erschreckt</button><button data-sound="squeak">Maus</button><button data-sound="frog">Frosch</button><button data-sound="paddle" data-options='{"creak":true}'>Mühlrad</button></div>
+  <small>Im Spiel kommen die Klänge von ihrem Ort: links, rechts, nah oder fern. Hier spielen sie mittig.</small>
+</main>
+<script>(() => {
+  // src/ui/sounds.js
+  function makeRandom(seed) {
+    let s = seed >>> 0 || 1;
+    return () => {
+      s ^= s << 13;
+      s ^= s >>> 17;
+      s ^= s << 5;
+      return (s >>> 0) / 4294967296;
+    };
+  }
+  function createKit(ac2) {
+    const sr = ac2.sampleRate, rnd = makeRandom(795556893);
+    const white = ac2.createBuffer(1, sr * 2, sr);
+    const w = white.getChannelData(0);
+    for (let i = 0; i < w.length; i++) w[i] = rnd() * 2 - 1;
+    const brown = ac2.createBuffer(1, sr * 3, sr);
+    const b = brown.getChannelData(0);
+    let v = 0;
+    for (let i = 0; i < b.length; i++) {
+      v = (v + rnd() * 0.04 - 0.02) * 0.985;
+      b[i] = v * 3;
+    }
+    const irLength = 1.6, ir = ac2.createBuffer(2, Math.floor(sr * irLength), sr);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c);
+      let y = 0;
+      for (let i = 0; i < d.length; i++) {
+        const t = i / sr, k = 0.85 - 0.75 * (t / irLength);
+        y += (rnd() * 2 - 1 - y) * k;
+        d[i] = y * Math.pow(1 - t / irLength, 2.4) * (i < sr * 0.012 ? i / (sr * 0.012) : 1);
+      }
+    }
+    const master = ac2.createGain(), comp = ac2.createDynamicsCompressor();
+    master.gain.value = 0.9;
+    comp.threshold.value = -14;
+    comp.knee.value = 10;
+    comp.ratio.value = 3.5;
+    comp.attack.value = 4e-3;
+    comp.release.value = 0.25;
+    master.connect(comp).connect(ac2.destination);
+    const wet = ac2.createGain(), verb = ac2.createConvolver(), verbOut = ac2.createGain();
+    verb.buffer = ir;
+    verbOut.gain.value = 0.55;
+    wet.connect(verb).connect(verbOut).connect(master);
+    return { ac: ac2, rnd, white, brown, master, comp, dry: master, wet };
+  }
+  var Q = 1e-4;
+  function envelope(param, t, attack, peak, decay) {
+    param.value = 0;
+    param.setValueAtTime(0, t);
+    param.linearRampToValueAtTime(Math.max(Q * 2, peak), t + attack);
+    param.exponentialRampToValueAtTime(Q, t + attack + decay);
+  }
+  function voice(kit2, out, t, attack, peak, decay, wet = 0) {
+    const g = kit2.ac.createGain();
+    envelope(g.gain, t, attack, peak, decay);
+    g.connect(out.dry);
+    if (wet > 0) {
+      const s = kit2.ac.createGain();
+      s.gain.value = wet;
+      g.connect(s).connect(out.wet);
+    }
+    return g;
+  }
+  function noise(kit2, t, dur, buffer = kit2.white) {
+    const src = kit2.ac.createBufferSource();
+    src.buffer = buffer;
+    const start = kit2.rnd() * Math.max(0, buffer.duration - dur - 0.01);
+    src.start(t, start, dur + 0.01);
+    return src;
+  }
+  function filter(kit2, type, freq, q = 0.7) {
+    const f = kit2.ac.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    return f;
+  }
+  function osc(kit2, type, t, dur, f0, f1 = f0) {
+    const o = kit2.ac.createOscillator();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+    return o;
+  }
+  function burst(kit2, out, t, { dur, freq, freq1 = freq, q = 0.8, type = "bandpass", attack = 5e-3, peak, wet = 0 }) {
+    const f = filter(kit2, type, freq, q);
+    if (freq1 !== freq) {
+      f.frequency.setValueAtTime(freq, t);
+      f.frequency.exponentialRampToValueAtTime(freq1, t + dur);
+    }
+    noise(kit2, t, attack + dur, kit2.white).connect(f).connect(voice(kit2, out, t, attack, peak, dur, wet));
+  }
+  function bell(kit2, out, t, freq, peak, decay, wet) {
+    const g = voice(kit2, out, t, 6e-3, peak, decay, wet);
+    osc(kit2, "sine", t, decay + 0.01, freq).connect(g);
+    for (const [ratio, level, share] of [
+      [2.76, 0.22, 0.5],
+      [5.4, 0.08, 0.3]
+    ]) {
+      const p = kit2.ac.createGain();
+      p.gain.value = 0;
+      p.gain.setValueAtTime(level, t);
+      p.gain.exponentialRampToValueAtTime(Q, t + decay * share);
+      osc(kit2, "sine", t, decay * share + 0.01, freq * ratio).connect(p).connect(g);
+    }
+  }
+  function contact(kit2, out, t, material, level) {
+    const r = kit2.rnd;
+    if (material === "nest") {
+      for (let i = 0; i < 7; i++)
+        burst(kit2, out, t + r() * 0.11, {
+          dur: 8e-3 + r() * 0.012,
+          freq: 2500 + r() * 3500,
+          q: 1.2,
+          peak: (0.08 + r() * 0.08) * level
+        });
+      burst(kit2, out, t, { dur: 0.07, freq: 320, type: "lowpass", peak: 0.22 * level });
+    } else if (material === "wood") {
+      const g = voice(kit2, out, t, 2e-3, 0.11 * level, 0.09, 0.05);
+      osc(kit2, "sine", t, 0.1, 230, 190).connect(g);
+      burst(kit2, out, t, { dur: 0.015, freq: 1600, q: 2, peak: 0.07 * level });
+    } else if (material === "roof") {
+      const g = voice(kit2, out, t, 2e-3, 0.13 * level, 0.08, 0.05);
+      osc(kit2, "triangle", t, 0.09, 170, 140).connect(g);
+      for (let i = 0; i < 3; i++)
+        burst(kit2, out, t + 0.012 + i * (0.025 + r() * 0.02), {
+          dur: 0.012,
+          freq: 2e3 + r() * 900,
+          q: 3,
+          peak: 0.05 * level
+        });
+    } else if (material === "stone") {
+      burst(kit2, out, t, { dur: 0.02, freq: 3e3, q: 3, peak: 0.16 * level });
+      const g = voice(kit2, out, t, 2e-3, 0.05 * level, 0.06, 0.08);
+      osc(kit2, "sine", t, 0.07, 1350).connect(g);
+      burst(kit2, out, t, { dur: 0.05, freq: 180, type: "lowpass", peak: 0.18 * level });
+    } else {
+      burst(kit2, out, t, { dur: 0.12, freq: 380, type: "lowpass", peak: 0.32 * level });
+      burst(kit2, out, t + 0.01, { dur: 0.1, freq: 4200, type: "highpass", peak: 0.04 * level });
+    }
+  }
+  var SOUNDS = {
+    // The owl's call: "hoo ... hoo-hoo ... hooo", soft, with a valley echo. Matches ui.callUntil (1.7 s).
+    hoot(kit2, out, t) {
+      const ac2 = kit2.ac, wave = ac2.createPeriodicWave(new Float32Array([0, 0, 0, 0]), new Float32Array([0, 1, 0.16, 0.04]));
+      const notes = [
+        [0, 0.34, 330, 346, 318],
+        [0.6, 0.16, 352, 356, 344],
+        [0.84, 0.16, 352, 356, 342],
+        [1.1, 0.58, 344, 350, 296]
+      ];
+      for (const [at, dur, f0, f1, f2] of notes) {
+        const s = t + at, g = ac2.createGain();
+        g.gain.value = 0;
+        g.gain.setValueAtTime(0, s);
+        g.gain.linearRampToValueAtTime(0.2, s + 0.08);
+        g.gain.setValueAtTime(0.2, s + dur * 0.6);
+        g.gain.exponentialRampToValueAtTime(Q, s + dur + 0.12);
+        const o = ac2.createOscillator();
+        o.setPeriodicWave(wave);
+        o.frequency.setValueAtTime(f0, s);
+        o.frequency.linearRampToValueAtTime(f1, s + dur * 0.35);
+        o.frequency.linearRampToValueAtTime(f2, s + dur + 0.1);
+        const lfo = ac2.createOscillator(), depth = ac2.createGain();
+        lfo.frequency.value = 5.5;
+        depth.gain.value = f1 * 6e-3;
+        lfo.connect(depth).connect(o.frequency);
+        const lp = filter(kit2, "lowpass", 1100);
+        o.connect(lp).connect(g);
+        const breath = ac2.createGain();
+        breath.gain.value = 0.07;
+        noise(kit2, s, dur + 0.15).connect(filter(kit2, "bandpass", f1 * 2, 5)).connect(breath).connect(lp);
+        g.connect(out.dry);
+        const send = ac2.createGain();
+        send.gain.value = 0.55;
+        g.connect(send).connect(out.wet);
+        o.start(s);
+        o.stop(s + dur + 0.15);
+        lfo.start(s);
+        lfo.stop(s + dur + 0.15);
+      }
+      return 1.9;
+    },
+    // One wingbeat: a soft "whff" of moving air. strength 0..1.
+    wing(kit2, out, t, { strength = 1 } = {}) {
+      burst(kit2, out, t, {
+        dur: 0.17,
+        freq: 300 + 150 * strength,
+        freq1: 650 + 300 * strength,
+        q: 0.9,
+        attack: 0.03,
+        peak: 0.3 * strength,
+        wet: 0.05
+      });
+      return 0.25;
+    },
+    // Take-off: two strong wingbeats, a push and a rustle of feathers.
+    takeoff(kit2, out, t) {
+      SOUNDS.wing(kit2, out, t, { strength: 1 });
+      SOUNDS.wing(kit2, out, t + 0.21, { strength: 0.9 });
+      const g = voice(kit2, out, t, 4e-3, 0.09, 0.09);
+      osc(kit2, "sine", t, 0.1, 95, 60).connect(g);
+      for (let i = 0; i < 5; i++)
+        burst(kit2, out, t + 0.02 + i * 0.03, { dur: 0.012, freq: 4500, type: "highpass", peak: 0.025 });
+      return 0.5;
+    },
+    // Landing: two braking wingbeats and the contact sound of the material (nest, wood, roof, stone, ground).
+    land(kit2, out, t, { material = "ground" } = {}) {
+      SOUNDS.wing(kit2, out, t, { strength: 0.65 });
+      SOUNDS.wing(kit2, out, t + 0.12, { strength: 0.4 });
+      contact(kit2, out, t + 0.03, material, 1);
+      return 0.4;
+    },
+    // A step while walking: the contact sound, quiet.
+    step(kit2, out, t, { material = "ground" } = {}) {
+      contact(kit2, out, t, material, 0.3);
+      return 0.15;
+    },
+    // Bumping into an obstacle: a dull thud and ruffled feathers.
+    bump(kit2, out, t) {
+      const g = voice(kit2, out, t, 3e-3, 0.24, 0.17);
+      osc(kit2, "sine", t, 0.2, 78, 44).connect(g);
+      burst(kit2, out, t, { dur: 0.14, freq: 260, type: "lowpass", peak: 0.22 });
+      for (let i = 0; i < 4; i++)
+        burst(kit2, out, t + 0.04 + i * 0.035, { dur: 0.02, freq: 3800, type: "highpass", peak: 0.03 });
+      return 0.35;
+    },
+    // Grabbing: a quick snatch of the claws, then a small sign of what was caught (kind: item, key, mouse).
+    pickup(kit2, out, t, { kind = "item" } = {}) {
+      burst(kit2, out, t, { dur: 0.05, freq: 1800, freq1: 900, q: 1, peak: 0.09 });
+      if (kind === "mouse") {
+        for (let i = 0; i < 2; i++) {
+          const g = voice(kit2, out, t + 0.06 + i * 0.11, 8e-3, 0.045, 0.07);
+          osc(kit2, "sine", t + 0.06 + i * 0.11, 0.08, 2700 + i * 300, 3500 + i * 200).connect(g);
+        }
+        return 0.35;
+      }
+      if (kind === "key") {
+        for (let i = 0; i < 3; i++) bell(kit2, out, t + 0.05 + i * 0.06, [2350, 3110, 2780][i], 0.04, 0.25, 0.2);
+        return 0.5;
+      }
+      bell(kit2, out, t + 0.05, 1568, 0.07, 0.55, 0.3);
+      return 0.7;
+    },
+    // Letting go: a soft downward swish.
+    release(kit2, out, t) {
+      burst(kit2, out, t, { dur: 0.2, freq: 950, freq1: 380, q: 1, attack: 0.02, peak: 0.13 });
+      return 0.25;
+    },
+    // A dropped thing lands. stored: it is in the nest, then a small rising chime follows.
+    itemLand(kit2, out, t, { stored = false, material = "ground" } = {}) {
+      contact(kit2, out, t, stored ? "nest" : material, 0.55);
+      if (stored) {
+        const notes = [784, 988, 1175, 1568];
+        notes.forEach((f, i) => bell(kit2, out, t + 0.08 + i * 0.09, f, 0.06, 0.9, 0.45));
+        return 1.4;
+      }
+      return 0.2;
+    },
+    // The night watchman has his key back: a warmer, longer chime.
+    keyReturned(kit2, out, t) {
+      const notes = [523, 659, 784, 1047, 1319];
+      notes.forEach((f, i) => bell(kit2, out, t + i * 0.11, f, 0.06, 1.2, 0.5));
+      [523, 659, 784].forEach((f) => bell(kit2, out, t + 0.66, f, 0.04, 1.6, 0.55));
+      return 2.4;
+    },
+    // A fox yelps: two short nasal yips.
+    fox(kit2, out, t) {
+      for (let i = 0; i < 2; i++) {
+        const s = t + i * 0.2, g = voice(kit2, out, s, 0.01, 0.2, 0.14, 0.35), o = kit2.ac.createOscillator();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(700 + i * 60, s);
+        o.frequency.exponentialRampToValueAtTime(1300 + i * 80, s + 0.04);
+        o.frequency.exponentialRampToValueAtTime(760, s + 0.15);
+        o.start(s);
+        o.stop(s + 0.17);
+        const f1 = filter(kit2, "bandpass", 1400, 4), f2 = filter(kit2, "bandpass", 2600, 5);
+        o.connect(f1).connect(g);
+        o.connect(f2).connect(g);
+      }
+      return 0.6;
+    },
+    // Claw strike at the fox: a sharp swipe, then the fox yelps.
+    strike(kit2, out, t) {
+      burst(kit2, out, t, {
+        dur: 0.12,
+        freq: 2e3,
+        freq1: 6e3,
+        type: "bandpass",
+        q: 0.8,
+        attack: 0.01,
+        peak: 0.12
+      });
+      SOUNDS.fox(kit2, out, t + 0.1);
+      return 0.75;
+    },
+    // Heimkehr: a rising airy shimmer with a few sparkles.
+    home(kit2, out, t) {
+      burst(kit2, out, t, { dur: 0.65, freq: 400, freq1: 3200, q: 1.2, attack: 0.25, peak: 0.12, wet: 0.5 });
+      const sparkles = [2093, 2637, 3136, 2349, 3520];
+      sparkles.forEach((f, i) => bell(kit2, out, t + 0.12 + i * 0.1, f, 0.045, 0.5, 0.6));
+      return 1.3;
+    },
+    // Hens: a few "bok"s; alarm: fast, higher, ending in a long cackle.
+    cluck(kit2, out, t, { alarm = false } = {}) {
+      const r = kit2.rnd, n = alarm ? 5 : 2 + Math.floor(r() * 2);
+      let s = t;
+      for (let i = 0; i < n; i++) {
+        const long = alarm && i === n - 1, dur = long ? 0.26 : 0.07, f0 = (alarm ? 640 : 520) + r() * 60, g = voice(kit2, out, s, 6e-3, 0.09, dur, 0.15), o = osc(kit2, "square", s, dur, f0, long ? f0 * 1.35 : f0 * 0.8);
+        o.connect(filter(kit2, "bandpass", 950, 2)).connect(filter(kit2, "lowpass", 2600)).connect(g);
+        s += long ? 0.3 : alarm ? 0.09 : 0.15 + r() * 0.05;
+      }
+      return s - t + 0.3;
+    },
+    // A mouse squeaks.
+    squeak(kit2, out, t) {
+      const g = voice(kit2, out, t, 6e-3, 0.04, 0.06);
+      osc(kit2, "sine", t, 0.07, 3e3, 3800).connect(g);
+      return 0.12;
+    },
+    // A frog at the lake: "rib-bit".
+    frog(kit2, out, t) {
+      for (let i = 0; i < 2; i++) {
+        const s = t + i * 0.16, g = voice(kit2, out, s, 8e-3, 0.35, 0.1, 0.2), o = osc(kit2, "square", s, 0.11, 105 + i * 15, 92 + i * 12), am = kit2.ac.createGain(), lfo = osc(kit2, "square", s, 0.11, 28);
+        am.gain.value = 0.5;
+        const depth = kit2.ac.createGain();
+        depth.gain.value = 0.5;
+        lfo.connect(depth).connect(am.gain);
+        o.connect(filter(kit2, "bandpass", 520, 3)).connect(am).connect(g);
+      }
+      return 0.4;
+    },
+    // The mill wheel: a paddle slaps the water; creak: the wooden axle creaks.
+    paddle(kit2, out, t, { creak = false } = {}) {
+      burst(kit2, out, t, { dur: 0.22, freq: 1300, freq1: 700, q: 0.8, attack: 0.01, peak: 0.25, wet: 0.15 });
+      if (creak) {
+        const g = voice(kit2, out, t, 0.05, 0.2, 0.35, 0.15), o = osc(kit2, "sawtooth", t, 0.4, 38, 26);
+        o.connect(filter(kit2, "bandpass", 760, 9)).connect(g);
+      }
+      return 0.5;
+    }
+  };
+  var AMBIENT = {
+    // Wind: brown noise through a lowpass (as in V0.3.4) plus a faint whistle at high speed.
+    wind(kit2, out) {
+      const ac2 = kit2.ac, src = ac2.createBufferSource(), lp = filter(kit2, "lowpass", 420), gain = ac2.createGain(), ws = ac2.createBufferSource(), bp = filter(kit2, "bandpass", 800, 5), whistle = ac2.createGain();
+      src.buffer = kit2.brown;
+      src.loop = true;
+      gain.gain.value = 0;
+      src.connect(lp).connect(gain).connect(out.dry);
+      ws.buffer = kit2.white;
+      ws.loop = true;
+      whistle.gain.value = 0;
+      ws.connect(bp).connect(whistle).connect(out.dry);
+      src.start();
+      ws.start();
+      return {
+        stop() {
+          src.stop();
+          ws.stop();
+        },
+        set({ level, cutoff, speed }, at) {
+          gain.gain.setTargetAtTime(level, at, 0.25);
+          lp.frequency.setTargetAtTime(cutoff, at, 0.25);
+          bp.frequency.setTargetAtTime(650 + speed * 28, at, 0.4);
+          whistle.gain.setTargetAtTime(Math.max(0, Math.min(0.03, (speed - 9) * 4e-3)), at, 0.4);
+        }
+      };
+    },
+    // Crickets: three of them, each a sine around 4.5 kHz pulsed in chirps of three; level set by the game.
+    crickets(kit2, out) {
+      const ac2 = kit2.ac, r = kit2.rnd, level = ac2.createGain(), bugs = [4350, 4700, 5050].map((f, i) => {
+        const o = ac2.createOscillator(), g = ac2.createGain(), p = ac2.createStereoPanner ? ac2.createStereoPanner() : null;
+        o.frequency.value = f;
+        g.gain.value = 0;
+        o.connect(g);
+        if (p) {
+          p.pan.value = [-0.6, 0.15, 0.7][i];
+          g.connect(p).connect(level);
+        } else g.connect(level);
+        o.start();
+        return { o, g, next: 0.2 + i * 0.37, period: 0.55 + i * 0.17 };
+      });
+      level.gain.value = 0;
+      level.connect(out.dry);
+      return {
+        stop() {
+          for (const b of bugs) b.o.stop();
+        },
+        set({ level: v }, at) {
+          level.gain.setTargetAtTime(v, at, 0.6);
+        },
+        tick(now, ahead) {
+          for (const b of bugs) {
+            if (b.next < now) b.next = now + 0.05;
+            while (b.next < now + ahead) {
+              for (let k = 0; k < 3; k++) {
+                const s = b.next + k * 0.045;
+                b.g.gain.setValueAtTime(0, s);
+                b.g.gain.linearRampToValueAtTime(0.035, s + 5e-3);
+                b.g.gain.linearRampToValueAtTime(0, s + 0.02);
+              }
+              b.next += b.period * (0.85 + r() * 0.4) + (r() < 0.15 ? 0.8 : 0);
+            }
+          }
+        }
+      };
+    },
+    // Water: band-limited noise that swells slowly; for the lake and the river.
+    water(kit2, out) {
+      const ac2 = kit2.ac, src = ac2.createBufferSource(), g = ac2.createGain(), swell = ac2.createGain(), lfo = ac2.createOscillator(), depth = ac2.createGain(), p = ac2.createStereoPanner ? ac2.createStereoPanner() : null;
+      src.buffer = kit2.white;
+      src.loop = true;
+      g.gain.value = 0;
+      swell.gain.value = 0.7;
+      lfo.frequency.value = 0.17;
+      depth.gain.value = 0.3;
+      lfo.connect(depth).connect(swell.gain);
+      const chain = src.connect(filter(kit2, "bandpass", 750, 0.6)).connect(filter(kit2, "lowpass", 2200)).connect(swell);
+      chain.connect(g);
+      if (p) g.connect(p).connect(out.dry);
+      else g.connect(out.dry);
+      src.start();
+      lfo.start();
+      return {
+        stop() {
+          src.stop();
+          lfo.stop();
+        },
+        set({ level, pan }, at) {
+          g.gain.setTargetAtTime(level, at, 0.5);
+          if (p) p.pan.setTargetAtTime(pan, at, 0.3);
+        }
+      };
+    }
+  };
+
+  // experimente/klang_v1/board.js
+  var ac = null;
+  var kit = null;
+  var scene = null;
+  function ready() {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      kit = createKit(ac);
+      setInterval(tick, 100);
+    }
+    ac.resume();
+  }
+  function play(name, options = {}, level = 1, pan = 0) {
+    ready();
+    const dry = ac.createGain(), wet = ac.createGain();
+    dry.gain.value = wet.gain.value = level;
+    if (pan && ac.createStereoPanner) {
+      const p = ac.createStereoPanner();
+      p.pan.value = pan;
+      dry.connect(p).connect(kit.dry);
+    } else dry.connect(kit.dry);
+    wet.connect(kit.wet);
+    SOUNDS[name](kit, { dry, wet }, ac.currentTime + 0.02, options);
+  }
+  var SCENES = {
+    nest: { wind: [0.05, 350, 0], crickets: 0.85 },
+    dorf: {
+      wind: [0.112, 936, 12],
+      crickets: 0.55,
+      every: [
+        [0.57, (t) => t % 7 < 3 ? play("wing", { strength: 1 }) : null],
+        [4.5, () => play("cluck", {}, 0.5, -0.5)]
+      ]
+    },
+    muehle: {
+      wind: [0.05, 350, 0],
+      crickets: 0.9,
+      water: 0.15,
+      mill: 0.12,
+      every: [[0.75, (t, n) => play("paddle", { creak: n % 6 === 0 }, 0.6, 0.35)]]
+    },
+    mondsee: { wind: [0.05, 350, 0], crickets: 1, water: 0.2, every: [[2.6, () => play("frog", {}, 0.6, Math.random() - 0.5)]] }
+  };
+  function startScene(name) {
+    ready();
+    stopScene();
+    const s = SCENES[name], out = { dry: kit.dry, wet: kit.wet }, now = ac.currentTime;
+    const layers = [AMBIENT.wind(kit, out), AMBIENT.crickets(kit, out)];
+    layers[0].set({ level: s.wind[0], cutoff: s.wind[1], speed: s.wind[2] }, now);
+    layers[1].set({ level: s.crickets }, now);
+    if (s.water) {
+      const w = AMBIENT.water(kit, out);
+      w.set({ level: s.water, pan: -0.4 }, now);
+      layers.push(w);
+    }
+    if (s.mill) {
+      const m = AMBIENT.water(kit, out);
+      m.set({ level: s.mill, pan: 0.35 }, now);
+      layers.push(m);
+    }
+    scene = { name, layers, start: now, timers: (s.every || []).map(([gap, fn]) => ({ gap, fn, next: now + 0.3, n: 0 })) };
+    mark();
+  }
+  function stopScene() {
+    if (!scene) return;
+    const now = ac.currentTime;
+    for (const l of scene.layers) {
+      l.set({ level: 0, cutoff: 300, speed: 0, pan: 0 }, now);
+      setTimeout(() => l.stop(), 1500);
+    }
+    scene = null;
+    mark();
+  }
+  function tick() {
+    if (!scene) return;
+    const now = ac.currentTime;
+    scene.layers[1].tick(now, 0.6);
+    for (const t of scene.timers)
+      if (now >= t.next) {
+        t.fn(now - scene.start, t.n++);
+        t.next += t.gap * (0.85 + Math.random() * 0.3);
+      }
+  }
+  function mark() {
+    for (const b of document.querySelectorAll("[data-scene]"))
+      b.classList.toggle("on", !!scene && b.dataset.scene === scene.name);
+  }
+  for (const b of document.querySelectorAll("[data-sound]"))
+    b.onclick = () => play(b.dataset.sound, JSON.parse(b.dataset.options || "{}"));
+  for (const b of document.querySelectorAll("[data-scene]"))
+    b.onclick = () => scene && scene.name === b.dataset.scene ? stopScene() : startScene(b.dataset.scene);
+})();
+</script>
+</body>
+</html>

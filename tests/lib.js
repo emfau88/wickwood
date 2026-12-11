@@ -26,11 +26,19 @@ const TEST_SWITCH = () => { window.__WW_TEST__ = true; };
 // selbst Schritte rechnet. Sonst haengen Ergebnisse davon ab, wie viele Echtzeit-Frames zwischen Laden und Teststart liefen.
 let frozen = false;
 const freezeTime = () => { frozen = true; };
+// Ton (ab V0.3.5): Die Tests laufen mit der Spieler-Einstellung "Ton aus" (localStorage wickwood.sound.v1 = 'off'). Dann
+// verhaelt sich das Spiel wie V0.3.4: kein Ton beim Start, Knopf "Ton an". So bleiben alle Vergleiche mit der Referenz
+// gueltig. withSound() vor launch() schaltet das ab: dann startet der Ton wie bei einem Spieler (t18_sound, perf.js).
+// Browser ohne Testschalter (launch({ testSwitch: false })) bekommen die Einstellung nie, wie ein Spieler.
+let soundOff = true;
+const withSound = () => { soundOff = false; };
+const SOUND_OFF = () => { try { localStorage.setItem('wickwood.sound.v1', 'off'); } catch (e) { /* kein Speicher */ } };
 function withSwitch(browser) {
   const newContext = browser.newContext.bind(browser);
   browser.newContext = async (...a) => {
     const ctx = await newContext(...a);
     await ctx.addInitScript(TEST_SWITCH);
+    if (soundOff) await ctx.addInitScript(SOUND_OFF);
     if (frozen) { await ctx.clock.install({ time: 0 }); await ctx.clock.pauseAt(1000); }
     return ctx;
   };
@@ -63,4 +71,4 @@ async function open(browser, { file = 'inst.html', viewport = { width: 1280, hei
   return { ctx, page, errors, loadWall };
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-module.exports = { launch, open, sleep, DIR, fileUrl, chromium, freezeTime };
+module.exports = { launch, open, sleep, DIR, fileUrl, chromium, freezeTime, withSound };

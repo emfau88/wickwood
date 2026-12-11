@@ -1,6 +1,6 @@
-# Quelltext (Fundament, Stand Schritt 7b)
+# Quelltext (Stand V0.3.5)
 
-Das Spiel besteht aus 30 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
+Das Spiel besteht aus 38 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
 HTML-Datei, die offline läuft und nichts nachlädt:
 
 - `dist/wickwood.html` ist die Auslieferung. Sie enthält den Test-Zugang (`debug/testhook.js`) und 6 Zeitmarken
@@ -14,7 +14,7 @@ npm run build
 npm run format    # nach Änderungen
 npm run lint      # unbekannte, verschattete, zu früh benutzte Namen; Zuweisung an Importe
 npm run test:fast # Build, Formatierung, Schichten, ESLint, Welt ohne Browser (wenige Sekunden)
-npm test          # das ganze Gate, etwa 95 s
+npm test          # das ganze Gate, etwa 105 s
 ```
 
 ## Schichten
@@ -24,12 +24,12 @@ Ein Modul importiert nur aus seiner eigenen oder einer tieferen Schicht. `tools/
 
 | Schicht | Ordner | Inhalt |
 |---|---|---|
-| 0 | `core/` | `config` (Tuning `CONFIG` mit Stammform `CONFIG.tree`, Farbpalette `PALETTE`), `math`, `color`, `rng` (die Welt-Zufallsfolge), `dom`, `text` (`fill()` für Platzhalter) |
+| 0 | `core/` | `config` (Tuning `CONFIG` mit Stammform `CONFIG.tree`, Farbpalette `PALETTE`), `math`, `color`, `rng` (die Welt-Zufallsfolge), `dom`, `text` (`fill()` für Platzhalter), `events` (Spielereignisse für Zuhörer wie den Ton: `on`, `emit`) |
 | 1 | `render/` | `gl` (Kontext), `program` (Shader, Uniforms `u`), `mesh`, `geometry` (box, ell, tube, Landeflächen), `draw` (+ Zähler `metrics`), `shaders/` |
 | 2 | `world/`, `owl/` | Fabriken: `world/index` (Gelände, Fluss, Dorf, Baum, Natur, Himmel, Kollisionskörper), `world/chunks` (GPU-Upload, Kollisionsraster), `world/effects` (Glühwürmchen, Rauch), `owl/model` |
 | 3 | `sim/` | `state` (flight, camera, input, runtime, graphics, ui, anim), `collision`, `flight` (inkl. Heimkehr `reset`), `camera`, `notify` (`toast`) |
 | 4 | `living/` | Dorfbewohner, Tiere, Gegenstände, Spielstand `wickwood.living.v1` |
-| 5 | `view/`, `ui/` | `view/scene`, `view/owl`, `view/resize`; `ui/hud`, `ui/input`, `ui/audio`, `ui/diagnostics` |
+| 5 | `view/`, `ui/` | `view/scene`, `view/owl`, `view/resize`; `ui/hud`, `ui/input`, `ui/audio` (Ton: Hintergrund, Ereignisse, Ein/Aus), `ui/sounds` (alle Klänge als Rezepte, ohne Spielzustand), `ui/diagnostics` |
 | 6 | `main.js`, `debug/` | Startreihenfolge und Frame-Ablauf; Test-Zugang und Zeitmarken |
 | – | `content/` | nur Daten, importiert nichts; nutzbar ab Schicht 2: `locations` (Orte), `village` (Häuser, Laternen, Wege), `residents` (Bewohner mit Routen, Hühnerhof), `items` (Gegenstände), `texts.de` (alle Spielertexte, die das Spiel schreibt) |
 
@@ -75,4 +75,17 @@ sie hier nachziehen (Kommentar im Shader).
   Anzeigenamen, und die ändert `res_move.json` (Plan, Entscheidung 5).
 - **Gegenstands-`id`s** stehen im Spielstand `wickwood.living.v1`: nie umbenennen.
 
-Den weiteren Umbau beschreibt `ARCHITEKTUR_PLAN.md` (Schritt 8; 7c und 7d später).
+## Ton (ab V0.3.5)
+
+- **Klänge** sind Rezepte in `ui/sounds.js`: `SOUNDS.name(kit, out, t, optionen)` plant Web-Audio-Knoten ab Zeitpunkt `t`
+  und gibt die Länge zurück; `AMBIENT` sind die Hintergrundspuren (Wind, Grillen, Wasser). Es gibt keine Sounddateien.
+  Das Modul kennt das Spiel nicht und läuft auch in einem `OfflineAudioContext` (Test t18, `experimente/klang_v1/`).
+- **Wer was auslöst:** Simulation und lebendige Welt melden Ereignisse mit `emit()` aus `core/events.js` (`takeoff`, `land`,
+  `bump`, `home`, `pickup`, `release`, `itemLanded`, `keyReturned`, `strike`, `foxFlee`, `alarm`). `ui/audio.js` hört zu
+  und liest den Zustand (Flügelschlag im Takt von `anim.phase`, Schritte, Mühlrad, Abstand zu Wasser, Hühnern, See).
+  Ein Zuhörer ändert nie den Spielzustand; ein Fehler darin wird einmal gemeldet und hält das Spiel nicht an.
+- **Zeit:** Abstände zwischen Hintergrundklängen laufen in Spielzeit (`runtime.simTime`), das Abspielen in Audiozeit.
+- **Ein/Aus:** Der Ton startet mit „Nachtflug beginnen“ (der Tipp erlaubt dem Browser den Ton). „Ton aus“ steht in
+  `localStorage` unter `wickwood.sound.v1` und gilt beim nächsten Start weiter; der Spielstand bleibt davon getrennt.
+
+Den Umbau beschreibt `ARCHITEKTUR_PLAN.md` (7c und 7d später). Der Look, dort noch „V0.3.5“, kommt jetzt als V0.3.6.

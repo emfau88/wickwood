@@ -43,7 +43,7 @@ function frame(now) {
   anim.fold = mix(anim.fold, flight.perched ? 1 : 0, 1 - Math.exp(-dt * 5));
   anim.brake = mix(anim.brake, flight.landTarget || flight.autoLand ? 1 : 0, 1 - Math.exp(-dt * 4));
   anim.phase += dt * (input.touch.flap || key(' ') ? 11 : 7);
-  if (runtime.frame % 8 === 0) AudioSystem.update();
+  AudioSystem.update();
   if (runtime.active) Living.update(dt);
   const target = updateCamera(dt);
   renderWorld(target);
@@ -100,6 +100,9 @@ function exposeConsoleApi() {
     },
     perches,
     locations,
+    get audio() {
+      return AudioSystem.stats;
+    },
     get camera() {
       return {
         pos: camera.cam?.slice(),

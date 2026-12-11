@@ -1,3 +1,7 @@
+// World factory: terrain, river, lake, village, old tree, nature, sky; collision proxies, perches, places.
+// Layer 2 (world). Owns the world data, set once by initWorld(), read-only afterwards.
+// World RNG: yes, 229,482 draws. Do not reorder anything in createWorld().
+
 import { C, shade } from '../core/color.js';
 import { CONFIG } from '../core/config.js';
 import { I, MM, PI, RY, RZ, T, TAU, add, clamp, mix, mul, norm, transform } from '../core/math.js';
@@ -31,9 +35,6 @@ export let world,
   walkBranches;
 let worldData;
 
-// -----------------------------------------------------------------------------
-// 05 / WORLD FACTORY — static scenery, collision proxies, perches
-// -----------------------------------------------------------------------------
 /* eslint-disable no-shadow -- factory locals deliberately share names with the world data it returns */
 function createWorld() {
   const world = new Mesh(),
@@ -935,8 +936,9 @@ function createWorld() {
     walkBranches,
   };
 }
+/* eslint-enable no-shadow */
+
 export function initWorld() {
-  /* eslint-enable no-shadow */
   worldData = createWorld();
 
   ({

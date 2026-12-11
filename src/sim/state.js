@@ -1,11 +1,12 @@
+// Runtime state: flight, camera, input, runtime, graphics, ui, anim; helpers forward, key, angleDiff.
+// Layer 3 (sim). Owns these objects; which module writes which field: ARCHITEKTUR_PLAN.md 2.3.
+// World RNG: no.
+
 import { home } from '../world/index.js';
 
 export let flight, runtime;
 
 export function initState() {
-  // -----------------------------------------------------------------------------
-  // 08 / RUNTIME STATE — separate ownership
-  // -----------------------------------------------------------------------------
   flight = {
     pos: home.slice(),
     yaw: 0,

@@ -1,6 +1,7 @@
-// -----------------------------------------------------------------------------
-// 02 / CORE MATH & SEEDED RANDOM — world generation order is significant
-// -----------------------------------------------------------------------------
+// Vectors, 4x4 matrices (column-major), clamp, mix.
+// Layer 0 (core). Owns no state.
+// World RNG: no.
+
 export const PI = Math.PI,
   TAU = PI * 2,
   clamp = (v, a, b) => Math.max(a, Math.min(b, v)),

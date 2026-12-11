@@ -1,3 +1,7 @@
+// Colour helpers: C('rrggbb') -> [r, g, b] in 0..1, shade().
+// Layer 0 (core). Owns no state.
+// World RNG: no.
+
 import { clamp } from './math.js';
 
 export const C = hex => {

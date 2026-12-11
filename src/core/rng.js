@@ -1,3 +1,7 @@
+// The world RNG: one seeded sequence, drawn by world, owl and fireflies in that order (see main.js).
+// Layer 0 (core). Owns seed; only rand() writes it.
+// World RNG: this is it. Draw only in render/geometry.js, world/, owl/ (tools/check-layers.js); new code uses makeRng().
+
 import { CONFIG } from './config.js';
 import { mix } from './math.js';
 

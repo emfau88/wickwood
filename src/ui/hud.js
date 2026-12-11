@@ -1,3 +1,7 @@
+// HUD: place, state, speed, flap and land buttons, hints.
+// Layer 5 (ui). Owns no state.
+// World RNG: no.
+
 import { $ } from '../core/dom.js';
 import { ground } from '../sim/collision.js';
 import { getPerch } from '../sim/flight.js';
@@ -5,9 +9,6 @@ import { toast } from '../sim/notify.js';
 import { flight, input, key, runtime, ui } from '../sim/state.js';
 import { locations } from '../world/index.js';
 
-// -----------------------------------------------------------------------------
-// 16 / HUD — place, speed, flight state & hints
-// -----------------------------------------------------------------------------
 export function updateHUD() {
   const boost = input.touch.flap || key(' ');
   if (runtime.active) {

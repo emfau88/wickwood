@@ -1,3 +1,7 @@
+// Audio: ambient noise, the owl's call (hoot), activation on a user gesture.
+// Layer 5 (ui). Owns the AudioContext.
+// World RNG: no (Math.random for the noise).
+
 import { $ } from '../core/dom.js';
 import { Living } from '../living/index.js';
 import { toast } from '../sim/notify.js';
@@ -6,9 +10,6 @@ import { flight, runtime, ui } from '../sim/state.js';
 export let AudioSystem, enableAudio;
 
 export function initAudio() {
-  // -----------------------------------------------------------------------------
-  // 11 / AUDIO — synthesis & user-gesture activation
-  // -----------------------------------------------------------------------------
   /* eslint-disable no-shadow -- module-pattern functions are re-exported under the same names */
   AudioSystem = (() => {
     let ac = null,

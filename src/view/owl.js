@@ -1,3 +1,7 @@
+// renderOwl(): the owl with wings, feet and eyelids.
+// Layer 5 (view). Owns no state.
+// World RNG: no.
+
 import { CONFIG } from '../core/config.js';
 import { I, MM, PI, RX, RY, RZ, T, clamp, mix, transform } from '../core/math.js';
 import { feet, wingParts } from '../owl/model.js';

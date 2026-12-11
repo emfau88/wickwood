@@ -1,12 +1,13 @@
+// Camera: follow, touch orbit, framing inside the tree hollow, shortening when obstructed.
+// Layer 3 (sim). Writes camera.
+// World RNG: no.
+
 import { CONFIG } from '../core/config.js';
 import { add, clamp, len, mix, mul, sub } from '../core/math.js';
 import { physicalSurface, solid } from './collision.js';
 import { anim, camera, flight } from './state.js';
 import { tx, ty, tz } from '../world/index.js';
 
-// -----------------------------------------------------------------------------
-// 14 / CAMERA — independent touch orbit & obstruction shortening
-// -----------------------------------------------------------------------------
 export function updateCamera(dt) {
   if (!camera.drag) {
     camera.idle += dt;

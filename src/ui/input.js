@@ -1,3 +1,7 @@
+// Keyboard, touch pad and buttons.
+// Layer 5 (ui). Writes input, the camera orbit/view and graphics quality.
+// World RNG: no.
+
 import { CONFIG } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
@@ -10,9 +14,6 @@ import { angleDiff, camera, graphics, input, runtime } from '../sim/state.js';
 import { enableAudio, hoot } from './audio.js';
 import { resize } from '../view/resize.js';
 
-// -----------------------------------------------------------------------------
-// 12 / INPUT & UI BINDINGS — keyboard, touch and action buttons
-// -----------------------------------------------------------------------------
 export function bindInput() {
   $('start').onclick = () => {
     runtime.active = true;

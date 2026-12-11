@@ -51,8 +51,8 @@ Wickwood_V0.3.2/          Referenzversion (nie verändern; SHA-256 66a6eb0f…40
 Wickwood_V0.3.2.zip
 audit/                    technischer, visueller und Gameplay-Audit von V0.3.2, Screenshots, Messdaten
 audit/tests/              automatisierte Tests mit Playwright (Kollision, Landen, Kamera, Leistung, Touch, V0.3.4-Abnahme, Welt-Hash)
-src/                      Quelltext in Teilen (HTML-Gerüst, CSS, 21 Skript-Abschnitte, Shader); siehe src/README.md
-tools/                    Build (build.js), Welt-Fingerabdruck ohne Browser, Prüfsummen der eingefrorenen Versionen
+src/                      Quelltext: HTML-Gerüst, CSS, 30 ES-Module in 7 Schichten, Shader; siehe src/README.md
+tools/                    Build (build.js), Formatierung, ESLint, Schichtenprüfung, Welt-Fingerabdruck ohne Browser, Prüfsummen der eingefrorenen Versionen
 tests/                    Regressions-Gate (npm test), Browser-Tests, Sollwerte von V0.3.4
 ARCHITEKTUR_PLAN.md       Plan für den Umbau zu Modulen (Fundament)
 experimente/look-test_v3/ Look-Varianten, Vergleichsbild, Build-Skript für V0.3.3
@@ -79,6 +79,6 @@ npm ci               # einmal: Entwicklungswerkzeuge (esbuild, Prettier, ESLint)
 npm run build        # dist/wickwood.html
 npm run format       # Quellen formatieren (Prettier)
 npm run lint         # ESLint: unbekannte und verschattete Namen
-npm run test:fast    # ohne Browser, etwa 2 s
-npm test             # alles, etwa 95 s
+npm run test:fast    # ohne Browser, etwa 3 s
+npm test             # alles, etwa 90 s
 ```

@@ -1,3 +1,7 @@
+// Living world: villagers, fox, mice, hens, items, grabbing, nest, save game (wickwood.living.v1).
+// Layer 4 (living). Still draws itself and writes HUD texts (to be split: plan step 7d).
+// World RNG: no, own sequence.
+
 import { C, shade } from '../core/color.js';
 import { CONFIG } from '../core/config.js';
 import { $ } from '../core/dom.js';
@@ -15,7 +19,6 @@ import { home, nestFloor, tx, tz } from '../world/index.js';
 export let Living;
 
 export function initLiving() {
-  // 19 / LIVING WORLD — independent simulation, shared meshes, persistent objects.
   Living = (() => {
     const cfg = {
       step: 1 / 20,

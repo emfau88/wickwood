@@ -1,6 +1,7 @@
-// -----------------------------------------------------------------------------
-// 01 / CONFIGURATION — V0.2 tuning
-// -----------------------------------------------------------------------------
+// Tuning constants (V0.2 tuning), frozen.
+// Layer 0 (core). Owns CONFIG; nobody writes it.
+// World RNG: no. CONFIG.world.seed is the start value of the world RNG (core/rng.js).
+
 export const CONFIG = Object.freeze({
   world: Object.freeze({
     seed: 71238,

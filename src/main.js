@@ -1,3 +1,7 @@
+// Start order and frame pipeline: the only place that decides order. Init order = world RNG order.
+// Layer 6. Imports everything; no other module does anything at load (only declarations and init functions).
+// World RNG: no draws here; calls the factories in their fixed order.
+
 import { CONFIG } from './core/config.js';
 import { $ } from './core/dom.js';
 import { clamp, mix } from './core/math.js';
@@ -24,80 +28,48 @@ import { initChunks, initCollisionGrid, worldChunks } from './world/chunks.js';
 import { initEffects } from './world/effects.js';
 import { coll, initWorld, locations, perches } from './world/index.js';
 
-function main() {
-  mark('ww:start');
-  initGL();
+// One frame: simulation, animation, camera, drawing, HUD. The order of the steps is part of the behaviour.
+function frame(now) {
+  let raw = (now - runtime.last) / 1000;
+  runtime.last = now;
+  let dt = clamp(raw, 0, CONFIG.timing.maxDelta);
+  metrics.fps = mix(metrics.fps, 1 / Math.max(0.001, raw), CONFIG.timing.fpsSmoothing);
+  runtime.simTime += dt;
+  if (runtime.active) move(dt);
+  const activeFlap =
+    !flight.perched && (input.touch.flap || key(' ') || flight.pitch > 0.19 || flight.landTarget);
+  anim.flap = mix(anim.flap, activeFlap ? 0.64 : 0, 1 - Math.exp(-dt * 5));
+  anim.fold = mix(anim.fold, flight.perched ? 1 : 0, 1 - Math.exp(-dt * 5));
+  anim.brake = mix(anim.brake, flight.landTarget || flight.autoLand ? 1 : 0, 1 - Math.exp(-dt * 4));
+  anim.phase += dt * (input.touch.flap || key(' ') ? 11 : 7);
+  if (runtime.frame % 8 === 0) AudioSystem.update();
+  if (runtime.active) Living.update(dt);
+  const target = updateCamera(dt);
+  renderWorld(target);
+  Living.render();
+  renderOwl();
+  updateHUD();
+  if (runtime.frame % 4 === 0) Living.hud();
+  updateDiagnostics(dt);
+  runtime.frame++;
+}
 
-  if (!gl) {
-    $('intro').innerHTML =
-      '<div class="panel">WebGL 2 ist in diesem Browser nicht verfügbar. Öffne die Datei in einem aktuellen Chrome oder Firefox.</div>';
-    return;
-  }
-  initProgram();
-  mark('ww:world0');
-  initWorld();
-  mark('ww:world1', true);
-  initOwl();
-  mark('ww:owl1', true);
-  initChunks();
-  mark('ww:chunks1');
-  initCollisionGrid();
-  initEffects();
-  initState();
-  initTerrainGrid();
-  mark('ww:tgrid1');
-  initAudio();
-
-  // -----------------------------------------------------------------------------
-  // 18 / FRAME PIPELINE & BOOTSTRAP — explicit update order
-  // -----------------------------------------------------------------------------
-  function render(now) {
-    // V0.3.4: one failing frame must not freeze the game.
-    try {
-      frame(now);
-    } catch (e) {
-      console.error(e);
-      if (!runtime.errorShown) {
-        runtime.errorShown = true;
-        toast('Kurzer Fehler – das Spiel läuft weiter');
-      }
+// requestAnimationFrame loop. V0.3.4: one failing frame must not freeze the game.
+function render(now) {
+  try {
+    frame(now);
+  } catch (e) {
+    console.error(e);
+    if (!runtime.errorShown) {
+      runtime.errorShown = true;
+      toast('Kurzer Fehler – das Spiel läuft weiter');
     }
-    requestAnimationFrame(render);
   }
+  requestAnimationFrame(render);
+}
 
-  function frame(now) {
-    let raw = (now - runtime.last) / 1000;
-    runtime.last = now;
-    let dt = clamp(raw, 0, CONFIG.timing.maxDelta);
-    metrics.fps = mix(metrics.fps, 1 / Math.max(0.001, raw), CONFIG.timing.fpsSmoothing);
-    runtime.simTime += dt;
-    if (runtime.active) move(dt);
-    const activeFlap =
-      !flight.perched && (input.touch.flap || key(' ') || flight.pitch > 0.19 || flight.landTarget);
-    anim.flap = mix(anim.flap, activeFlap ? 0.64 : 0, 1 - Math.exp(-dt * 5));
-    anim.fold = mix(anim.fold, flight.perched ? 1 : 0, 1 - Math.exp(-dt * 5));
-    anim.brake = mix(anim.brake, flight.landTarget || flight.autoLand ? 1 : 0, 1 - Math.exp(-dt * 4));
-    anim.phase += dt * (input.touch.flap || key(' ') ? 11 : 7);
-    if (runtime.frame % 8 === 0) AudioSystem.update();
-    if (runtime.active) Living.update(dt);
-    const target = updateCamera(dt);
-    renderWorld(target);
-    Living.render();
-    renderOwl();
-    updateHUD();
-    if (runtime.frame % 4 === 0) Living.hud();
-    updateDiagnostics(dt);
-    runtime.frame++;
-  }
-  initLiving();
-  if (__WW_HOOK__) installTestHook();
-
-  bindInput();
-
-  addEventListener('resize', resize);
-
-  resize();
-
+// window.__wickwood: read-only view of the game for the browser console and tools (since V0.2).
+function exposeConsoleApi() {
   window.__wickwood = {
     get living() {
       return Living.state;
@@ -144,15 +116,44 @@ function main() {
       };
     },
   };
+}
 
+// Start. The init calls run in this fixed order: world, owl and fireflies draw from the one world RNG, so
+// changing their order changes the world. The marks (ww:*) are for the tests and do nothing without the test switch.
+function main() {
+  mark('ww:start');
+  initGL();
+  if (!gl) {
+    $('intro').innerHTML =
+      '<div class="panel">WebGL 2 ist in diesem Browser nicht verfügbar. Öffne die Datei in einem aktuellen Chrome oder Firefox.</div>';
+    return;
+  }
+  initProgram();
+  mark('ww:world0');
+  initWorld(); // world RNG: 229,482 draws
+  mark('ww:world1', true);
+  initOwl(); // world RNG: 966 draws
+  mark('ww:owl1', true);
+  initChunks();
+  mark('ww:chunks1');
+  initCollisionGrid();
+  initEffects(); // world RNG: 180 draws
+  initState();
+  initTerrainGrid();
+  mark('ww:tgrid1');
+  initAudio();
+  initLiving();
+  if (__WW_HOOK__) installTestHook();
+  bindInput();
+  addEventListener('resize', resize);
+  resize();
+  exposeConsoleApi();
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
     $('intro').classList.remove('hide');
     $('intro').innerHTML = '<div class="panel">Grafikkontext verloren. Bitte lade die Seite neu.</div>';
   });
-
   addEventListener('pagehide', Living.save);
-
   requestAnimationFrame(render);
 }
 

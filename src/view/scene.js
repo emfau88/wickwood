@@ -1,3 +1,7 @@
+// renderWorld(): sky, world chunks, water, mill wheel, fireflies, smoke, living world.
+// Layer 5 (view). Owns no state.
+// World RNG: no.
+
 import { CONFIG } from '../core/config.js';
 import { MM, PI, RX, T, clamp, dot, len, look, norm, persp, sub } from '../core/math.js';
 import { Living } from '../living/index.js';

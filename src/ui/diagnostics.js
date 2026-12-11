@@ -1,3 +1,7 @@
+// F2 diagnostics and adaptive resolution.
+// Layer 5 (ui). Writes graphics.scale and graphics.lowTime.
+// World RNG: no.
+
 import { CONFIG } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { metrics } from '../render/draw.js';
@@ -5,9 +9,6 @@ import { canvas } from '../render/gl.js';
 import { flight, graphics, runtime } from '../sim/state.js';
 import { resize } from '../view/resize.js';
 
-// -----------------------------------------------------------------------------
-// 17 / DIAGNOSTICS & ADAPTIVE RESOLUTION
-// -----------------------------------------------------------------------------
 export function updateDiagnostics(dt) {
   if (metrics.debug && runtime.frame % 10 === 0)
     $('debug').textContent =

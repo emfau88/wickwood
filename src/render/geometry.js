@@ -1,10 +1,11 @@
+// Procedural primitives: box, ell (ellipsoid), tube, and landable top surfaces (topTris, topAt).
+// Layer 1 (render). Owns no state.
+// World RNG: yes, ell() draws when rough > 0. The callers' order decides the world.
+
 import { shade } from '../core/color.js';
 import { PI, TAU, add, cross, mul, norm, sub } from '../core/math.js';
 import { R } from '../core/rng.js';
 
-// -----------------------------------------------------------------------------
-// 04 / PROCEDURAL GEOMETRY — shared primitives
-// -----------------------------------------------------------------------------
 export function box(m, p, s, c, e = 0) {
   let [x, y, z] = p,
     [a, b, d] = s.map(v => v / 2),

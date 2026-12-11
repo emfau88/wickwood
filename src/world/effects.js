@@ -1,3 +1,7 @@
+// Fireflies and chimney smoke.
+// Layer 2 (world). Owns fireMesh, flies, smokeMesh (initEffects).
+// World RNG: yes, 180 draws (45 fireflies), after the owl.
+
 import { C } from '../core/color.js';
 import { TAU } from '../core/math.js';
 import { R } from '../core/rng.js';
@@ -22,7 +26,8 @@ function createEffects() {
   let smokeMesh = smoke.build();
   return { fireMesh, flies, smokeMesh };
 }
+/* eslint-enable no-shadow */
+
 export function initEffects() {
-  /* eslint-enable no-shadow */
   ({ fireMesh, flies, smokeMesh } = createEffects());
 }

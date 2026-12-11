@@ -1,3 +1,7 @@
+// Terrain height grid, water, walkable surfaces, solid/inside tests, blocking, sliding.
+// Layer 3 (sim). Owns the terrain height grid (initTerrainGrid).
+// World RNG: no.
+
 import { CONFIG } from '../core/config.js';
 import { add, clamp, dot, len, mix, mul, norm, sub } from '../core/math.js';
 import { topAt } from '../render/geometry.js';
@@ -21,9 +25,6 @@ import {
 let terrainGridOrigin, terrainGridSize, terrainGrid;
 
 export function initTerrainGrid() {
-  // -----------------------------------------------------------------------------
-  // 09 / COLLISION — terrain envelope, spatial index & tangential response
-  // -----------------------------------------------------------------------------
   // Both terrain loops share the same 3-unit grid and diagonal. Cache its vertices
   // once to keep contact queries cheap even on mobile and interpolate the drawn triangles.
   terrainGridOrigin = -218;

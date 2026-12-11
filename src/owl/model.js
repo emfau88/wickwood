@@ -1,3 +1,7 @@
+// Owl factory: body, head, tail, wing parts, eyelids, feet.
+// Layer 2 (owl). Owns the owl parts, set once by initOwl().
+// World RNG: yes, 966 draws (rough ellipsoids, back feathers), after the world.
+
 import { C, shade } from '../core/color.js';
 import { add, cross, len, mul, norm, sub } from '../core/math.js';
 import { R } from '../core/rng.js';
@@ -6,9 +10,6 @@ import { Mesh } from '../render/mesh.js';
 
 export let body, head, tail, wingParts, lids, feet;
 
-// -----------------------------------------------------------------------------
-// 06 / OWL FACTORY — model & joint meshes
-// -----------------------------------------------------------------------------
 /* eslint-disable no-shadow -- factory locals deliberately share names with the owl parts it returns */
 function createOwl() {
   const body = new Mesh(),
@@ -179,7 +180,8 @@ function createOwl() {
   for (let s of [-1, 1]) ell(lids, [s * 0.22, 0.11, -0.541], [0.123, 0.133, 0.037], plum, 0, 14, 7);
   return { body, head, tail, wingParts, lids, feet };
 }
+/* eslint-enable no-shadow */
+
 export function initOwl() {
-  /* eslint-enable no-shadow */
   ({ body, head, tail, wingParts, lids, feet } = createOwl());
 }

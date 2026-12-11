@@ -1,3 +1,7 @@
+// Test hook window.__ww for tests/ (hook version 1; names as in audit/tests/instrument.js).
+// Layer 6 (debug). Only in the build with test hook and only with window.__WW_TEST__ = true; changes no game state.
+// World RNG: reads seed only.
+
 import { CONFIG } from '../core/config.js';
 import { seed } from '../core/rng.js';
 import { Living } from '../living/index.js';
@@ -42,11 +46,6 @@ import {
 } from '../world/index.js';
 
 export function installTestHook() {
-  // -----------------------------------------------------------------------------
-  // 19b / TEST HOOK — for the regression tests in tests/ only. Active only if the page set
-  // window.__WW_TEST__ = true before loading (Playwright addInitScript); otherwise this block does nothing.
-  // It exposes existing objects and changes no game state. Names as in audit/tests/instrument.js (hook version 1).
-  // -----------------------------------------------------------------------------
   if (window.__WW_TEST__ === true) {
     performance.mark('ww:living1');
     const markDetail = name => {

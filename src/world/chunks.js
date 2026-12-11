@@ -1,3 +1,7 @@
+// GPU upload: world meshes split into chunks, owl meshes; the collision grid.
+// Layer 2 (world). Owns the chunk lists, owl meshes and collisionGrid (initChunks, initCollisionGrid).
+// World RNG: no.
+
 import { CONFIG } from '../core/config.js';
 import { add, len, mul, sub } from '../core/math.js';
 import { body, head, lids, tail } from '../owl/model.js';
@@ -15,9 +19,6 @@ export let bodyMesh,
   collisionGrid,
   cell;
 
-// -----------------------------------------------------------------------------
-// 07 / SCENE ASSEMBLY — GPU upload, fireflies & smoke
-// -----------------------------------------------------------------------------
 function buildChunks(mesh) {
   const map = new Map(),
     size = CONFIG.world.chunkSize,

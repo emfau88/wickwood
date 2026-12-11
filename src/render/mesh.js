@@ -1,3 +1,7 @@
+// Mesh: collects triangles (position, normal, colour, emission, kind) and uploads them to the GPU.
+// Layer 1 (render). Owns no shared state.
+// World RNG: no.
+
 import { I, add, cross, dot, mul, norm, sub, transform } from '../core/math.js';
 import { gl } from './gl.js';
 

@@ -3,7 +3,7 @@
 Voraussetzung: Node.js ab 22.2, einmal `npm ci` (esbuild, Prettier, ESLint, nur zur Entwicklung) und Playwright mit Chromium (`npm i -g playwright`, oder lokal; `lib.js` findet beides).
 
 ```
-npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 95 s
+npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 90 s
 npm run test:fast    # nur ohne Browser, etwa 2 s
 npm run build        # nur bauen: dist/wickwood.html und dist/wickwood.pure.html
 ```
@@ -16,14 +16,16 @@ Anker ist die eingefrorene `Wickwood_V0.3.4/wickwood_v0.3.4.html`.
 |---|---|
 | eingefrorene Versionen (`tools/check-frozen.js`) | V0.3.2 bis V0.3.4, HTML und ZIP, unverändert |
 | Build | läuft fehlerfrei, zweimal gebaut Byte für Byte gleich |
-| Build ohne Hook (`dist/wickwood.pure.html`) | gleich V0.3.4 in der Normalform von `tools/normalize.js` (Einstellung `PURE_CHECK` in `run.js`): Schritt 3 `ws` = nur Leerraum und Schreibweise anders, Schritt 4 `alpha` = nur Variablennamen anders (jede Variable bekommt vor dem Vergleich einen Einheitsnamen nach ihrer Deklarationsreihenfolge). Ab Schritt 5 (Bündeln) entfällt der Vergleich, dann tragen die Verhaltenstests |
+| Build ohne Hook (`dist/wickwood.pure.html`) | bis Schritt 4 gleich V0.3.4 in der Normalform von `tools/normalize.js` (Einstellung `PURE_CHECK` in `run.js`: `ws` = nur Leerraum und Schreibweise anders, `alpha` = nur Variablennamen anders). Seit Schritt 5 bündelt esbuild ES-Module (`PURE_CHECK = 'aus'`); den Nachweis tragen die Verhaltenstests darunter |
+| Schichten (`tools/check-layers.js`) | Importe nur in die eigene oder eine tiefere Schicht, keine Kreise, Welt-Zufall (`rand`, `R`, `pick`) nur in `render/geometry.js`, `world/`, `owl/` |
 | Formatierung (`tools/format.js --check`) | alle Quellen so, wie Prettier sie schreibt |
-| ESLint (`tools/lint.js`, Regeln in `eslint.config.js`) | keine unbekannten Namen (`no-undef`), keine Verschattung (`no-shadow`), keine Nutzung vor der Deklaration; Ausnahmen nur als begründeter Kommentar um die vier Fabriken |
-| Welt ohne Browser (`tools/world-fingerprint.js`) | Zufallsfolge, Weltzahlen, Farb-Hash wie `golden/v0.3.4/world.json` |
+| ESLint (`tools/lint.js`, Regeln in `eslint.config.js`) | keine unbekannten Namen (`no-undef`), keine Verschattung (`no-shadow`), keine Nutzung vor der Deklaration, keine Zuweisung an Importe; Ausnahmen nur als begründeter Kommentar um die vier Fabriken |
+| Welt ohne Browser (`tools/world-fingerprint.js`) | Zufallsfolge, Zahl der Zufallsaufrufe, Weltzahlen, Farb-Hash wie `golden/v0.3.4/world.json`; für `src/` (`--src`: esbuild bündelt die Weltmodule, Node führt sie mit einer WebGL-Attrappe aus) und für die eingefrorene V0.3.4 |
 | t12 Welt-Hash, t3 Bewegung, t4 Interaktion, t11 Abnahme V0.3.4, t14 Bilder, t15 Layout | Ergebnis des Builds Byte für Byte gleich dem der Referenz im selben Lauf |
 | dieselben Tests, Referenz gegen `golden/v0.3.4/` | gleich; sonst WARNUNG: Die Testumgebung hat sich geändert, z. B. durch ein Browser-Update |
 | t1 Laden | 0 Konsolenfehler und -warnungen, Referenz und Build, jeweils mit und ohne Hook |
 | t13 Test-Zugang | ohne Schalter kein `window.__ww` und keine Zeitmarken; mit Schalter alle 51 Namen, 7 Zeitmarken in Reihenfolge, Zufallsfolge wie die Sollwerte |
+| t16 Exporte | nach dem Start ist kein exportierter Wert eines Moduls `undefined` (ein `init…()` vergessen oder zu spät) |
 
 Ergebnisse und Protokolle jedes Laufs: `tests/out/ref/` und `tests/out/dist/` (nicht im Git).
 
@@ -38,6 +40,7 @@ Ergebnisse und Protokolle jedes Laufs: `tests/out/ref/` und `tests/out/dist/` (n
 | `browser/t13_hook.js` | neu: prüft den eingebauten Test-Zugang |
 | `browser/t14_images.js` | neu: Bildvergleich an acht festen Kamerapositionen, siehe unten |
 | `browser/t15_layout.js` | neu: Lage, Größe und berechneter Stil jedes HTML-Elements (Handy und Rechner, vor und nach dem Start), bei angehaltener Uhr |
+| `browser/t16_exports.js` | neu: baut eine Prüffassung, die jedes Modul als Namensraum importiert, startet das Spiel und prüft alle Exporte |
 | `golden/v0.3.4/` | Sollwerte, siehe dortige README |
 
 `audit/tests/` bleibt als eingefrorener Stand des Audits liegen, weil die Testberichte darauf verweisen. Gepflegt wird ab jetzt nur `tests/`.

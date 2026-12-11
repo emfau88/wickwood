@@ -1,3 +1,7 @@
+// Flight controller: move, walk, landing, takeoff, perches, nest assist, reset (Heimkehr).
+// Layer 3 (sim). Writes flight; reset() also camera and anim.
+// World RNG: no.
+
 import { CONFIG } from '../core/config.js';
 import { add, clamp, len, mix, mul, norm, sub } from '../core/math.js';
 import { block, ground, nearbyRock, slide, solid, walkBlocked, walkSupport } from './collision.js';
@@ -30,9 +34,6 @@ export function reset() {
   toast('Zurück am alten Baum');
 }
 
-// -----------------------------------------------------------------------------
-// 10 / FLIGHT CONTROLLER — flight states, landing, takeoff
-// -----------------------------------------------------------------------------
 function beginTakeoff() {
   flight.perched = false;
   flight.autoLand = false;

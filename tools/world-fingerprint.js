@@ -17,16 +17,21 @@ const expectPath = args.includes('--expect') ? args[args.indexOf('--expect') + 1
 
 const html = fs.readFileSync(file, 'utf8');
 const js = html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>'));
-const banner = n => '    // -----------------------------------------------------------------------------\n    // ' + n + ' /';
-const a = js.indexOf(banner('01')), b = js.indexOf(banner('08'));
+// Abschnittskoepfe: '// ----' gefolgt von '// 01 /'; Einrueckung egal (V0.3.4: 4 Leerzeichen, formatiert ab Schritt 3: 2).
+const banner = n => { const m = new RegExp('^[ \\t]*// -{20,}\\n[ \\t]*// ' + n + ' /', 'm').exec(js); return m ? m.index : -1; };
+const a = banner('01'), b = banner('08');
 if (a < 0 || b < 0) throw new Error('Abschnitte 01 und 08 nicht gefunden');
 let part = js.slice(a, b);
 
-// Messpunkte einsetzen, ohne die Rechnung zu veraendern (exakte Textstellen, sonst Abbruch).
-const patch = (from, to) => { if (part.split(from).length !== 2) throw new Error('Textstelle nicht eindeutig: ' + from); part = part.replace(from, () => to); };
-patch('const rand = () => { seed =', 'const rand = () => { __n.calls++; seed =');
-patch('const worldData = createWorld();', 'const worldData = createWorld();__n.mark("world");');
-patch('= createOwl();', '= createOwl();__n.mark("owl");');
+// Messpunkte einsetzen, ohne die Rechnung zu veraendern (eindeutige Textstellen, Leerraum egal, sonst Abbruch).
+const patch = (from, to) => {
+  const re = new RegExp(from, 'g'), n = (part.match(re) || []).length;
+  if (n !== 1) throw new Error('Textstelle nicht eindeutig (' + n + '-mal): ' + from);
+  part = part.replace(re, to);
+};
+patch('(const rand = \\(\\) => \\{)(\\s*seed =)', '$1 __n.calls++;$2');
+patch('(const worldData = createWorld\\(\\);)', '$1__n.mark("world");');
+patch('(= createOwl\\(\\);)', '$1__n.mark("owl");');
 
 // WebGL-Attrappe: merkt sich pro Vertex-Array den Puffer und dessen Daten (wie der Browser-Test per Readback).
 const gl = (() => {

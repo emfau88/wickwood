@@ -5,10 +5,19 @@
   "description": "Wickwood – The Owl of Wickwood. Offline-Spiel in einer einzigen HTML-Datei (WebGL 2), ohne Laufzeit-Abhängigkeiten.",
   "scripts": {
     "build": "node tools/build.js",
+    "format": "node tools/format.js",
+    "format:check": "node tools/format.js --check",
     "test:fast": "node tests/run.js --fast",
     "test": "node tests/run.js"
   },
   "engines": {
     "node": ">=22.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2"
   }
 }

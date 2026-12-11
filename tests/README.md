@@ -1,9 +1,9 @@
 # Tests (Fundament)
 
-Voraussetzung: Node.js ab 22.2 und Playwright mit Chromium (`npm i -g playwright`, oder lokal; `lib.js` findet beides).
+Voraussetzung: Node.js ab 22.2, einmal `npm ci` (esbuild, Prettier, ESLint, nur zur Entwicklung) und Playwright mit Chromium (`npm i -g playwright`, oder lokal; `lib.js` findet beides).
 
 ```
-npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 75 s
+npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 80 s
 npm run test:fast    # nur ohne Browser, etwa 2 s
 npm run build        # nur bauen: dist/wickwood.html und dist/wickwood.pure.html
 ```
@@ -16,9 +16,10 @@ Anker ist die eingefrorene `Wickwood_V0.3.4/wickwood_v0.3.4.html`.
 |---|---|
 | eingefrorene Versionen (`tools/check-frozen.js`) | V0.3.2 bis V0.3.4, HTML und ZIP, unverändert |
 | Build | läuft fehlerfrei, zweimal gebaut Byte für Byte gleich |
-| Build ohne Hook (`dist/wickwood.pure.html`) | Byte für Byte V0.3.4 (gilt bis Schritt 3, solange der Spielcode unverändert ist) |
+| Build ohne Hook (`dist/wickwood.pure.html`) | gleich V0.3.4 in der Normalform von `tools/normalize.js` (Einstellung `PURE_CHECK` in `run.js`): Schritt 3 `ws` = nur Leerraum und Schreibweise anders, Schritt 4 `min` = nur lokale Namen anders. Ab Schritt 5 (Bündeln) entfällt der Vergleich, dann tragen die Verhaltenstests |
+| Formatierung (`tools/format.js --check`) | alle Quellen so, wie Prettier sie schreibt |
 | Welt ohne Browser (`tools/world-fingerprint.js`) | Zufallsfolge, Weltzahlen, Farb-Hash wie `golden/v0.3.4/world.json` |
-| t12 Welt-Hash, t3 Bewegung, t4 Interaktion, t11 Abnahme V0.3.4 | Ergebnis des Builds Byte für Byte gleich dem der Referenz im selben Lauf |
+| t12 Welt-Hash, t3 Bewegung, t4 Interaktion, t11 Abnahme V0.3.4, t15 Layout | Ergebnis des Builds Byte für Byte gleich dem der Referenz im selben Lauf |
 | dieselben Tests, Referenz gegen `golden/v0.3.4/` | gleich; sonst WARNUNG: Die Testumgebung hat sich geändert, z. B. durch ein Browser-Update |
 | t1 Laden | 0 Konsolenfehler und -warnungen, Referenz und Build, jeweils mit und ohne Hook |
 | t13 Test-Zugang | ohne Schalter kein `window.__ww` und keine Zeitmarken; mit Schalter alle 51 Namen, 7 Zeitmarken in Reihenfolge, Zufallsfolge wie die Sollwerte |
@@ -34,6 +35,7 @@ Ergebnisse und Protokolle jedes Laufs: `tests/out/ref/` und `tests/out/dist/` (n
 | `ref-instrument.js` | macht aus einer eingefrorenen Einzeldatei die Referenz mit Test-Zugang (gleiche sechs Textstellen wie `audit/tests/instrument.js`) |
 | `browser/t1 … t12` | Kopien aus `audit/tests/`, nur `require('../lib')` angepasst; t3, t4, t11 halten zusätzlich die Uhr an |
 | `browser/t13_hook.js` | neu: prüft den eingebauten Test-Zugang |
+| `browser/t15_layout.js` | neu: Lage, Größe und berechneter Stil jedes HTML-Elements (Handy und Rechner, vor und nach dem Start), bei angehaltener Uhr |
 | `golden/v0.3.4/` | Sollwerte, siehe dortige README |
 
 `audit/tests/` bleibt als eingefrorener Stand des Audits liegen, weil die Testberichte darauf verweisen. Gepflegt wird ab jetzt nur `tests/`.

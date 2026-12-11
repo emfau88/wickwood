@@ -1,0 +1,11 @@
+# Prettier laeuft nur ueber tools/format.js (JS-Teile in src/js/ und src/styles.css).
+# Alles andere bleibt unformatiert: eingefrorene Versionen, Shader (Schritt 6), HTML-Markup (Leerraum ist sichtbar).
+Wickwood_V*/
+audit/
+experimente/
+dist/
+tests/out/
+src/index.html
+src/render/shaders/
+*.html
+*.glsl

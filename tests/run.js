@@ -13,6 +13,10 @@ const fs = require('fs'), path = require('path'), { spawnSync } = require('child
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), GOLDEN = path.join(__dirname, 'golden', 'v0.3.4');
 const REFERENCE = path.join(ROOT, 'Wickwood_V0.3.4', 'wickwood_v0.3.4.html');
 const fast = process.argv.includes('--fast');
+// Wie die Variante ohne Hook (dist/wickwood.pure.html) gegen V0.3.4 geprueft wird. Je Fundament-Schritt strenger
+// moeglich: 'bytes' (Schritt 1/2), 'ws' = gleiche Normalform, nur Leerraum/Schreibweise anders (Schritt 3),
+// 'min' = gleich bis auf lokale Namen (Schritt 4). Ab Schritt 5 buendelt esbuild; dann tragen die Verhaltenstests allein.
+const PURE_CHECK = 'ws';
 const rows = [];
 let failed = 0;
 const report = (ok, name, detail = '') => { rows.push([ok === true ? 'ok' : ok === 'warn' ? 'WARNUNG' : 'FEHLER', name, detail]); if (ok === false) failed++; };
@@ -37,11 +41,19 @@ const t0 = Date.now();
   report(r1.code === 0 && r2.code === 0, 'Build ohne Fehler', r1.code === 0 && r2.code === 0 ? '' : (r1.code ? r1 : r2).out.trim());
   if (!first || !second) { console.log(rows.map(r => r.join('  ')).join('\n')); process.exit(1); }
   report(first[0].equals(second[0]) && first[1].equals(second[1]), 'Build zweimal gebaut, Bytes gleich');
-  // Schritt 2: Solange am Spielcode nichts geaendert ist, muss die Variante ohne Hook exakt V0.3.4 sein.
-  // Ab Schritt 3 (Formatierung) ersetzt ein Vergleich der normalisierten Ausgabe diese Pruefung.
   const ref = fs.readFileSync(REFERENCE), pure = second[1];
-  let k = 0; while (k < ref.length && k < pure.length && ref[k] === pure[k]) k++;
-  report(ref.equals(pure), 'Build ohne Hook = V0.3.4 Byte fuer Byte', ref.equals(pure) ? '' : 'erste Abweichung bei Byte ' + k + ': ' + JSON.stringify(pure.subarray(Math.max(0, k - 20), k + 40).toString('utf8')));
+  if (PURE_CHECK === 'bytes') {
+    let k = 0; while (k < ref.length && k < pure.length && ref[k] === pure[k]) k++;
+    report(ref.equals(pure), 'Build ohne Hook = V0.3.4 Byte fuer Byte', ref.equals(pure) ? '' : 'erste Abweichung bei Byte ' + k + ': ' + JSON.stringify(pure.subarray(Math.max(0, k - 20), k + 40).toString('utf8')));
+  } else if (PURE_CHECK === 'ws' || PURE_CHECK === 'min') {
+    const r = require('../tools/normalize').compare(dist('wickwood.pure.html'), REFERENCE, PURE_CHECK);
+    report(r.same, 'Build ohne Hook = V0.3.4 in Normalform ' + PURE_CHECK + (PURE_CHECK === 'ws' ? ' (nur Leerraum/Schreibweise anders)' : ' (nur lokale Namen anders)'),
+      r.same ? '' : r.diffs.map(d => d.part + ' ab Zeichen ' + d.at + ': ' + JSON.stringify(d.a.slice(30))).join(' / '));
+  }
+}
+{
+  const r = node(['tools/format.js', '--check']);
+  report(r.code === 0, 'Quellen formatiert (Prettier)', r.code === 0 ? '' : lastLine(r.out));
 }
 {
   const golden = path.join(GOLDEN, 'world.json');
@@ -63,9 +75,9 @@ if (!fast) {
   if (prep.code !== 0) { report(false, 'Referenz vorbereiten', prep.out.trim()); }
   targets.ref.inst = path.join(targets.ref.dir, 'inst.html'); targets.ref.orig = path.join(targets.ref.dir, 'orig.html');
 
-  const TESTS = ['t12_hash', 't1_smoke', 't3_move', 't4_interact', 't11_v034'];
-  const RESULTS = { t12_hash: 'res_hash.json', t3_move: 'res_move.json', t4_interact: 'res_interact.json', t11_v034: 'res_v034.json' };
-  const GOLD = { 'res_hash.json': 'hash.json', 'res_move.json': 'move.json', 'res_interact.json': 'interact.json', 'res_v034.json': 'v034.json' };
+  const TESTS = ['t12_hash', 't1_smoke', 't3_move', 't4_interact', 't11_v034', 't15_layout'];
+  const RESULTS = { t12_hash: 'res_hash.json', t3_move: 'res_move.json', t4_interact: 'res_interact.json', t11_v034: 'res_v034.json', t15_layout: 'res_layout.json' };
+  const GOLD = { 'res_hash.json': 'hash.json', 'res_move.json': 'move.json', 'res_interact.json': 'interact.json', 'res_v034.json': 'v034.json', 'res_layout.json': 'layout.json' };
   const run = (name, t) => {
     const s = Date.now();
     const r = node([path.join(__dirname, 'browser', name + '.js')], { cwd: t.dir, env: { ...process.env, WW_INST: t.inst, WW_ORIG: t.orig } });
@@ -84,7 +96,8 @@ if (!fast) {
       const same = fs.existsSync(a) && fs.existsSync(b) && fs.readFileSync(a).equals(fs.readFileSync(b));
       report(same, name + ': Build = Referenz (' + res + ' Byte fuer Byte)', targets.ref[name].secs + ' s + ' + targets.dist[name].secs + ' s');
       const g = path.join(GOLDEN, GOLD[res]);
-      if (fs.existsSync(a)) report(fs.readFileSync(a).equals(fs.readFileSync(g)) ? true : 'warn', name + ': Referenz = Sollwert tests/golden/v0.3.4/' + GOLD[res],
+      if (fs.existsSync(a) && !fs.existsSync(g)) report('warn', name + ': Sollwert tests/golden/v0.3.4/' + GOLD[res] + ' fehlt');
+      else if (fs.existsSync(a)) report(fs.readFileSync(a).equals(fs.readFileSync(g)) ? true : 'warn', name + ': Referenz = Sollwert tests/golden/v0.3.4/' + GOLD[res],
         fs.readFileSync(a).equals(fs.readFileSync(g)) ? '' : 'Testumgebung hat sich geaendert (Browser/Treiber?); massgeblich ist Build = Referenz');
     }
     if (name === 't1_smoke') {

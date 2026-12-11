@@ -24,12 +24,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), DIST = path.join(ROOT, 'dist');
-const PARTS = [
-  '00_boot', '01_config', '02_math_rng', '03_renderer', '04_geometry', '05_world', '06_owl', '07_scene',
-  '08_state', '09_collision', '10_flight', '11_audio', '12_input', '13_resize', '14_camera', '15_render',
-  '16_hud', '17_diagnostics', '18_frame', '19_living', '19b_testhook', '20_bootstrap',
-];
-const TEST_ONLY = new Set(['19b_testhook']);
+const { PARTS, TEST_ONLY } = require('./parts');
 
 const fail = msg => { console.error('BUILD-FEHLER: ' + msg); process.exit(1); };
 const rel = p => path.relative(ROOT, p).replace(/\\/g, '/');
@@ -49,7 +44,7 @@ const fillOnce = (text, mark, value, where) => {
 // Quellen einmal lesen.
 const jsDir = path.join(SRC, 'js');
 const extra = fs.readdirSync(jsDir).filter(f => !PARTS.includes(f.replace(/\.js$/, '')));
-if (extra.length) fail('Datei(en) in src/js/ stehen nicht in PARTS (tools/build.js): ' + extra.join(', '));
+if (extra.length) fail('Datei(en) in src/js/ stehen nicht in PARTS (tools/parts.js): ' + extra.join(', '));
 const parts = PARTS.map(n => ({ name: n, text: read(path.join(jsDir, n + '.js')) }));
 const template = read(path.join(SRC, 'index.html')), css = read(path.join(SRC, 'styles.css'));
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;

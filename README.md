@@ -75,7 +75,9 @@ V0.3.3 neu erzeugen: `node experimente/look-test_v3/build_v0.3.3.js`
 Build und Regressions-Gate ab dem Fundament (im Repo-Wurzelordner, siehe [`tests/README.md`](tests/README.md)):
 
 ```
+npm ci               # einmal: Entwicklungswerkzeuge (esbuild, Prettier, ESLint); das Spiel selbst braucht keine
 npm run build        # dist/wickwood.html
+npm run format       # Quellen formatieren (Prettier)
 npm run test:fast    # ohne Browser, etwa 2 s
-npm test             # alles, etwa 75 s
+npm test             # alles, etwa 80 s
 ```

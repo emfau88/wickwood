@@ -27,6 +27,7 @@ import { renderWorld } from './view/scene.js';
 import { initChunks, initCollisionGrid, worldChunks } from './world/chunks.js';
 import { initEffects } from './world/effects.js';
 import { coll, initWorld, locations, perches } from './world/index.js';
+import { TEXT } from './content/texts.de.js';
 
 // One frame: simulation, animation, camera, drawing, HUD. The order of the steps is part of the behaviour.
 function frame(now) {
@@ -62,7 +63,7 @@ function render(now) {
     console.error(e);
     if (!runtime.errorShown) {
       runtime.errorShown = true;
-      toast('Kurzer Fehler – das Spiel läuft weiter');
+      toast(TEXT.errors.frameFailed);
     }
   }
   requestAnimationFrame(render);
@@ -124,8 +125,7 @@ function main() {
   mark('ww:start');
   initGL();
   if (!gl) {
-    $('intro').innerHTML =
-      '<div class="panel">WebGL 2 ist in diesem Browser nicht verfügbar. Öffne die Datei in einem aktuellen Chrome oder Firefox.</div>';
+    $('intro').innerHTML = '<div class="panel">' + TEXT.errors.noWebGL + '</div>';
     return;
   }
   initProgram();
@@ -151,7 +151,7 @@ function main() {
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
     $('intro').classList.remove('hide');
-    $('intro').innerHTML = '<div class="panel">Grafikkontext verloren. Bitte lade die Seite neu.</div>';
+    $('intro').innerHTML = '<div class="panel">' + TEXT.errors.contextLost + '</div>';
   });
   addEventListener('pagehide', Living.save);
   requestAnimationFrame(render);

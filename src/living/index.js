@@ -3,7 +3,7 @@
 // World RNG: no, own sequence.
 
 import { C, shade } from '../core/color.js';
-import { CONFIG } from '../core/config.js';
+import { CONFIG, PALETTE } from '../core/config.js';
 import { $ } from '../core/dom.js';
 import { MM, PI, RX, RY, T, TAU, add, clamp, dot, len, mul, norm, sub, transform } from '../core/math.js';
 import { draw } from '../render/draw.js';
@@ -15,6 +15,10 @@ import { inside, physicalSurface, solid, terrainHeight, walkSupport } from '../s
 import { toast } from '../sim/notify.js';
 import { angleDiff, anim, camera, flight, forward, graphics, runtime } from '../sim/state.js';
 import { home, nestFloor, tx, tz } from '../world/index.js';
+import { ITEMS } from '../content/items.js';
+import { HEN_YARD, RESIDENTS } from '../content/residents.js';
+import { TEXT } from '../content/texts.de.js';
+import { fill } from '../core/text.js';
 
 export let Living;
 
@@ -42,11 +46,11 @@ export function initLiving() {
     const agents = [],
       items = [];
     const palette = {
-      fur: C('ad7047'),
-      dark: C('473b39'),
-      cream: C('dfc9aa'),
-      mouse: C('8f8170'),
-      black: C('292e35'),
+      fur: C(PALETTE.animals.foxFur),
+      dark: C(PALETTE.animals.foxDark),
+      cream: C(PALETTE.animals.foxCream),
+      mouse: C(PALETTE.animals.mouse),
+      black: C(PALETTE.animals.black),
     };
     const mesh = fn => {
       let m = new Mesh();
@@ -57,7 +61,7 @@ export function initLiving() {
     const E = (m, p, s, c, em = 0) => ell(m, p, s, c, em, 10, 5),
       B = box;
     const eyes = (m, x, y, z) => {
-      for (let s of [-1, 1]) E(m, [x + s * 0.085, y, z], [0.031, 0.033, 0.026], C('171e24'), 0.2);
+      for (let s of [-1, 1]) E(m, [x + s * 0.085, y, z], [0.031, 0.033, 0.026], C(PALETTE.animals.eye), 0.2);
     };
     const foxBody = mesh(m => {
       E(m, [0, 0.58, 0.02], [0.27, 0.28, 0.59], palette.fur);
@@ -96,10 +100,10 @@ export function initLiving() {
       E(m, [0, 0.19, -0.22], [0.14, 0.13, 0.18], palette.mouse);
       for (let s of [-1, 1]) {
         E(m, [s * 0.12, 0.33, -0.18], [0.075, 0.09, 0.04], palette.mouse);
-        E(m, [s * 0.12, 0.33, -0.212], [0.045, 0.055, 0.018], C('bf9290'));
+        E(m, [s * 0.12, 0.33, -0.212], [0.045, 0.055, 0.018], C(PALETTE.animals.mouseEar));
         E(m, [s * 0.1, 0.22, -0.33], [0.026, 0.028, 0.022], palette.black, 0.4);
       }
-      E(m, [0, 0.16, -0.39], [0.043, 0.035, 0.04], C('c39083'));
+      E(m, [0, 0.16, -0.39], [0.043, 0.035, 0.04], C(PALETTE.animals.mouseNose));
       tube(
         m,
         [
@@ -109,13 +113,13 @@ export function initLiving() {
           [0.12, 0.04, 0.79],
         ],
         [0.029, 0.025, 0.018, 0.006],
-        C('a68d7e'),
+        C(PALETTE.animals.mouseTail),
         6,
         0,
       );
     });
     const humanBody = mesh(m => {
-      let coat = C('536d71');
+      let coat = C(PALETTE.villager.coat);
       tube(
         m,
         [
@@ -128,26 +132,27 @@ export function initLiving() {
         10,
         0,
       );
-      E(m, [0, 1.36, 0], [0.32, 0.17, 0.21], C('3c5156'));
-      E(m, [0, 1.62, -0.015], [0.21, 0.25, 0.19], C('464c54'));
-      E(m, [0, 1.61, -0.14], [0.145, 0.17, 0.11], C('c7a185'));
-      E(m, [0, 1.59, -0.25], [0.047, 0.055, 0.05], C('c7a185'));
-      B(m, [0, 0.98, -0.02], [0.53, 0.1, 0.45], C('4d3e37'));
-      B(m, [0, 0.98, -0.26], [0.12, 0.11, 0.05], C('c6a066'));
+      E(m, [0, 1.36, 0], [0.32, 0.17, 0.21], C(PALETTE.villager.shoulders));
+      E(m, [0, 1.62, -0.015], [0.21, 0.25, 0.19], C(PALETTE.villager.hood));
+      E(m, [0, 1.61, -0.14], [0.145, 0.17, 0.11], C(PALETTE.villager.skin));
+      E(m, [0, 1.59, -0.25], [0.047, 0.055, 0.05], C(PALETTE.villager.skin));
+      B(m, [0, 0.98, -0.02], [0.53, 0.1, 0.45], C(PALETTE.villager.belt));
+      B(m, [0, 0.98, -0.26], [0.12, 0.11, 0.05], C(PALETTE.villager.buckle));
     });
     const humanLeg = mesh(m => {
-      B(m, [0, -0.24, 0], [0.16, 0.47, 0.18], C('514d50'));
-      B(m, [0, -0.49, -0.065], [0.18, 0.15, 0.32], C('3b3435'));
+      B(m, [0, -0.24, 0], [0.16, 0.47, 0.18], C(PALETTE.villager.trousers));
+      B(m, [0, -0.49, -0.065], [0.18, 0.15, 0.32], C(PALETTE.villager.boots));
     });
     const humanArm = mesh(m => {
-      E(m, [0, -0.18, 0], [0.105, 0.27, 0.11], C('536d71'));
-      E(m, [0, -0.4, 0], [0.075, 0.095, 0.075], C('c7a185'));
+      E(m, [0, -0.18, 0], [0.105, 0.27, 0.11], C(PALETTE.villager.coat));
+      E(m, [0, -0.4, 0], [0.075, 0.095, 0.075], C(PALETTE.villager.skin));
     });
     const lantern = mesh(m => {
-      B(m, [0, -0.16, 0], [0.21, 0.28, 0.21], C('eec17b'), 1);
+      B(m, [0, -0.16, 0], [0.21, 0.28, 0.21], C(PALETTE.villager.lanternGlass), 1);
       for (let x of [-0.12, 0.12])
-        for (let z of [-0.12, 0.12]) B(m, [x, -0.16, z], [0.035, 0.33, 0.035], C('52453c'));
-      for (let y of [-0.34, 0.015]) B(m, [0, y, 0], [0.28, 0.055, 0.28], C('665243'));
+        for (let z of [-0.12, 0.12])
+          B(m, [x, -0.16, z], [0.035, 0.33, 0.035], C(PALETTE.villager.lanternBars));
+      for (let y of [-0.34, 0.015]) B(m, [0, y, 0], [0.28, 0.055, 0.28], C(PALETTE.villager.lanternCap));
       tube(
         m,
         [
@@ -156,19 +161,19 @@ export function initLiving() {
           [0, 0.03, 0.08],
         ],
         [0.018, 0.018, 0.018],
-        C('9d8053'),
+        C(PALETTE.villager.lanternHandle),
         5,
         0,
       );
     });
     const hen = mesh(m => {
-      E(m, [0, 0.35, 0], [0.23, 0.27, 0.34], C('c9b89d'));
-      E(m, [0, 0.57, -0.24], [0.14, 0.2, 0.14], C('e0cbb0'));
-      E(m, [0, 0.73, -0.29], [0.08, 0.085, 0.07], C('a64e43'));
+      E(m, [0, 0.35, 0], [0.23, 0.27, 0.34], C(PALETTE.animals.henBody));
+      E(m, [0, 0.57, -0.24], [0.14, 0.2, 0.14], C(PALETTE.animals.henHead));
+      E(m, [0, 0.73, -0.29], [0.08, 0.085, 0.07], C(PALETTE.animals.henComb));
       for (let s of [-1, 1]) E(m, [s * 0.1, 0.62, -0.34], [0.024, 0.025, 0.024], palette.black);
-      m.tri([-0.06, 0.58, -0.38], [0.06, 0.58, -0.38], [0, 0.54, -0.54], C('d5a35b'));
+      m.tri([-0.06, 0.58, -0.38], [0.06, 0.58, -0.38], [0, 0.54, -0.54], C(PALETTE.animals.henBeak));
       for (let s of [-1, 1]) {
-        E(m, [s * 0.15, 0.38, 0.04], [0.08, 0.17, 0.25], C('ab957a'));
+        E(m, [s * 0.15, 0.38, 0.04], [0.08, 0.17, 0.25], C(PALETTE.animals.henWing));
         tube(
           m,
           [
@@ -177,12 +182,13 @@ export function initLiving() {
             [s * 0.09, 0.025, -0.1],
           ],
           [0.027, 0.023, 0.013],
-          C('bda05e'),
+          C(PALETTE.animals.henLeg),
           5,
           0,
         );
       }
-      for (let j = 0; j < 3; j++) E(m, [(j - 1) * 0.075, 0.48, 0.3], [0.055, 0.16, 0.19], C('a28a70'));
+      for (let j = 0; j < 3; j++)
+        E(m, [(j - 1) * 0.075, 0.48, 0.3], [0.055, 0.16, 0.19], C(PALETTE.animals.henTail));
     });
     const models = {
       key: mesh(m => {
@@ -193,7 +199,7 @@ export function initLiving() {
             [0, 0.13, 0.28],
           ],
           [0.038, 0.038],
-          C('e9bf6e'),
+          C(PALETTE.items.key),
           8,
           0,
         );
@@ -207,16 +213,16 @@ export function initLiving() {
               [Math.cos(b) * 0.14, 0.13, -0.32 + Math.sin(b) * 0.14],
             ],
             [0.036, 0.036],
-            C('e9bf6e'),
+            C(PALETTE.items.key),
             6,
             0,
           );
         }
-        B(m, [0.1, 0.13, 0.23], [0.2, 0.07, 0.09], C('e9bf6e'));
-        B(m, [0.07, 0.13, 0.32], [0.14, 0.07, 0.08], C('e9bf6e'));
+        B(m, [0.1, 0.13, 0.23], [0.2, 0.07, 0.09], C(PALETTE.items.key));
+        B(m, [0.07, 0.13, 0.32], [0.14, 0.07, 0.08], C(PALETTE.items.key));
       }),
       gem: mesh(m => {
-        let col = C('8bcac5');
+        let col = C(PALETTE.items.gem);
         for (let i = 0; i < 6; i++) {
           let a = (i * TAU) / 6,
             b = ((i + 1) * TAU) / 6,
@@ -227,7 +233,7 @@ export function initLiving() {
         }
       }),
       feather: mesh(m => {
-        let col = C('9c83bc');
+        let col = C(PALETTE.items.feather);
         for (let i = 0; i < 10; i++) {
           let z = -0.4 + i * 0.08,
             w = Math.sin(((i + 0.5) * PI) / 10) * 0.15;
@@ -241,22 +247,22 @@ export function initLiving() {
             [0, 0.12, 0.49],
           ],
           [0.015, 0.009],
-          C('d6c3d6'),
+          C(PALETTE.items.featherQuill),
           5,
           0,
         );
       }),
       coin: mesh(m => {
-        let c = C('dab167');
+        let c = C(PALETTE.items.coin);
         for (let i = 0; i < 16; i++) {
           let a = (i * TAU) / 16,
             b = ((i + 1) * TAU) / 16,
             p = [Math.cos(a) * 0.21, 0.1, Math.sin(a) * 0.21],
             q = [Math.cos(b) * 0.21, 0.1, Math.sin(b) * 0.21];
           m.tri([0, 0.1, 0], p, q, c, 0.25);
-          m.quad(p, q, add(q, [0, -0.075, 0]), add(p, [0, -0.075, 0]), C('947143'));
+          m.quad(p, q, add(q, [0, -0.075, 0]), add(p, [0, -0.075, 0]), C(PALETTE.items.coinRim));
         }
-        B(m, [0, 0.12, 0], [0.09, 0.025, 0.23], C('f3d48f'), 0.2);
+        B(m, [0, 0.12, 0], [0.09, 0.025, 0.23], C(PALETTE.items.coinFace), 0.2);
       }),
     };
     const targetRing = mesh(m => {
@@ -265,7 +271,7 @@ export function initLiving() {
           b = ((i + 1) * TAU) / 24;
         let p = r => [Math.cos(a) * r, 0, Math.sin(a) * r],
           q = r => [Math.cos(b) * r, 0, Math.sin(b) * r];
-        m.quad(p(0.43), q(0.43), q(0.37), p(0.37), C('ffde92'), 1);
+        m.quad(p(0.43), q(0.43), q(0.37), p(0.37), C(PALETTE.items.targetRing), 1);
       }
     });
     const marker = mesh(m => {
@@ -274,8 +280,8 @@ export function initLiving() {
           b = ((i + 1) * TAU) / 4,
           p = [Math.cos(a) * 0.12, 0, Math.sin(a) * 0.12],
           q = [Math.cos(b) * 0.12, 0, Math.sin(b) * 0.12];
-        m.tri([0, 0.2, 0], p, q, C('f5d6a0'), 1);
-        m.tri([0, -0.2, 0], q, p, C('f5d6a0'), 1);
+        m.tri([0, 0.2, 0], p, q, C(PALETTE.items.marker), 1);
+        m.tri([0, -0.2, 0], q, p, C(PALETTE.items.marker), 1);
       }
     });
     // Independent random stream: V0.2 world generation/flight remain untouched.
@@ -319,53 +325,10 @@ export function initLiving() {
       agents.push(a);
       return a;
     };
-    const route1 = [
-      [-8, 2],
-      [-7, -6],
-      [-7, -14],
-      [-7, -19],
-      [-6, -28],
-      [1, -31],
-      [4, -17],
-      [3, -7],
-      [3, 4],
-    ];
-    const route2 = [
-      [14, -13],
-      [13, -3],
-      [6, 4],
-      [-7, 4],
-      [-7, -15],
-      [-7, -28],
-      [4, -32],
-      [14, -30],
-    ];
-    const human = addAgent('warden', 'human', -8, 2, route1);
-    addAgent('walker', 'human', 14, -13, route2);
-    addAgent('miller', 'human', 24, -13, [
-      [24, -13],
-      [19, -11],
-      [13, -13],
-      [20, -17],
-      [24, -22],
-    ]);
-    const fox = addAgent('fox', 'fox', -25, -35, [
-      [-25, -35],
-      [-17, -36],
-      [-11, -32],
-      [-7, -26],
-      [-8, -19],
-      [-17, -17],
-      [-23, -28],
-    ]);
-    addAgent('fox2', 'fox', -143, -60, [
-      [-143, -60],
-      [-154, -48],
-      [-145, -42],
-      [-124, -52],
-      [-119, -66],
-    ]);
-    const coop = safe(-8, -19, 0.45);
+    for (const r of RESIDENTS) addAgent(r.id, r.type, r.x, r.z, r.route);
+    const human = agents.find(a => a.id === 'warden'),
+      fox = agents.find(a => a.id === 'fox');
+    const coop = safe(...HEN_YARD, 0.45);
     for (let i = 0; i < 4; i++)
       addAgent('hen' + i, 'hen', coop[0] + (i % 2) * 1.3, coop[2] + Math.floor(i / 2) * 1.4);
     for (let i = 0; i < 12; i++) {
@@ -373,7 +336,7 @@ export function initLiving() {
         i < 7 ? [-8 + (i % 3) * 2.1, -28 + Math.floor(i / 3) * 3] : [-144 + (i - 7) * 3, -57 + (i % 3) * 3];
       addAgent('mouse' + i, 'mouse', ...spot);
     }
-    function item(id, name, type, x, z) {
+    function item(id, name, type, x, z, owner) {
       let p = safe(x, z, 0.35);
       let a = {
         id,
@@ -384,17 +347,14 @@ export function initLiving() {
         fall: false,
         stored: false,
         carried: false,
-        owner: id === 'key' ? 'warden' : null,
+        owner,
         returned: false,
       };
       items.push(a);
       return a;
     }
-    const lost = item('key', 'Messingschlüssel', 'key', -7, -11);
-    item('gem', 'Mondstein', 'gem', -46, -34);
-    item('feather', 'Silberfeder', 'feather', -12, -5);
-    item('coin', 'Alte Münze', 'coin', -141, -56);
-    item('gem2', 'Flusskristall', 'gem', 19, -12);
+    for (const it of ITEMS) item(it.id, it.name, it.type, it.x, it.z, it.owner);
+    const lost = items.find(it => it.id === 'key'); // the night watchman's lost key
     const nearHome = p => Math.hypot(p[0] - home[0], p[2] - home[2]) < 2.7 && Math.abs(p[1] - home[1]) < 2.2;
     // Ground, roof and nest supports for dropped items; no object may fall forever.
     function support(p) {
@@ -668,7 +628,7 @@ export function initLiving() {
       }
       return oldScore < Infinity && oldScore < score + 0.42 ? old : best;
     }
-    const label = a => (a.type === 'mouse' ? 'Maus' : a.type === 'fox' ? 'Fuchs' : a.name);
+    const label = a => (a.type === 'mouse' ? TEXT.living.mouse : a.type === 'fox' ? TEXT.living.fox : a.name);
     function interact() {
       if (!runtime.active) return;
       if (held) {
@@ -681,7 +641,7 @@ export function initLiving() {
           drop.returned = true;
           drop.stored = false;
           returned = 1;
-          toast('Der Nachtwächter hat seinen Schlüssel zurück!');
+          toast(TEXT.living.keyReturned);
           save();
           return;
         }
@@ -694,12 +654,12 @@ export function initLiving() {
         drop.vy = 0;
         drop.fall = true;
         drop.stored = false;
-        toast(label(drop) + ' losgelassen');
+        toast(fill(TEXT.living.released, { name: label(drop) }));
         return;
       }
       let a = candidate();
       if (!a) {
-        toast('Nähere dich dem Gegenstand oder lande in seiner Nähe');
+        toast(TEXT.living.tooFar);
         return;
       }
       if (a.type === 'fox') {
@@ -713,7 +673,7 @@ export function initLiving() {
           a.target = flee(a, coop, 13);
           save();
         }
-        toast('Krallenstoß – der Fuchs flieht');
+        toast(TEXT.living.clawStrike);
         anim.attackUntil = runtime.simTime + 0.38;
         return;
       }
@@ -723,7 +683,7 @@ export function initLiving() {
       a.stored = false;
       a.fall = false;
       a.vy = 0;
-      toast(label(a) + ' aufgenommen');
+      toast(fill(TEXT.living.pickedUp, { name: label(a) }));
       save();
     }
     function onCall() {
@@ -742,15 +702,11 @@ export function initLiving() {
           foxMode = 'vertrieben';
           a.target = flee(a, coop, 13);
           save();
-          toast('Der Fuchs flieht vor deinem Ruf');
+          toast(TEXT.living.foxFlees);
         }
       }
       if (count && !agents.some(a => a === fox && a.alarm > 3.9))
-        toast(
-          count === 1
-            ? 'Ein Bewohner reagiert auf deinen Ruf'
-            : count + ' Lebewesen reagieren auf deinen Ruf',
-        );
+        toast(count === 1 ? TEXT.living.oneReacts : fill(TEXT.living.manyReact, { count }));
     }
     function tick(dt) {
       clock += dt;
@@ -768,7 +724,7 @@ export function initLiving() {
           a.vy = 0;
           rest(a);
           a.stored = nearHome(a.p);
-          if (a.stored) toast(a.name + ' im Nest abgelegt');
+          if (a.stored) toast(fill(TEXT.living.stored, { name: a.name }));
           save();
         }
       }
@@ -854,7 +810,8 @@ export function initLiving() {
       let dx = p[0] - flight.pos[0],
         dz = p[2] - flight.pos[2],
         a = angleDiff(Math.atan2(dx, -dz), flight.yaw);
-      return Math.abs(a) < 0.52 ? 'voraus' : Math.abs(a) > 2.6 ? 'hinter dir' : a > 0 ? 'rechts' : 'links';
+      const w = TEXT.living.direction;
+      return Math.abs(a) < 0.52 ? w.ahead : Math.abs(a) > 2.6 ? w.behind : a > 0 ? w.right : w.left;
     }
     function hintItem() {
       let best = null,
@@ -867,7 +824,9 @@ export function initLiving() {
           d = dd;
         }
       }
-      return best ? best.name + ' · ' + Math.round(d) + ' m ' + direction(best.p) : null;
+      return best
+        ? fill(TEXT.living.itemNearby, { name: best.name, dist: Math.round(d), dir: direction(best.p) })
+        : null;
     }
     function light() {
       if (graphics.quality === 1) return [0, -999, 0];
@@ -889,53 +848,42 @@ export function initLiving() {
       let button = $('grab');
       button.classList.toggle('ready', !!a);
       let attack = nearest?.type === 'fox';
-      let buttonLabel = held ? 'ABLEGEN' : attack ? 'ANGRIFF' : 'GREIFEN';
+      const t = TEXT.living;
+      let buttonLabel = held ? t.button.drop : attack ? t.button.attack : t.button.grab;
       if (button.dataset.mode !== buttonLabel) {
         button.dataset.mode = buttonLabel;
-        button.innerHTML = held
-          ? '<span>↓</span>ABLEGEN'
-          : attack
-            ? '<span>✦</span>ANGRIFF'
-            : '<span>✦</span>GREIFEN';
+        button.innerHTML = (held ? '<span>↓</span>' : '<span>✦</span>') + buttonLabel;
       }
       $('cargo').textContent = held
-        ? 'Trägt: ' + label(held)
+        ? fill(t.cargo.carrying, { name: label(held) })
         : nearest
-          ? (attack ? 'Angriff: ' : 'Greifen: ') + label(nearest)
-          : 'Krallen frei';
+          ? fill(attack ? t.cargo.attack : t.cargo.grab, { name: label(nearest) })
+          : t.cargo.free;
       $('nestcount').textContent =
-        items.filter(it => it.stored).length + ' im Nest' + (saveOK ? '' : ' · Speicher aus');
+        fill(t.nestCount, { count: items.filter(it => it.stored).length }) + (saveOK ? '' : t.saveOff);
       if (held)
         $('hint').innerHTML =
-          '<strong>' +
-          label(held) +
-          ' in den Krallen</strong>' +
+          fill(t.hint.held, { name: label(held) }) +
           (held === lost && len(sub(flight.pos, human.p)) < 30
-            ? 'Nachtwächter ' +
-              Math.round(len(sub(flight.pos, human.p))) +
-              ' m ' +
-              direction(human.p) +
-              ' · in der Nähe ablegen'
-            : 'Greifen / F: fallenlassen · Heimkehr: zum Nest');
+            ? fill(t.hint.returnKey, {
+                dist: Math.round(len(sub(flight.pos, human.p))),
+                dir: direction(human.p),
+              })
+            : t.hint.heldHelp);
       else if (nearest)
-        $('hint').innerHTML =
-          '<strong>' +
-          label(nearest) +
-          ' in Reichweite</strong>✦ ' +
-          (attack ? 'Angriff' : 'Greifen') +
-          ' / F';
-      else if (len(sub(flight.pos, fox.p)) < 26 && foxAlarm <= 0)
-        $('hint').innerHTML = '<strong>Ein Fuchs schleicht zu den Hühnern</strong>Rufen oder beobachten';
+        $('hint').innerHTML = fill(t.hint.inReach, {
+          name: label(nearest),
+          action: attack ? t.hint.actionAttack : t.hint.actionGrab,
+        });
+      else if (len(sub(flight.pos, fox.p)) < 26 && foxAlarm <= 0) $('hint').innerHTML = t.hint.fox;
       else if (!lost.returned && !lost.carried && len(sub(flight.pos, lost.p)) < 18 && !lost.stored)
-        $('hint').innerHTML =
-          '<strong>Ein verlorener Schlüssel</strong>' +
-          Math.round(len(sub(flight.pos, lost.p))) +
-          ' m ' +
-          direction(lost.p) +
-          ' · zurückbringen oder behalten';
+        $('hint').innerHTML = fill(t.hint.lostKey, {
+          dist: Math.round(len(sub(flight.pos, lost.p))),
+          dir: direction(lost.p),
+        });
       else {
         let hint = hintItem();
-        if (hint) $('hint').innerHTML = '<strong>' + hint + '</strong>Langsam landen oder tief anfliegen';
+        if (hint) $('hint').innerHTML = fill(t.hint.item, { hint });
       }
     }
     return {

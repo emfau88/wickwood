@@ -1,4 +1,4 @@
-# Quelltext (Fundament, Stand Schritt 6)
+# Quelltext (Fundament, Stand Schritt 7b)
 
 Das Spiel besteht aus 30 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
 HTML-Datei, die offline läuft und nichts nachlädt:
@@ -14,7 +14,7 @@ npm run build
 npm run format    # nach Änderungen
 npm run lint      # unbekannte, verschattete, zu früh benutzte Namen; Zuweisung an Importe
 npm run test:fast # Build, Formatierung, Schichten, ESLint, Welt ohne Browser (wenige Sekunden)
-npm test          # das ganze Gate, etwa 90 s
+npm test          # das ganze Gate, etwa 95 s
 ```
 
 ## Schichten
@@ -24,13 +24,14 @@ Ein Modul importiert nur aus seiner eigenen oder einer tieferen Schicht. `tools/
 
 | Schicht | Ordner | Inhalt |
 |---|---|---|
-| 0 | `core/` | `config` (Tuning), `math`, `color`, `rng` (die Welt-Zufallsfolge), `dom` |
+| 0 | `core/` | `config` (Tuning `CONFIG` mit Stammform `CONFIG.tree`, Farbpalette `PALETTE`), `math`, `color`, `rng` (die Welt-Zufallsfolge), `dom`, `text` (`fill()` für Platzhalter) |
 | 1 | `render/` | `gl` (Kontext), `program` (Shader, Uniforms `u`), `mesh`, `geometry` (box, ell, tube, Landeflächen), `draw` (+ Zähler `metrics`), `shaders/` |
 | 2 | `world/`, `owl/` | Fabriken: `world/index` (Gelände, Fluss, Dorf, Baum, Natur, Himmel, Kollisionskörper), `world/chunks` (GPU-Upload, Kollisionsraster), `world/effects` (Glühwürmchen, Rauch), `owl/model` |
 | 3 | `sim/` | `state` (flight, camera, input, runtime, graphics, ui, anim), `collision`, `flight` (inkl. Heimkehr `reset`), `camera`, `notify` (`toast`) |
 | 4 | `living/` | Dorfbewohner, Tiere, Gegenstände, Spielstand `wickwood.living.v1` |
 | 5 | `view/`, `ui/` | `view/scene`, `view/owl`, `view/resize`; `ui/hud`, `ui/input`, `ui/audio`, `ui/diagnostics` |
 | 6 | `main.js`, `debug/` | Startreihenfolge und Frame-Ablauf; Test-Zugang und Zeitmarken |
+| – | `content/` | nur Daten, importiert nichts; nutzbar ab Schicht 2: `locations` (Orte), `village` (Häuser, Laternen, Wege), `residents` (Bewohner mit Routen, Hühnerhof), `items` (Gegenstände), `texts.de` (alle Spielertexte, die das Spiel schreibt) |
 
 Jedes Modul beginnt mit drei Kopfzeilen: was es enthält, Schicht und was es besitzt, ob es den Welt-Zufall zieht.
 
@@ -62,4 +63,16 @@ kompakte Form. `node tools/glsl.js <datei>` zeigt sie. Weitere Programme (Bloom,
 (Laternenlicht, Hausschatten) sind Kopien aus `world/index.js`; wer dort ein Haus oder eine Laterne verschiebt, muss
 sie hier nachziehen (Kommentar im Shader).
 
-Den weiteren Umbau beschreibt `ARCHITEKTUR_PLAN.md` (Schritte 7 und 8).
+## Farben und Inhalte
+
+- **Farben** stehen als Hex-Werte in `PALETTE` (`core/config.js`), nach Bereichen: Boden, Natur, Wasser, Dorf, alter
+  Baum, Himmel, Eule, Effekte, Tiere, Bewohner, Gegenstände. Listen, aus denen der Welt-Zufall wählt (`houseWalls`,
+  `roofs`, `stars`), gehören zur Welt: Reihenfolge und Länge nicht ändern, sonst ändert sich alles danach.
+- **Die Häuserliste** (`content/village.js`) ist Zufallsreihenfolge: Jedes Haus zieht seine Farben aus der Welt-Folge.
+- **Texte:** Was der Spieler liest, steht in `content/texts.de.js`; `{name}` und Ähnliches füllt `fill()` ein. Noch
+  nicht dort: Startbildschirm und Knopfbeschriftungen (`index.html`) und die Namen von Landeplätzen und Flächen (Nest,
+  Ast, Dach, Fels …), weil die Landeregeln sie zugleich als Schlüssel vergleichen. Das trennt erst eine `id` neben dem
+  Anzeigenamen, und die ändert `res_move.json` (Plan, Entscheidung 5).
+- **Gegenstands-`id`s** stehen im Spielstand `wickwood.living.v1`: nie umbenennen.
+
+Den weiteren Umbau beschreibt `ARCHITEKTUR_PLAN.md` (Schritt 8; 7c und 7d später).

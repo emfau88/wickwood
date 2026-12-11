@@ -3,7 +3,7 @@
 Voraussetzung: Node.js ab 22.2, einmal `npm ci` (esbuild, Prettier, ESLint, nur zur Entwicklung) und Playwright mit Chromium (`npm i -g playwright`, oder lokal; `lib.js` findet beides).
 
 ```
-npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 90 s
+npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 95 s
 npm run test:fast    # nur ohne Browser, etwa 2 s
 npm run build        # nur bauen: dist/wickwood.html und dist/wickwood.pure.html
 npm run test:perf    # Leistung im Wechsel gegen V0.3.4, etwa 5 min, nur bei ruhigem Rechner (siehe unten)
@@ -25,6 +25,7 @@ Anker ist die eingefrorene `Wickwood_V0.3.4/wickwood_v0.3.4.html`.
 | t12 Welt-Hash, t3 Bewegung, t4 Interaktion, t11 Abnahme V0.3.4, t14 Bilder, t15 Layout | Ergebnis des Builds Byte für Byte gleich dem der Referenz im selben Lauf |
 | dieselben Tests, Referenz gegen `golden/v0.3.4/` | gleich; sonst WARNUNG: Die Testumgebung hat sich geändert, z. B. durch ein Browser-Update |
 | t1 Laden | 0 Konsolenfehler und -warnungen, Referenz und Build, jeweils mit und ohne Hook |
+| t17 HUD-Texte | nach 57 festen Aktionen (Greifen, Ablegen, Nest, Schlüssel, Fuchs, Ruf, Ansicht, Qualität, Landen, Heimkehr) Inhalt aller HUD-Felder; Build Byte für Byte gleich der Referenz und `golden/v0.3.4/texts.json` |
 | t13 Test-Zugang | ohne Schalter kein `window.__ww` und keine Zeitmarken; mit Schalter alle 51 Namen, 7 Zeitmarken in Reihenfolge, Zufallsfolge wie die Sollwerte |
 | t16 Exporte | nach dem Start ist kein exportierter Wert eines Moduls `undefined` (ein `init…()` vergessen oder zu spät) |
 
@@ -86,6 +87,7 @@ muss darüber liegen, oder es braucht mehr Runden und einen ruhigeren Rechner.
 | `browser/t13_hook.js` | neu: prüft den eingebauten Test-Zugang |
 | `browser/t14_images.js` | neu: Bildvergleich an acht festen Kamerapositionen, siehe unten |
 | `browser/t15_layout.js` | neu: Lage, Größe und berechneter Stil jedes HTML-Elements (Handy und Rechner, vor und nach dem Start), bei angehaltener Uhr |
+| `browser/t17_texts.js` | neu: HUD-Texte bei angehaltener Uhr, Frame für Frame (siehe `golden/v0.3.4/README.md`) |
 | `browser/t16_exports.js` | neu: baut eine Prüffassung, die jedes Modul als Namensraum importiert, startet das Spiel und prüft alle Exporte |
 | `golden/v0.3.4/` | Sollwerte, siehe dortige README |
 

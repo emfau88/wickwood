@@ -6,6 +6,7 @@ import { $ } from '../core/dom.js';
 import { Living } from '../living/index.js';
 import { toast } from '../sim/notify.js';
 import { flight, runtime, ui } from '../sim/state.js';
+import { TEXT } from '../content/texts.de.js';
 
 export let AudioSystem, enableAudio;
 
@@ -43,14 +44,14 @@ export function initAudio() {
         ac.resume();
         sound = !sound;
         ambient.gain.setTargetAtTime(sound ? 0.26 : 0, ac.currentTime, 0.25);
-        $('sound').textContent = sound ? 'Ton aus' : 'Ton an';
+        $('sound').textContent = sound ? TEXT.hud.soundOff : TEXT.hud.soundOn;
       } catch (e) {
-        toast('Audio nicht verfügbar');
+        toast(TEXT.audio.unavailable);
       }
     }
     function hoot() {
       ui.callUntil = runtime.simTime + 1.7;
-      toast('Dein Ruf trägt durch das Tal');
+      toast(TEXT.audio.call);
       if (!sound || !ac) return;
       for (let i = 0; i < 3; i++) {
         let t = ac.currentTime + i * 0.27,

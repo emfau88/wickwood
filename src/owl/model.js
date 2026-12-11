@@ -2,6 +2,7 @@
 // Layer 2 (owl). Owns the owl parts, set once by initOwl().
 // World RNG: yes, 966 draws (rough ellipsoids, back feathers), after the world.
 
+import { PALETTE } from '../core/config.js';
 import { C, shade } from '../core/color.js';
 import { add, cross, len, mul, norm, sub } from '../core/math.js';
 import { R } from '../core/rng.js';
@@ -18,11 +19,11 @@ function createOwl() {
     wingParts = [],
     feet = [];
   body.smoothEll = head.smoothEll = true;
-  const plum = C('8c6a4f'),
-    light = C('dcc096'),
-    dark = C('4f392f'),
-    cream = C('f0e0bd'),
-    gold = C('f2a93b');
+  const plum = C(PALETTE.owl.plum),
+    light = C(PALETTE.owl.light),
+    dark = C(PALETTE.owl.dark),
+    cream = C(PALETTE.owl.cream),
+    gold = C(PALETTE.owl.gold);
   ell(body, [0, 0, 0.08], [0.48, 0.46, 0.78], plum, 0, 18, 10, 0.035);
   ell(body, [0, -0.17, -0.18], [0.39, 0.38, 0.55], light, 0, 16, 8, 0.03);
   for (let i = 0; i < 14; i++) {
@@ -78,8 +79,8 @@ function createOwl() {
     ell(head, [s * 0.22, 0.065, -0.411], [0.23, 0.245, 0.07], cream, 0, 14, 7);
     ell(head, [s * 0.22, 0.11, -0.472], [0.122, 0.132, 0.052], dark, 0, 14, 7);
     ell(head, [s * 0.22, 0.11, -0.515], [0.09, 0.1, 0.032], gold, 0.45, 14, 7);
-    ell(head, [s * 0.22, 0.11, -0.54], [0.043, 0.065, 0.018], C('171923'), 0.3, 12, 6);
-    ell(head, [s * 0.24, 0.145, -0.554], [0.022, 0.025, 0.008], C('fff7d9'), 1, 8, 4);
+    ell(head, [s * 0.22, 0.11, -0.54], [0.043, 0.065, 0.018], C(PALETTE.owl.eye), 0.3, 12, 6);
+    ell(head, [s * 0.24, 0.145, -0.554], [0.022, 0.025, 0.008], C(PALETTE.owl.eyeShine), 1, 8, 4);
     head.tri([s * 0.22, 0.36, 0.06], [s * 0.48, 0.3, -0.04], [s * 0.4, 0.65, 0.04], dark);
     head.tri([s * 0.22, 0.36, 0.06], [s * 0.4, 0.65, 0.04], [s * 0.25, 0.32, 0.2], plum);
     for (let i = 0; i < 4; i++) {

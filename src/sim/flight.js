@@ -8,6 +8,8 @@ import { block, ground, nearbyRock, slide, solid, walkBlocked, walkSupport } fro
 import { toast } from './notify.js';
 import { angleDiff, anim, camera, flight, forward, input, key, runtime } from './state.js';
 import { home, nestFloor, perches, tx, ty, tz } from '../world/index.js';
+import { TEXT } from '../content/texts.de.js';
+import { fill } from '../core/text.js';
 
 export function reset() {
   camera.viewMode = 0;
@@ -31,7 +33,7 @@ export function reset() {
   flight.stuckTime = 0;
   anim.attackUntil = 0;
   camera.cam = null;
-  toast('Zurück am alten Baum');
+  toast(TEXT.flight.home);
 }
 
 function beginTakeoff() {
@@ -182,7 +184,7 @@ export function move(dt) {
     let t = nestAssist();
     if (t) {
       flight.landTarget = t;
-      toast('Anflug: ' + t.name);
+      toast(fill(TEXT.flight.approach, { name: t.name }));
     }
   }
   if (flight.landTarget) {
@@ -215,7 +217,7 @@ export function move(dt) {
       if (block(next) && dist > 0.45) {
         if (flight.landTarget.assist) flight.assistCool = 1.5;
         flight.landTarget = null;
-        toast('Landeweg versperrt');
+        toast(TEXT.flight.blocked);
       } else flight.pos = next;
       return;
     }
@@ -288,7 +290,7 @@ export function move(dt) {
   if (hit < 1) {
     flight.speed = mix(flight.speed, CONFIG.flight.minSpeed, 1 - Math.exp(-dt * (hit === 0 ? 7 : 2)));
     if (flight.collisionCool === 0) {
-      toast('Hindernis – ausweichen');
+      toast(TEXT.flight.obstacle);
       flight.collisionCool = CONFIG.collision.cooldown;
     }
   }
@@ -316,9 +318,10 @@ export function pathClear(from, to, n = 16) {
 // V0.3.4: flying into the trunk portal towards the nest, or being inside the hollow trunk, becomes a guided landing.
 export function nestAssist() {
   let p = flight.pos,
-    level = (p[1] - ty) / 2.05,
-    rr = Math.hypot(p[0] - tx - 0.12 * level, p[2] - tz - 0.09 * level);
-  let inTrunk = level > 0.3 && level < 10 && rr < 3.5 * (1 - level * 0.047) - 0.25;
+    level = (p[1] - ty) / CONFIG.tree.ringHeight,
+    rr = Math.hypot(p[0] - tx - CONFIG.tree.leanX * level, p[2] - tz - CONFIG.tree.leanZ * level);
+  let inTrunk =
+    level > 0.3 && level < 10 && rr < CONFIG.tree.innerRadius * (1 - level * CONFIG.tree.taper) - 0.25;
   let hx = home[0] - p[0],
     hz = home[2] - p[2],
     hd = Math.hypot(hx, hz),
@@ -353,7 +356,7 @@ export function landing() {
   }
   if (len(sub(home, flight.pos)) < CONFIG.flight.landingRange && pathClear(flight.pos, home)) {
     flight.landTarget = { p: home.slice(), name: 'Nest' };
-    toast('Anflug: Nest');
+    toast(fill(TEXT.flight.approach, { name: 'Nest' }));
     return;
   }
   let best = null,
@@ -383,6 +386,6 @@ export function landing() {
   }
   if (best) {
     flight.landTarget = best;
-    toast('Anflug: ' + best.name);
-  } else toast('Kein Landeplatz in Reichweite');
+    toast(fill(TEXT.flight.approach, { name: best.name }));
+  } else toast(TEXT.flight.noPerch);
 }

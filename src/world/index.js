@@ -3,11 +3,13 @@
 // World RNG: yes, 229,482 draws. Do not reorder anything in createWorld().
 
 import { C, shade } from '../core/color.js';
-import { CONFIG } from '../core/config.js';
+import { CONFIG, PALETTE } from '../core/config.js';
 import { I, MM, PI, RY, RZ, T, TAU, add, clamp, mix, mul, norm, transform } from '../core/math.js';
 import { R, pick, rand } from '../core/rng.js';
 import { box, ell, topTris, tube } from '../render/geometry.js';
 import { Mesh } from '../render/mesh.js';
+import { OUTER_PLACES, OUTER_PLACE_NAMES, PLACES } from '../content/locations.js';
+import { HOUSES, LANTERNS, TRAILS } from '../content/village.js';
 
 export let world,
   deco,
@@ -43,13 +45,7 @@ function createWorld() {
     water = new Mesh(),
     coll = [],
     perches = [],
-    locations = [
-      ['Der alte Baum', -28, 35],
-      ['Wickwood', -3, -15],
-      ['Die Wassermühle', 29, -26],
-      ['Vergessene Ruinen', -46, -37],
-      ['Flussufer', 47, 26],
-    ];
+    locations = PLACES.map(place => [...place]);
   const river = z => 30 + 7 * Math.sin(z * 0.042) + 3 * Math.sin(z * 0.09);
   const lake = { x: -132, z: 76, rx: 26, rz: 22, y: 3.1 };
   const riverY = z => -0.8 + 19 * clamp((-z - 122) / 38, 0, 1) ** 2;
@@ -83,12 +79,12 @@ function createWorld() {
     return y;
   }
 
-  const grass = C('2d5a3f'),
-    grass2 = C('3f6c45'),
-    pathcol = C('8f7b55'),
-    stone = C('6b7482'),
-    bark = C('5f4939'),
-    pine = [C('163d3b'), C('1d4a44'), C('25574b')];
+  const grass = C(PALETTE.ground.grass),
+    grass2 = C(PALETTE.ground.grass2),
+    pathcol = C(PALETTE.ground.path),
+    stone = C(PALETTE.ground.stone),
+    bark = C(PALETTE.nature.bark),
+    pine = PALETTE.nature.pine.map(C);
   for (let x = -CONFIG.world.terrainExtent; x < CONFIG.world.terrainExtent; x += CONFIG.world.terrainStep)
     for (let z = -CONFIG.world.terrainExtent; z < CONFIG.world.terrainExtent; z += CONFIG.world.terrainStep) {
       let p = (a, b) => [a, h(a, b), b],
@@ -114,7 +110,7 @@ function createWorld() {
       [b - 3.6, -0.8, z + 2],
       [b + 3.6, -0.8, z + 2],
       [a + 3.6, -0.8, z],
-      shade(C('387584'), R(0.86, 1.1)),
+      shade(C(PALETTE.water.river), R(0.86, 1.1)),
       0.16,
     );
     if (rand() < 0.48) {
@@ -125,7 +121,7 @@ function createWorld() {
         [x + w, -0.77, z + 0.06],
         [x + w + 0.15, -0.77, z + 0.18],
         [x, -0.77, z + 0.13],
-        C('79a7a5'),
+        C(PALETTE.water.current),
         0.32,
       );
     }
@@ -154,35 +150,7 @@ function createWorld() {
       }
     }
   }
-  trail(
-    [
-      [-28, 35],
-      [-18, 23],
-      [-12, 9],
-      [-6, -4],
-      [-3, -20],
-      [-5, -38],
-    ],
-    1.3,
-  );
-  trail(
-    [
-      [-28, -13],
-      [-15, -13],
-      [-3, -12],
-      [12, -15],
-      [23, -26],
-    ],
-    1.5,
-  );
-  trail(
-    [
-      [-15, -13],
-      [-30, -23],
-      [-46, -37],
-    ],
-    1,
-  );
+  for (const t of TRAILS) trail(t.points, t.width);
   function rock(x, z, s = 1) {
     let y = h(x, z),
       i0 = world.a.length;
@@ -241,9 +209,9 @@ function createWorld() {
     let y = h(x, z),
       roofH = H * 0.57;
     world.mat = MM(T(x, y, z), RY(angle));
-    let wall = pick([C('b0a18a'), C('a6a18b'), C('9e9179'), C('c0ad92')]),
-      beam = C('4d4541'),
-      roof = pick([C('60545e'), C('63504e'), C('4d5960'), C('74605c')]);
+    let wall = pick(PALETTE.village.houseWalls.map(C)),
+      beam = C(PALETTE.village.beam),
+      roof = pick(PALETTE.village.roofs.map(C));
     box(world, [0, H * 0.5, 0], [w, H, d], wall);
     box(world, [0, 0.28, 0], [w + 0.15, 0.5, d + 0.15], stone);
     let A = [-w / 2 - 0.35, H, -d / 2 - 0.45],
@@ -293,13 +261,13 @@ function createWorld() {
         let wx = xx * w * 0.25,
           wy = H * 0.72;
         box(world, [wx, wy, zz + side * 0.025], [0.85, 0.94, 0.13], beam);
-        box(world, [wx, wy, zz + side * 0.1], [0.65, 0.73, 0.08], C('ffc16f'), 1);
+        box(world, [wx, wy, zz + side * 0.1], [0.65, 0.73, 0.08], C(PALETTE.village.window), 1);
         box(world, [wx, wy, zz + side * 0.16], [0.055, 0.74, 0.05], beam);
         box(world, [wx, wy, zz + side * 0.16], [0.66, 0.055, 0.05], beam);
       }
       if (side === 1) {
         box(world, [0, 1, zz + 0.05], [0.88, 1.85, 0.12], beam);
-        box(world, [0.28, 0.95, zz + 0.14], [0.07, 0.07, 0.07], C('d4ac70'), 0.5);
+        box(world, [0.28, 0.95, zz + 0.14], [0.07, 0.07, 0.07], C(PALETTE.village.doorKnob), 0.5);
       }
     }
     for (let side of [-1, 1]) {
@@ -308,7 +276,7 @@ function createWorld() {
       for (let yy of [0.45, H * 0.56, H - 0.12]) box(world, [xx, yy, 0], [0.12, 0.15, d], beam);
       for (let zz of [-d * 0.24, d * 0.24]) {
         box(world, [xx + side * 0.04, H * 0.72, zz], [0.12, 0.9, 0.8], beam);
-        box(world, [xx + side * 0.12, H * 0.72, zz], [0.08, 0.68, 0.59], C('edb26c'), 0.93);
+        box(world, [xx + side * 0.12, H * 0.72, zz], [0.08, 0.68, 0.59], C(PALETTE.village.sideWindow), 0.93);
         box(world, [xx + side * 0.17, H * 0.72, zz], [0.05, 0.68, 0.06], beam);
       }
     }
@@ -333,7 +301,7 @@ function createWorld() {
         }
     }
     let chimney = [w * 0.27, H + roofH * 0.78, -d * 0.22];
-    box(world, chimney, [0.62, 1.9, 0.68], C('77716b'));
+    box(world, chimney, [0.62, 1.9, 0.68], C(PALETTE.village.chimney));
     box(world, add(chimney, [0, 1, 0]), [0.78, 0.23, 0.82], stone);
     world.mat = I();
     let pos = transform(MM(T(x, y, z), RY(angle)), [0, H + roofH + 0.18, 0]);
@@ -342,18 +310,7 @@ function createWorld() {
     return { x, z, y, H, roofH };
   }
   let houses = [];
-  for (let a of [
-    [-13, -8, 5.4, 6, 4.4, 0.13],
-    [-15, -22, 5.7, 6.1, 4.7, -0.15],
-    [-1, -24, 5.1, 5.5, 4.1, 0.1],
-    [9, -7, 5.6, 6.3, 4.8, -0.25],
-    [9, -24, 5.3, 5.5, 4.3, 0.14],
-    [-2, 1, 4.8, 5.1, 3.8, 0.22],
-    [-25, -10, 5.1, 5.6, 3.7, -0.3],
-    [-1, -38, 5.7, 6, 4.8, 0.1],
-    [19, -27, 4.8, 6, 4.1, 0],
-  ])
-    houses.push(house(...a));
+  for (let a of HOUSES) houses.push(house(...a));
   // village well and lantern posts
   function lamp(x, z) {
     let y = h(x, z);
@@ -367,9 +324,9 @@ function createWorld() {
       bark,
       6,
     );
-    box(world, [x, y + 3.2, z], [0.36, 0.5, 0.36], C('ffc577'), 1);
-    box(world, [x, y + 3.49, z], [0.48, 0.13, 0.48], C('554a42'));
-    box(world, [x, y + 2.9, z], [0.46, 0.11, 0.46], C('554a42'));
+    box(world, [x, y + 3.2, z], [0.36, 0.5, 0.36], C(PALETTE.village.lampGlass), 1);
+    box(world, [x, y + 3.49, z], [0.48, 0.13, 0.48], C(PALETTE.village.lampCap));
+    box(world, [x, y + 2.9, z], [0.46, 0.11, 0.46], C(PALETTE.village.lampCap));
     for (let i = 0; i < 5; i++) {
       let r = 0.5 + i * 0.38;
       deco.quad(
@@ -381,16 +338,7 @@ function createWorld() {
       );
     }
   }
-  for (let p of [
-    [-7, -11],
-    [3, -12],
-    [-8, -29],
-    [1, -3],
-    [-21, -13],
-    [17, -19],
-    [-20, 20],
-  ])
-    lamp(...p);
+  for (let p of LANTERNS) lamp(...p);
   let wy = h(-3, -13);
   for (let i = 0; i < 12; i++) {
     let a = (i * TAU) / 12,
@@ -418,9 +366,9 @@ function createWorld() {
     let a = (i * TAU) / 12,
       b = ((i + 1) * TAU) / 12;
     let p = t => [0, Math.sin(t) * 2, Math.cos(t) * 2];
-    tube(wheel, [p(a), p(b)], [0.14, 0.14], C('846c50'), 5, 0);
+    tube(wheel, [p(a), p(b)], [0.14, 0.14], C(PALETTE.village.wheelRim), 5, 0);
     tube(wheel, [[0, 0, 0], p(a)], [0.09, 0.09], bark, 5, 0);
-    box(wheel, p(a), [0.78, 0.28, 0.37], C('987b57'));
+    box(wheel, p(a), [0.78, 0.28, 0.37], C(PALETTE.village.wheelPaddle));
   }
   const wheelMesh = wheel.build();
   let bz = -10,
@@ -482,12 +430,15 @@ function createWorld() {
     nestZ = tz + 0.5,
     walkBranches = [];
   const portalOpen = (j, i) => (j < 4 || (j >= 4 && j < 7)) && (i < 3 || i >= 25);
-  let trunkR = 4.8;
+  let trunkR = CONFIG.tree.outerRadius;
   function trunkPoint(j, i, inner = false) {
     let a = (TAU * i) / 28,
-      y = ty + j * 2.05,
-      r = (inner ? 3.5 : trunkR) * (1 - j * 0.047) * (1 + 0.09 * Math.sin(i * 2.1 + j * 0.35));
-    return [tx + Math.sin(a) * r + 0.12 * j, y, tz - Math.cos(a) * r + 0.09 * j];
+      y = ty + j * CONFIG.tree.ringHeight,
+      r =
+        (inner ? CONFIG.tree.innerRadius : trunkR) *
+        (1 - j * CONFIG.tree.taper) *
+        (1 + 0.09 * Math.sin(i * 2.1 + j * 0.35));
+    return [tx + Math.sin(a) * r + CONFIG.tree.leanX * j, y, tz - Math.cos(a) * r + CONFIG.tree.leanZ * j];
   }
   for (let j = 0; j < 10; j++)
     for (let i = 0; i < 28; i++) {
@@ -505,7 +456,7 @@ function createWorld() {
         trunkPoint(j + 1, i, true),
         trunkPoint(j + 1, k, true),
         trunkPoint(j, k, true),
-        shade(C('594b3d'), 0.8 + 0.15 * Math.sin(i)),
+        shade(C(PALETTE.tree.trunkOuter), 0.8 + 0.15 * Math.sin(i)),
       );
       if (j < 7 && (i === 3 || i === 24)) {
         let e = i === 3 ? i : k;
@@ -514,7 +465,7 @@ function createWorld() {
           trunkPoint(j + 1, e),
           trunkPoint(j + 1, e, true),
           trunkPoint(j, e, true),
-          C('8e7456'),
+          C(PALETTE.tree.trunkInner),
         );
       }
     }
@@ -524,23 +475,28 @@ function createWorld() {
       b = ((i + 1) * TAU) / 32;
     let A = [nestX + 2.42 * Math.cos(a), nestFloor, nestZ + 2.42 * Math.sin(a)],
       B = [nestX + 2.42 * Math.cos(b), nestFloor, nestZ + 2.42 * Math.sin(b)];
-    world.tri([nestX, nestFloor, nestZ], B, A, shade(C('8a7052'), 0.88 + 0.12 * Math.sin(i * 2)));
-    world.quad(A, B, add(B, [0, -0.32, 0]), add(A, [0, -0.32, 0]), C('5f4b39'));
-    world.tri([nestX, nestFloor - 0.32, nestZ], add(A, [0, -0.32, 0]), add(B, [0, -0.32, 0]), C('594733'));
+    world.tri([nestX, nestFloor, nestZ], B, A, shade(C(PALETTE.tree.nestTop), 0.88 + 0.12 * Math.sin(i * 2)));
+    world.quad(A, B, add(B, [0, -0.32, 0]), add(A, [0, -0.32, 0]), C(PALETTE.tree.nestEdge));
+    world.tri(
+      [nestX, nestFloor - 0.32, nestZ],
+      add(A, [0, -0.32, 0]),
+      add(B, [0, -0.32, 0]),
+      C(PALETTE.tree.nestUnder),
+    );
   }
-  box(world, [nestX, nestFloor - 0.13, tz - 2.85], [2.5, 0.26, 3.8], C('806345'));
+  box(world, [nestX, nestFloor - 0.13, tz - 2.85], [2.5, 0.26, 3.8], C(PALETTE.tree.shelf));
   for (let k = 0; k < 8; k++) {
     let z = tz - 1.05 - k * 0.48;
-    box(world, [nestX, nestFloor + 0.008, z], [2.45, 0.025, 0.025], C('5e4d3a'));
+    box(world, [nestX, nestFloor + 0.008, z], [2.45, 0.025, 0.025], C(PALETTE.tree.shelfSeam));
   }
   for (let k of [-1, 1]) {
-    box(world, [nestX + k * 1.12, nestFloor + 0.6, tz - 2.95], [0.1, 1.1, 0.1], C('866c4d'));
-    box(world, [nestX + k * 1.12, nestFloor + 0.6, tz - 4.5], [0.1, 1.1, 0.1], C('866c4d'));
+    box(world, [nestX + k * 1.12, nestFloor + 0.6, tz - 2.95], [0.1, 1.1, 0.1], C(PALETTE.tree.post));
+    box(world, [nestX + k * 1.12, nestFloor + 0.6, tz - 4.5], [0.1, 1.1, 0.1], C(PALETTE.tree.post));
   }
   for (let k of [-1, 1]) {
     let x = nestX + k * 1.9,
       z = nestZ + 0.6;
-    box(world, [x, nestFloor + 1.12, z], [0.27, 0.46, 0.27], C('ffbc6e'), 1);
+    box(world, [x, nestFloor + 1.12, z], [0.27, 0.46, 0.27], C(PALETTE.tree.lantern), 1);
     box(world, [x, nestFloor + 1.4, z], [0.39, 0.1, 0.39], bark);
   }
   // broad landing shelf and luminous interior floor
@@ -551,7 +507,7 @@ function createWorld() {
       [tx, ty + 0.45, tz],
       [tx + 3.3 * Math.sin(a), ty + 0.45, tz + 3.3 * Math.cos(a)],
       [tx + 3.3 * Math.sin(b), ty + 0.45, tz + 3.3 * Math.cos(b)],
-      shade(C('826c50'), R(0.8, 1.12)),
+      shade(C(PALETTE.tree.landing), R(0.8, 1.12)),
     );
   }
   for (let i = 0; i < 9; i++) {
@@ -595,7 +551,7 @@ function createWorld() {
       walkBranches.push({ a: mid, b: p, r0: 0.74, r1: 0.12 });
     }
   }
-  ell(world, [tx, ty + 25, tz], [8, 5, 8], C('34584c'), 0, 12, 6, 0.22);
+  ell(world, [tx, ty + 25, tz], [8, 5, 8], C(PALETTE.tree.crown), 0, 12, 6, 0.22);
   // trunk portal perch protrudes above the entry; interior lanterns and nest
   let portalPerch = [tx, ty + 4.65, tz - 4.1];
   let branchHome = [tx, ty + 12.4, tz - 13.6],
@@ -630,7 +586,7 @@ function createWorld() {
   for (let a of [-1.6, 1.6, 3.1]) {
     let x = tx + Math.sin(a) * 2.7,
       z = tz + Math.cos(a) * 2.7;
-    box(world, [x, ty + 2.1, z], [0.35, 0.65, 0.35], C('ffbc6e'), 1);
+    box(world, [x, ty + 2.1, z], [0.35, 0.65, 0.35], C(PALETTE.tree.lantern), 1);
     box(world, [x, ty + 2.49, z], [0.5, 0.13, 0.5], bark);
   }
   for (let i = 0; i < 18; i++) {
@@ -642,7 +598,7 @@ function createWorld() {
         [tx + Math.cos(a + 0.48) * 1.5, ty + 0.65, tz + Math.sin(a + 0.48) * 1.5],
       ],
       [0.11, 0.1],
-      C('a48a61'),
+      C(PALETTE.tree.portalPerch),
       5,
       0,
     );
@@ -692,15 +648,15 @@ function createWorld() {
           [x, y + 0.35, z],
         ],
         [0.05, 0.045],
-        C('b09c77'),
+        C(PALETTE.nature.mushroomStem),
         5,
         0,
       );
-      ell(deco, [x, y + 0.36, z], [0.21, 0.1, 0.2], C('c28a69'), 0.1, 7, 3);
+      ell(deco, [x, y + 0.36, z], [0.21, 0.1, 0.2], C(PALETTE.nature.mushroomCap), 0.1, 7, 3);
     }
   }
   // sky landmarks and stars
-  ell(sky, [-65, 85, -175], [10.5, 10.5, 10.5], C('e5e9d8'), 2, 24, 14);
+  ell(sky, [-65, 85, -175], [10.5, 10.5, 10.5], C(PALETTE.sky.moon), 2, 24, 14);
   for (let i = 0; i < 240; i++) {
     let a = R(0, TAU),
       e = R(0.16, 1.4),
@@ -710,7 +666,7 @@ function createWorld() {
       sky,
       [Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r],
       [sz, sz, sz],
-      pick([C('a2b9cb'), C('e4e6d9'), C('91a9c5')]),
+      pick(PALETTE.sky.stars.map(C)),
       2,
       4,
       3,
@@ -723,7 +679,7 @@ function createWorld() {
       let p = (a, b) => [a, h(a, b), b],
         field = Math.exp(-((x + 130) ** 2 + (z + 72) ** 2) / 1000),
         c = mixColor(grass, grass2, 0.5 + 0.5 * Math.sin(x * 0.1 + z * 0.15));
-      c = mixColor(c, C('746c44'), field * 0.65);
+      c = mixColor(c, C(PALETTE.ground.farmField), field * 0.65);
       c = shade(c, R(0.91, 1.08));
       world.tri(p(x, z), p(x, z + 3), p(x + 3, z), c, -1);
       world.tri(p(x + 3, z), p(x, z + 3), p(x + 3, z + 3), shade(c, 0.97), -1);
@@ -739,7 +695,7 @@ function createWorld() {
       [b - 3.6, yb, z + 2],
       [b + 3.6, yb, z + 2],
       [a + 3.6, ya, z],
-      C('397787'),
+      C(PALETTE.water.outerRiver),
       0.16,
     );
   }
@@ -751,13 +707,22 @@ function createWorld() {
       [lake.x, lake.y, lake.z],
       [lake.x + lake.rx * Math.cos(a), lake.y, lake.z + lake.rz * Math.sin(a)],
       [lake.x + lake.rx * Math.cos(b), lake.y, lake.z + lake.rz * Math.sin(b)],
-      C('3c7685'),
+      C(PALETTE.water.lake),
       0.16,
     );
   }
   {
     let i0 = world.a.length;
-    ell(world, [lake.x + 8, lake.y - 0.5, lake.z - 5], [3.3, 1.35, 2.7], C('485e4b'), 0, 16, 6, 0.12);
+    ell(
+      world,
+      [lake.x + 8, lake.y - 0.5, lake.z - 5],
+      [3.3, 1.35, 2.7],
+      C(PALETTE.nature.lakeIsland),
+      0,
+      16,
+      6,
+      0.12,
+    );
     coll.push({
       type: 'cyl',
       x: lake.x + 8,
@@ -777,7 +742,7 @@ function createWorld() {
       z = lake.z + Math.sin(a) * lake.rz * r,
       y = surface(x, z);
     let H = R(0.35, 1.05);
-    deco.tri([x - 0.05, y, z], [x + 0.05, y, z], [x + 0.12, y + H, z + 0.04], C('6e7850'));
+    deco.tri([x - 0.05, y, z], [x + 0.05, y, z], [x + 0.12, y + H, z + 0.04], C(PALETTE.nature.reed));
   }
   // New farm clearing with furrows, two cottages and fences.
   houses.push(house(-132, -78, 6.6, 7.8, 4.7, 0.12), house(-119, -83, 5.4, 6.2, 3.8, -0.25));
@@ -785,8 +750,18 @@ function createWorld() {
     let x = -150 + i * 1.25;
     for (let z = -66; z < -47; z += 1.3) {
       let y = h(x, z);
-      deco.tri([x - 0.16, y + 0.03, z], [x + 0.15, y + 0.03, z], [x + 0.04, y + 0.55, z + 0.12], C('a89a60'));
-      deco.tri([x, y + 0.03, z - 0.16], [x, y + 0.03, z + 0.16], [x + 0.08, y + 0.47, z], C('84794b'));
+      deco.tri(
+        [x - 0.16, y + 0.03, z],
+        [x + 0.15, y + 0.03, z],
+        [x + 0.04, y + 0.55, z + 0.12],
+        C(PALETTE.nature.wheat),
+      );
+      deco.tri(
+        [x, y + 0.03, z - 0.16],
+        [x, y + 0.03, z + 0.16],
+        [x + 0.08, y + 0.47, z],
+        C(PALETTE.nature.wheatDry),
+      );
     }
   }
   for (let i = 0; i < 13; i++) {
@@ -824,7 +799,7 @@ function createWorld() {
       [x + 0.15, y, z],
       [x + 0.32, riverY(z + 1.3) + 0.055, z + 1.3],
       [x - 0.12, riverY(z + 1.3) + 0.055, z + 1.3],
-      C('94bcc0'),
+      C(PALETTE.water.waterfall),
       0.35,
     );
   }
@@ -853,12 +828,9 @@ function createWorld() {
     rock(x, z, R(0.4, 2.1));
   }
   locations.push(
-    ['Mondsee', lake.x, lake.z],
-    ['Mondklippen', river(-150), -150],
-    ['Nordwald', -60, -145],
-    ['Altes Ackerland', -132, -70],
-    ['Ostwald', 144, 20],
-    ['Südwald', -30, 150],
+    [OUTER_PLACE_NAMES.lake, lake.x, lake.z],
+    [OUTER_PLACE_NAMES.cliffs, river(-150), -150],
+    ...OUTER_PLACES.map(place => [...place]),
   );
   // Nest: woven twigs, bedding and warm wall niche. Open exit remains unobstructed.
   for (let i = 0; i < 36; i++) {
@@ -871,7 +843,7 @@ function createWorld() {
         [nestX + Math.cos(a + 0.35) * r, nestFloor + 0.11, nestZ + Math.sin(a + 0.35) * r],
       ],
       [0.065, 0.045],
-      shade(C('a58a61'), R(0.7, 1.1)),
+      shade(C(PALETTE.tree.nestTwig), R(0.7, 1.1)),
       5,
       0,
     );
@@ -885,7 +857,7 @@ function createWorld() {
       [x, nestFloor + 0.015, z],
       [x + 0.17, nestFloor + 0.025, z + 0.05],
       [x + 0.08, nestFloor + 0.055, z + 0.16],
-      C('b6a47b'),
+      C(PALETTE.tree.bedding),
     );
   }
   for (let j = 0; j < 7; j++) {
@@ -893,18 +865,18 @@ function createWorld() {
     let pts = [];
     for (let k = 0; k < 8; k++) {
       let level = k * 1.35,
-        r = 4.8 * (1 - (level / 2.05) * 0.047) + 0.11;
+        r = CONFIG.tree.outerRadius * (1 - (level / CONFIG.tree.ringHeight) * CONFIG.tree.taper) + 0.11;
       pts.push([
-        tx + Math.sin(a + 0.05 * k) * r + (0.12 * level) / 2.05,
+        tx + Math.sin(a + 0.05 * k) * r + (CONFIG.tree.leanX * level) / CONFIG.tree.ringHeight,
         ty + level,
-        tz - Math.cos(a + 0.05 * k) * r + (0.09 * level) / 2.05,
+        tz - Math.cos(a + 0.05 * k) * r + (CONFIG.tree.leanZ * level) / CONFIG.tree.ringHeight,
       ]);
     }
     tube(
       world,
       pts,
       pts.map((_, k) => 0.15 - 0.01 * k),
-      C('524a40'),
+      C(PALETTE.tree.innerRib),
       5,
       0,
     );

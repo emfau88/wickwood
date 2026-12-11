@@ -12,6 +12,7 @@ Erstellt am 11.12.2026 mit Node 22.17.1, Playwright 1.60.0 und Chromium 148 (`--
 | `interact.json` | `tests/browser/t4_interact.js` | Greifen, Nestanflug, Kamera-Routen, Spielstand; dazu `realtimeFrames` (muss 0 sein, siehe unten) |
 | `v034.json` | `tests/browser/t11_v034.js` (wie `audit/tests/t11_v034.js`) | Abnahme V0.3.4: Gegenstände auf Hindernissen, Landeplätze, Tiefflug, Abheben, Reparatur alter Spielstände |
 | `images.json` | `tests/browser/t14_images.js` | Bild-Hashes von acht festen Ansichten (960 × 540). Gilt nur für die hier eingetragene GPU (`gpu`) mit demselben Treiber und Browser |
+| `texts.json` | `tests/browser/t17_texts.js` | Inhalt aller HUD-Felder nach 57 festen Aktionen (Meldung, Hinweis, Ort, Zustand, Tempo, Krallen, Nest, Knöpfe); 51 der 59 Texte aus `src/content/texts.de.js` kommen darin vor. Erzeugt in Schritt 7b aus der Referenz |
 
 ## Wiederholbarkeit
 
@@ -50,3 +51,17 @@ Folgen:
 Weicht die Referenz ab, obwohl V0.3.4 unverändert ist (`tools/check-frozen.js`), hat sich die Testumgebung geändert,
 etwa durch ein Browser-Update. Dann gilt weiter der Vergleich Build = Referenz im selben Lauf, und die Sollwerte werden
 nach Prüfung aus `tests/out/ref/` neu übernommen.
+
+## Texttest t17 und die angehaltene Uhr (Schritt 7b)
+
+t17 lässt echte Frames laufen (`page.clock.runFor`), weil nur der Frame-Ablauf das HUD schreibt. Zwei Fallen, beide im
+Test gelöst, am Spiel ändert sich nichts:
+
+- Der erste Frame nach dem Laden ist je nach Lauf 1 ms länger oder kürzer: Die angehaltene Uhr liegt nicht immer gleich
+  zum 16-ms-Raster der Frames. Der Test wartet deshalb zwei Frames ab und setzt dann `runtime.simTime = 0`.
+- `runFor(17 × n)` lässt je nach Lage n oder n+1 Frames laufen. Der Test rückt deshalb in 16-ms-Fenstern vor (genau ein
+  Frame je Fenster) und bricht ab, wenn die Zahl nicht stimmt. Klicks löst er im Seitenskript aus, nicht mit
+  `page.click()`, das selbst auf Animationsframes wartet.
+
+Nachweis: je dreimal Referenz und Build, sechsmal dieselben Bytes. Vorher wichen zwei von sechs Läufen ab, Referenz wie
+Build, immer ab dem Schritt „fliegt nah nest“.

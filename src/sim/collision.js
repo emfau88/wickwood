@@ -136,15 +136,15 @@ export function solid(p, margin = CONFIG.owl.radius) {
   let [x, y, z] = p,
     dx = x - tx,
     dz = z - tz,
-    level = (y - ty) / 2.05;
+    level = (y - ty) / CONFIG.tree.ringHeight;
   if (nestDeck(x, z) && y > nestFloor - 0.34 && y < nestFloor - 0.015) return true;
   if (level > 0 && level < 10) {
-    let xx = dx - 0.12 * level,
-      zz = dz - 0.09 * level,
+    let xx = dx - CONFIG.tree.leanX * level,
+      zz = dz - CONFIG.tree.leanZ * level,
       rr = Math.hypot(xx, zz),
       a = Math.atan2(xx, -zz),
-      r = trunkR * (1 - level * 0.047),
-      ri = 3.5 * (1 - level * 0.047);
+      r = trunkR * (1 - level * CONFIG.tree.taper),
+      ri = CONFIG.tree.innerRadius * (1 - level * CONFIG.tree.taper);
     if (rr > ri - margin && rr < r + margin && !(level < 6.95 && Math.abs(a) < 0.62)) return true;
   }
   for (let o of collisionGrid.get(Math.floor(x / cell) + ',' + Math.floor(z / cell)) || []) {
@@ -175,16 +175,16 @@ export function inside(p) {
   let [x, y, z] = p,
     dx = x - tx,
     dz = z - tz,
-    level = (y - ty) / 2.05;
+    level = (y - ty) / CONFIG.tree.ringHeight;
   if (nestDeck(x, z) && y > nestFloor - 0.34 && y < nestFloor - 0.015) return true;
   if (level > 0 && level < 10) {
-    let xx = dx - 0.12 * level,
-      zz = dz - 0.09 * level,
+    let xx = dx - CONFIG.tree.leanX * level,
+      zz = dz - CONFIG.tree.leanZ * level,
       rr = Math.hypot(xx, zz),
       a = Math.atan2(xx, -zz);
     if (
-      rr > 3.5 * (1 - level * 0.047) &&
-      rr < trunkR * (1 - level * 0.047) &&
+      rr > CONFIG.tree.innerRadius * (1 - level * CONFIG.tree.taper) &&
+      rr < trunkR * (1 - level * CONFIG.tree.taper) &&
       !(level < 6.95 && Math.abs(a) < 0.62)
     )
       return true;

@@ -13,12 +13,14 @@ import { toast } from '../sim/notify.js';
 import { angleDiff, camera, graphics, input, runtime } from '../sim/state.js';
 import { enableAudio, hoot } from './audio.js';
 import { resize } from '../view/resize.js';
+import { TEXT } from '../content/texts.de.js';
+import { fill } from '../core/text.js';
 
 export function bindInput() {
   $('start').onclick = () => {
     runtime.active = true;
     $('intro').classList.add('hide');
-    toast('Willkommen in Wickwood');
+    toast(TEXT.start.welcome);
   };
   $('reset').onclick = reset;
   $('sound').onclick = enableAudio;
@@ -27,12 +29,12 @@ export function bindInput() {
     camera.orbit = 0;
     camera.elevation = 0;
     camera.distance = null;
-    toast(['Flugkamera', 'Seitenansicht', 'Eulenporträt'][camera.viewMode]);
+    toast(TEXT.hud.views[camera.viewMode]);
   };
   $('quality').onclick = () => {
     graphics.quality = (graphics.quality + 1) % 3;
     graphics.scale = graphics.quality === 1 ? CONFIG.render.lowScale : 1;
-    $('quality').textContent = 'Qualität: ' + ['Auto', 'Niedrig', 'Hoch'][graphics.quality];
+    $('quality').textContent = fill(TEXT.hud.quality, { level: TEXT.hud.qualityLevels[graphics.quality] });
     resize();
   };
   $('land').onclick = landing;

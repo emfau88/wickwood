@@ -6,6 +6,8 @@
     "Wickwood_V0.3.3/wickwood_v0.3.3.html": { "bytes": 108485, "sha256": "56790c5309d31c913199764d0928cc496a7eb4271d593bd21d6ca09f81758c28" },
     "Wickwood_V0.3.3.zip": { "bytes": 36012, "sha256": "8cf26a3eafbabd8f319f47c1593f38d149c18a9b283d936767c6ea5bdc0e1f43" },
     "Wickwood_V0.3.4/wickwood_v0.3.4.html": { "bytes": 115095, "sha256": "8a8112e59a1c2fd7896ff0ab2169ba50f4f53a563bdef6e5c6a6a5d74fd9275f" },
-    "Wickwood_V0.3.4.zip": { "bytes": 38316, "sha256": "7734934d1a397acaa8d7b964cc3082bc3d0abf694b6f8ec491fea12441e0f155" }
+    "Wickwood_V0.3.4.zip": { "bytes": 38316, "sha256": "7734934d1a397acaa8d7b964cc3082bc3d0abf694b6f8ec491fea12441e0f155" },
+    "Wickwood_V0.3.4-src/wickwood_v0.3.4-src.html": { "bytes": 150494, "sha256": "437442e233a61145f0e2511c3bb1b24222abc90e5d3afee999f31c5f0c8d1d55" },
+    "Wickwood_V0.3.4-src.zip": { "bytes": 42099, "sha256": "796c2f5acc306a6db6a1b16ae165c879db369b0442e115173053a2fe2409b720" }
   }
 }

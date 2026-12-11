@@ -1,0 +1,342 @@
+{
+ "grab": {
+  "agg": {
+   "h0.8_lat0_cruise": {
+    "n": 36,
+    "grabbable": 29,
+    "meanWindow_s": 0.7
+   },
+   "h0.8_lat0_boost": {
+    "n": 36,
+    "grabbable": 30,
+    "meanWindow_s": 0.34
+   },
+   "h0.8_lat1.2_cruise": {
+    "n": 36,
+    "grabbable": 30,
+    "meanWindow_s": 0.6
+   },
+   "h0.8_lat1.2_boost": {
+    "n": 36,
+    "grabbable": 30,
+    "meanWindow_s": 0.29
+   },
+   "h1.6_lat0_cruise": {
+    "n": 36,
+    "grabbable": 32,
+    "meanWindow_s": 0.64
+   },
+   "h1.6_lat0_boost": {
+    "n": 36,
+    "grabbable": 29,
+    "meanWindow_s": 0.27
+   },
+   "h1.6_lat1.2_cruise": {
+    "n": 36,
+    "grabbable": 29,
+    "meanWindow_s": 0.58
+   },
+   "h1.6_lat1.2_boost": {
+    "n": 36,
+    "grabbable": 28,
+    "meanWindow_s": 0.25
+   },
+   "h2.6_lat0_cruise": {
+    "n": 36,
+    "grabbable": 27,
+    "meanWindow_s": 0.46
+   },
+   "h2.6_lat0_boost": {
+    "n": 36,
+    "grabbable": 0,
+    "meanWindow_s": 0
+   },
+   "h2.6_lat1.2_cruise": {
+    "n": 36,
+    "grabbable": 26,
+    "meanWindow_s": 0.41
+   },
+   "h2.6_lat1.2_boost": {
+    "n": 36,
+    "grabbable": 0,
+    "meanWindow_s": 0
+   },
+   "h0.8_lat2.4_cruise": {
+    "n": 34,
+    "grabbable": 26,
+    "meanWindow_s": 0.44
+   },
+   "h0.8_lat2.4_boost": {
+    "n": 34,
+    "grabbable": 25,
+    "meanWindow_s": 0.21
+   },
+   "h1.6_lat2.4_cruise": {
+    "n": 34,
+    "grabbable": 28,
+    "meanWindow_s": 0.39
+   },
+   "h1.6_lat2.4_boost": {
+    "n": 34,
+    "grabbable": 21,
+    "meanWindow_s": 0.1
+   },
+   "h2.6_lat2.4_cruise": {
+    "n": 34,
+    "grabbable": 0,
+    "meanWindow_s": 0
+   },
+   "h2.6_lat2.4_boost": {
+    "n": 34,
+    "grabbable": 0,
+    "meanWindow_s": 0
+   }
+  },
+  "landedDuring": 14,
+  "n": 636
+ },
+ "foxMouse": {
+  "fox": {
+   "n": 32,
+   "grabbable": 29,
+   "meanWin": 0.25,
+   "byHeight": "11/11 10/11 8/10"
+  },
+  "mouse": {
+   "n": 52,
+   "grabbable": 47,
+   "meanWin": 0.89,
+   "byHeight": "15/18 17/18 15/16"
+  }
+ },
+ "nest": {
+  "neutral": {
+   "n": 15,
+   "nest": 15,
+   "otherSurface": 0,
+   "none": 0,
+   "stuck03": 0,
+   "camJumps": 44,
+   "trappedInTrunk": 0
+  },
+  "down0.3": {
+   "n": 15,
+   "nest": 13,
+   "otherSurface": 2,
+   "none": 0,
+   "stuck03": 0,
+   "camJumps": 35,
+   "trappedInTrunk": 0
+  },
+  "down0.6": {
+   "n": 15,
+   "nest": 3,
+   "otherSurface": 12,
+   "none": 0,
+   "stuck03": 0,
+   "camJumps": 0,
+   "trappedInTrunk": 0
+  },
+  "manualE": {
+   "n": 15,
+   "nest": 15,
+   "otherSurface": 0,
+   "none": 0,
+   "stuck03": 0,
+   "camJumps": 0,
+   "trappedInTrunk": 0
+  }
+ },
+ "cameraRoutes": {
+  "village_low": {
+   "seconds": 23.2,
+   "reachedEnd": true,
+   "camJumpsPerMin": 0,
+   "bigJumps_gt1u": 0,
+   "distSnapsPerMin": 0,
+   "shortenedCamShare": 0,
+   "unwantedLandings": 0,
+   "stuckSeconds": 0
+  },
+  "village_roofs": {
+   "seconds": 19.6,
+   "reachedEnd": true,
+   "camJumpsPerMin": 0,
+   "bigJumps_gt1u": 0,
+   "distSnapsPerMin": 0,
+   "shortenedCamShare": 0,
+   "unwantedLandings": 0,
+   "stuckSeconds": 0
+  },
+  "forest_low": {
+   "seconds": 22.4,
+   "reachedEnd": true,
+   "camJumpsPerMin": 0,
+   "bigJumps_gt1u": 0,
+   "distSnapsPerMin": 0,
+   "shortenedCamShare": 0,
+   "unwantedLandings": 0,
+   "stuckSeconds": 0
+  },
+  "forest_canopy": {
+   "seconds": 22.2,
+   "reachedEnd": true,
+   "camJumpsPerMin": 0,
+   "bigJumps_gt1u": 0,
+   "distSnapsPerMin": 0,
+   "shortenedCamShare": 0,
+   "unwantedLandings": 0,
+   "stuckSeconds": 0
+  },
+  "meadow_skim_boost": {
+   "seconds": 10.1,
+   "reachedEnd": true,
+   "camJumpsPerMin": 11.9,
+   "bigJumps_gt1u": 0,
+   "distSnapsPerMin": 0,
+   "shortenedCamShare": 0.02,
+   "unwantedLandings": 0,
+   "stuckSeconds": 0
+  }
+ },
+ "items": [
+  [
+   "grabKey",
+   {
+    "nearest": "key",
+    "held": "key"
+   }
+  ],
+  [
+   "keyReturned",
+   true
+  ],
+  [
+   "grabGem",
+   {
+    "nearest": "gem",
+    "held": "gem"
+   }
+  ],
+  [
+   "gemStored",
+   true,
+   [
+    -27.16,
+    14.24,
+    36.5
+   ]
+  ],
+  [
+   "grabFeather",
+   {
+    "nearest": "feather",
+    "held": "feather"
+   }
+  ],
+  [
+   "featherStoredFromFlight",
+   true
+  ],
+  [
+   "grabCoin",
+   {
+    "nearest": "coin",
+    "held": "coin"
+   }
+  ],
+  [
+   "coinOnPillar",
+   {
+    "y": -0.24,
+    "pillarTop": 5.39,
+    "insidePillar": false
+   }
+  ],
+  [
+   "grabGem2",
+   {
+    "nearest": "gem2",
+    "held": "gem2"
+   }
+  ],
+  [
+   "gem2OnRock",
+   {
+    "y": 1.48,
+    "rockTop": 1.47,
+    "insideRock": false
+   }
+  ],
+  [
+   "coinReach",
+   {
+    "perchTries": 55,
+    "perchOK": 30,
+    "flyOK": 127
+   }
+  ],
+  [
+   "gem2Reach",
+   {
+    "perchTries": 65,
+    "perchOK": 0,
+    "flyOK": 288
+   }
+  ]
+ ],
+ "afterReload": [
+  {
+   "id": "key",
+   "stored": false,
+   "returned": true,
+   "pos": [
+    -7,
+    -0.58,
+    -11
+   ]
+  },
+  {
+   "id": "gem",
+   "stored": true,
+   "returned": false,
+   "pos": [
+    -27.16,
+    14.24,
+    36.5
+   ]
+  },
+  {
+   "id": "feather",
+   "stored": true,
+   "returned": false,
+   "pos": [
+    -27.27,
+    14.24,
+    35.5
+   ]
+  },
+  {
+   "id": "coin",
+   "stored": false,
+   "returned": false,
+   "pos": [
+    -40.75,
+    -0.24,
+    -36.17
+   ]
+  },
+  {
+   "id": "gem2",
+   "stored": false,
+   "returned": false,
+   "pos": [
+    -10.07,
+    1.48,
+    -62.14
+   ]
+  }
+ ],
+ "saveRaw": "{\"version\":1,\"items\":[{\"id\":\"key\",\"p\":[-7,-0.5755782925398732,-11],\"stored\":false,\"returned\":true},{\"id\":\"gem\",\"p\":[-27.155532155906304,14.241237232353617,36.49860934210991],\"stored\":true,\"returned\":false},{\"id\":\"feather\",\"p\":[-27.27,14.241237232353617,35.5],\"stored\":true,\"returned\":false},{\"id\":\"coin\",\"p\":[-40.74558491087142,-0.24357199197181073,-36.16850842073984],\"stored\":false,\"returned\":false},{\"id\":\"gem2\",\"p\":[-10.074807341359556,1.4752556037766338,-62.14113680506125],\"stored\":false,\"returned\":false}],\"foxCount\":0,\"returned\":1}",
+ "errs": []
+}

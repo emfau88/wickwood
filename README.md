@@ -5,11 +5,12 @@ Das Spiel ist eine einzige HTML-Datei mit eigenem WebGL2-Renderer. Es läuft off
 
 ## ▶ Spielen
 
-**[Jetzt spielen: V0.3.3](https://emfau88.github.io/wickwood/Wickwood_V0.3.3/wickwood_v0.3.3.html)**
+**[Jetzt spielen: V0.3.4](https://emfau88.github.io/wickwood/Wickwood_V0.3.4/wickwood_v0.3.4.html)**
 
 - Startseite mit allen Versionen: https://emfau88.github.io/wickwood/
+- V0.3.3 (neuer Farblook, noch ohne Fehlerbehebungen): https://emfau88.github.io/wickwood/Wickwood_V0.3.3/wickwood_v0.3.3.html
 - Referenz V0.3.2 (alter Farblook): https://emfau88.github.io/wickwood/Wickwood_V0.3.2/wickwood_v0.3.2.html
-- Offline: [`Wickwood_V0.3.3.zip`](Wickwood_V0.3.3.zip) herunterladen, entpacken, die HTML-Datei im Browser öffnen.
+- Offline: [`Wickwood_V0.3.4.zip`](Wickwood_V0.3.4.zip) herunterladen, entpacken, die HTML-Datei im Browser öffnen.
 
 ### Steuerung
 
@@ -17,7 +18,7 @@ Das Spiel ist eine einzige HTML-Datei mit eigenem WebGL2-Renderer. Es läuft off
 |---|---|---|
 | Fliegen, Laufen | Joystick links | WASD / Pfeiltasten |
 | Abheben, Flügelschlag | FLÜGEL | Leertaste |
-| Landen (tief und langsam landet die Eule auch automatisch) | LANDEN | E |
+| Landen (oder Stick nach unten halten; ganz tief über Boden, Dächern und Ästen setzt die Eule auch von selbst auf) | LANDEN | E |
 | Greifen und Ablegen | GREIFEN | F |
 | Rufen | RUFEN | Q |
 | Heimkehr | Heimkehr | R |
@@ -30,7 +31,8 @@ Ton und Qualität liegen als Buttons am Bildschirmrand.
 
 | Version | Inhalt |
 |---|---|
-| **V0.3.3** | Neuer Farblook (Look-Test V3): Farbtonkontrast, farbiges Himmelslicht, weniger Nebel, wärmere Lichter. Spiellogik, Welt und Speicherstand sind identisch mit V0.3.2. Siehe [Testbericht](Wickwood_V0.3.3/TESTBERICHT.md). |
+| **V0.3.4** | Fehlerbehebungen aus dem Audit: Gegenstände gehen nicht mehr in Felsen und Pfeilern verloren, alte Spielstände werden repariert. Ruinenpfeiler, Mondinsel und Höhleneingang sind Landeplätze. Das Nest ist im Flug erreichbar, und die Kamera springt nicht mehr. Siehe [Testbericht](Wickwood_V0.3.4/TESTBERICHT.md). |
+| V0.3.3 | Neuer Farblook (Look-Test V3): Farbtonkontrast, farbiges Himmelslicht, weniger Nebel, wärmere Lichter. Spiellogik, Welt und Speicherstand sind identisch mit V0.3.2. Siehe [Testbericht](Wickwood_V0.3.3/TESTBERICHT.md). |
 | V0.3.2 | Referenzstand aus der Projektübergabe, unverändert. Siehe [Audit](audit/AUDIT_V0.3.2.md). |
 
 ![Vergleich: Ist-Zustand, nur Sättigung, V3](experimente/look-test_v3/vergleich_farben.jpg)
@@ -40,12 +42,14 @@ Nächste Schritte: [ROADMAP.md](ROADMAP.md).
 ## Projektstruktur
 
 ```
-Wickwood_V0.3.3/          aktuelle spielbare Version, Testbericht, Screenshots
-Wickwood_V0.3.3.zip       Offline-Paket
+Wickwood_V0.3.4/          aktuelle spielbare Version, Testbericht, Screenshots
+Wickwood_V0.3.4.zip       Offline-Paket
+Wickwood_V0.3.3/          Farblook V3 ohne Fehlerbehebungen
+Wickwood_V0.3.3.zip
 Wickwood_V0.3.2/          Referenzversion (nie verändern; SHA-256 66a6eb0f…40fca15)
 Wickwood_V0.3.2.zip
 audit/                    technischer, visueller und Gameplay-Audit von V0.3.2, Screenshots, Messdaten
-audit/tests/              automatisierte Tests mit Playwright (Kollision, Landen, Kamera, Leistung, Touch)
+audit/tests/              automatisierte Tests mit Playwright (Kollision, Landen, Kamera, Leistung, Touch, V0.3.4-Abnahme)
 experimente/look-test_v3/ Look-Varianten, Vergleichsbild, Build-Skript für V0.3.3
 ROADMAP.md                Plan bis V1.0
 index.html                Startseite für GitHub Pages
@@ -56,8 +60,8 @@ index.html                Startseite für GitHub Pages
 Siehe [`audit/tests/README.md`](audit/tests/README.md). Voraussetzung sind Node.js und Playwright mit Chromium.
 
 ```
-node audit/tests/instrument.js Wickwood_V0.3.3/wickwood_v0.3.3.html
-cd audit/tests && node t1_smoke.js && node t3_move.js && node t4_interact.js
+node audit/tests/instrument.js Wickwood_V0.3.4/wickwood_v0.3.4.html
+cd audit/tests && node t1_smoke.js && node t3_move.js && node t4_interact.js && node t11_v034.js
 ```
 
 V0.3.3 neu erzeugen: `node experimente/look-test_v3/build_v0.3.3.js`

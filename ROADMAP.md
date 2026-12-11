@@ -10,13 +10,14 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 |---|---|---|
 | V0.3.2 | Referenzstand aus der Übergabe, unverändert | `audit/AUDIT_V0.3.2.md` |
 | V0.3.3 | Farblook V3 (von dir am 11.12.2026 gewählt): Farbtonkontrast, farbiges Himmelslicht, weniger Nebel, wärmere Lichter, Vignette. Welt, Flug und Speicherstand sind identisch. | `Wickwood_V0.3.3/TESTBERICHT.md` |
+| V0.3.4 | Foundation Polish, auf deinen Wunsch vor dem Fundament: Gegenstände bleiben greifbar (auch alte Spielstände), Pfeiler, Mondinsel und Höhleneingang sind Landeplätze, Nestanflug ohne Hängenbleiben, ruhige Kamera, klarerer Landehinweis. „Heimkehr“ ist noch unverändert. | `Wickwood_V0.3.4/TESTBERICHT.md` |
 
 ## Übersicht
 
 | # | Version | Ziel | Was du danach siehst | Deine Entscheidung danach |
 |---|---|---|---|---|
-| 1 | V0.3.3-src | Fundament | Das Spiel ist unverändert, aber sicher änderbar | – |
-| 2 | V0.3.4 | Nachgewiesene Fehler beheben | Nest anfliegbar, keine verlorenen Gegenstände, ruhige Kamera | Verhalten von „Heimkehr“ |
+| 1 | V0.3.4-src | Fundament | Das Spiel ist unverändert, aber sicher änderbar | Verhalten von „Heimkehr“ (offen aus V0.3.4) |
+| 2 | ~~V0.3.4~~ | ~~Nachgewiesene Fehler beheben~~ | erledigt am 11.12.2026, siehe oben | – |
 | 3 | V0.3.5 „Look 1“ | Licht, Schatten, Eule (Farbe ist mit V0.3.3 erledigt) | Sichtbar hochwertigere Märchennacht | Look-Abnahme anhand von Vergleichsbildern |
 | 4 | V0.4 | Gameplay Discovery | Eine spielbare Nacht (Konzept „Nachtbote“) | Go/No-Go für das Konzept |
 | 5 | V0.5 | Identität und Progression | Mehrere Nächte, Beziehungen, das Nest als Spiegel | Umfang für die Produktion |
@@ -24,18 +25,21 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 | 7 | V0.7–0.9 | Produktion und Feinschliff | Onboarding, Einstellungen, Balancing, Tests | Plattform und Veröffentlichung |
 | 8 | V1.0 | Veröffentlichung | Browser, Spieleportale, eventuell Android | – |
 
-## 1 · V0.3.3-src – Fundament (ohne sichtbare Änderung)
+## 1 · V0.3.4-src – Fundament (ohne sichtbare Änderung)
 
-- Erledigt: Git-Repository (github.com/emfau88/wickwood), GitHub Pages als Playlink, V0.3.2 und V0.3.3 als Tags.
+- Erledigt: Git-Repository (github.com/emfau88/wickwood), GitHub Pages als Playlink, jede Version als Tag.
 - Code in Module aufgeteilt, Shader als eigene `.glsl`-Dateien. Ein Build erzeugt `dist/wickwood.html` plus ZIP, ohne Laufzeit-Abhängigkeiten.
 - Die Audit-Tests werden zur Regressionssuite (`npm test`).
 - **Abnahme:**
-  - identische Welt (213.649 Dreiecke, gleicher Vertexpuffer-Hash)
+  - identische Welt (213.649 Dreiecke, gleicher Vertexpuffer-Hash wie V0.3.4)
   - identische Bewegungsspuren
   - Handy-Test: Das Spiel verhält sich wie vorher
 - **Warum zuerst:** Die Look-Arbeit findet fast komplett im Shader statt. In einer Datei mit 4.000-Zeichen-Zeilen ist das fehleranfällig; als eigene Shader-Datei ist es sauber.
 
-## 2 · V0.3.4 – Foundation Polish
+## 2 · V0.3.4 – Foundation Polish (erledigt)
+
+Umgesetzt wie unten beschrieben, Ergebnisse im Testbericht. Offen ist nur „Heimkehr“, weil das deine Entscheidung braucht.
+
 
 - **Kollisionsmodell:** Jedes Hindernis hat zugleich „fest“ und „Oberseite“. Gegenstände gehen nicht mehr verloren, und die Eule kann auf Ruinenpfeilern und der Mondinsel landen.
 - **Nest:** Der Anflug durchs Portal landet im Nest, und „Landen“ bevorzugt in Baumnähe das Nest.

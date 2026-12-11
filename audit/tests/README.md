@@ -1,4 +1,4 @@
-# Audit-Testumgebung V0.3.2
+# Testumgebung (Audit V0.3.2, Abnahme V0.3.4)
 
 Voraussetzung: Node.js und Playwright mit Chromium (`npm i -g playwright` oder lokal `npm i playwright`).
 `lib.js` findet Playwright automatisch, lokal oder global.
@@ -18,8 +18,11 @@ node t7_gpu_mem.js            # Speicher vor/nach GC, Renderkosten pro Frame
 node t8_touch.js              # Mobile Layouts, Multi-Touch
 node t9_misc.js               # Erster Paint, Heimkehr mit Gegenstand
 node t10_landpick.js          # Zielwahl der manuellen Landung am Nest
+node t11_v034.js              # Abnahme V0.3.4 (nur ab V0.3.4): Gegenstände auf Hindernissen, Landeplätze,
+                              # Tiefflug über Felsen, Abheben, Reparatur alter Spielstände -> res_v034.json
 ```
 
 `inst.html` ändert keine Spiellogik. Es setzt nur Zeitmarken und legt die vorhandenen Closure-Objekte
 unter `window.__ww` offen, damit die Tests die spieleigenen Funktionen (`move`, `walkSupport`, `solid`, …)
-direkt mit festem Zeitschritt aufrufen können.
+direkt mit festem Zeitschritt aufrufen können. Ab V0.3.4 legt es zusätzlich `inside`, `topAt`,
+`nestAssist` und `pathClear` offen (fehlen sie in einer älteren Version, stehen sie auf `null`).

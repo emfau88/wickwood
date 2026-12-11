@@ -15,8 +15,9 @@ const REFERENCE = path.join(ROOT, 'Wickwood_V0.3.4', 'wickwood_v0.3.4.html');
 const fast = process.argv.includes('--fast');
 // Wie die Variante ohne Hook (dist/wickwood.pure.html) gegen V0.3.4 geprueft wird. Je Fundament-Schritt strenger
 // moeglich: 'bytes' (Schritt 1/2), 'ws' = gleiche Normalform, nur Leerraum/Schreibweise anders (Schritt 3),
-// 'alpha' = gleich bis auf Variablennamen (Schritt 4). Ab Schritt 5 buendelt esbuild; dann tragen die Verhaltenstests allein.
-const PURE_CHECK = 'alpha';
+// 'alpha' = gleich bis auf Variablennamen (Schritt 4). Ab Schritt 5 buendelt esbuild ES-Module ('aus'); dann tragen die
+// Verhaltenstests den Nachweis: Welt, Bewegung, Interaktion, Abnahme, Bilder, Layout, jeweils Build = Referenz.
+const PURE_CHECK = 'aus';
 const rows = [];
 let failed = 0;
 const report = (ok, name, detail = '') => { rows.push([ok === true ? 'ok' : ok === 'warn' ? 'WARNUNG' : 'FEHLER', name, detail]); if (ok === false) failed++; };
@@ -56,14 +57,18 @@ const t0 = Date.now();
   report(r.code === 0, 'Quellen formatiert (Prettier)', r.code === 0 ? '' : lastLine(r.out));
 }
 {
+  const r = node(['tools/check-layers.js']);
+  report(r.code === 0, 'Schichten: Importe nur nach unten, keine Kreise, Welt-Zufall nur in den Fabriken', r.code === 0 ? lastLine(r.out) : r.out.trim().split('\n').slice(0, 3).join(' / '));
+}
+{
   const r = node(['tools/lint.js']);
   report(r.code === 0, 'ESLint: keine unbekannten, verschatteten oder zu frueh benutzten Namen', r.code === 0 ? '' : r.out.trim().split('\n').slice(0, 3).join(' / '));
 }
 {
   const golden = path.join(GOLDEN, 'world.json');
-  for (const f of ['dist/wickwood.html', 'Wickwood_V0.3.4/wickwood_v0.3.4.html']) {
+  for (const [f, label] of [['--src', 'src/ (Module)'], ['Wickwood_V0.3.4/wickwood_v0.3.4.html', 'Wickwood_V0.3.4/wickwood_v0.3.4.html']]) {
     const r = node(['tools/world-fingerprint.js', f, '--expect', golden]);
-    report(r.code === 0, 'Welt ohne Browser (Zufallsfolge, Zahlen, Farbe): ' + f, r.code === 0 ? '' : r.out.trim().split('\n').filter(l => l.startsWith('ABWEICHUNG')).join(' / '));
+    report(r.code === 0, 'Welt ohne Browser (Zufallsfolge, Zahlen, Farbe): ' + label, r.code === 0 ? '' : r.out.trim().split('\n').filter(l => l.startsWith('ABWEICHUNG')).join(' / ') || lastLine(r.out));
   }
 }
 
@@ -114,6 +119,10 @@ if (!fast) {
   }
   const hook = run('t13_hook', targets.dist);
   report(hook.code === 0, 't13_hook: Test-Zugang ruht ohne Schalter, vollstaendig mit Schalter, Zufallsfolge stimmt', hook.code === 0 ? '' : hook.out.trim().split('\n').slice(-1)[0] + ' (tests/out/dist/res_hook.json)');
+  const ex = run('t16_exports', targets.dist);
+  let exInfo = '';
+  try { const j = JSON.parse(fs.readFileSync(path.join(targets.dist.dir, 'res_exports.json'), 'utf8')); exInfo = j.empty.length ? 'leer: ' + j.empty.join(', ') : j.exports + ' Exporte in ' + j.modules + ' Modulen'; } catch (e) { exInfo = 'Ausgabe fehlt'; }
+  report(ex.code === 0, 't16_exports: nach dem Start ist kein exportierter Wert undefined', exInfo);
 }
 
 // ---- Bericht --------------------------------------------------------------------------------------------

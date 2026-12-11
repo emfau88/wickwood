@@ -1,116 +1,83 @@
-// Wickwood-Build: setzt src/ wieder zu genau einer spielbaren HTML-Datei zusammen.
-// Ohne Abhaengigkeiten, nur Node. Die Teile werden in fester Reihenfolge Zeichen fuer Zeichen aneinandergehaengt.
+// Wickwood-Build: buendelt die ES-Module in src/ mit esbuild zu genau einer spielbaren HTML-Datei.
+// Das Spiel selbst hat keine Abhaengigkeiten; esbuild ist nur Entwicklungswerkzeug (npm ci).
 //
-//   node tools/build.js                          -> dist/wickwood.html, dist/wickwood.pure.html, dist/build-info.json
-//   node tools/build.js --expect <datei>         -> Byte-Vergleich der Auslieferung (wickwood.html), Exit 1 bei Abweichung
-//   node tools/build.js --expect-pure <datei>    -> Byte-Vergleich der Variante ohne Test-Hook (wickwood.pure.html)
+//   node tools/build.js   -> dist/wickwood.html, dist/wickwood.pure.html, dist/build-info.json
 //
 // Zwei Ausgaben aus denselben Quellen:
-//   wickwood.html       die Auslieferung. Enthaelt den Test-Hook (Teil 19b) und die Zeitmarken; beide ruhen,
-//                       solange die Seite nicht vor dem Laden window.__WW_TEST__ = true setzt (nur die Tests tun das).
-//   wickwood.pure.html  dasselbe ohne Hook und ohne Zeitmarken. Dient als Nachweis: Solange am Spielcode nichts
-//                       geaendert ist, ist diese Datei Byte fuer Byte V0.3.4, der Unterschied zur Auslieferung also genau der Hook.
+//   wickwood.html       die Auslieferung. Enthaelt den Test-Zugang (src/debug/testhook.js) und die Zeitmarken
+//                       (src/debug/marks.js); beide ruhen, solange die Seite nicht vor dem Laden
+//                       window.__WW_TEST__ = true setzt (nur die Tests tun das).
+//   wickwood.pure.html  dasselbe ohne Test-Zugang und Zeitmarken (__WW_HOOK__ = false; esbuild laesst den Hook weg).
 //
-// Aufbau von src/ (Fundament, siehe ARCHITEKTUR_PLAN.md und src/README.md):
-//   index.html             HTML-Geruest mit den Platzhaltern /*@CSS*/ und /*@JS*/
-//   styles.css             das CSS, Regel-Reihenfolge unveraendert
-//   js/NN_name.js          Abschnitte des Spielskripts. Zusammen ergeben sie EINE Funktion; die Reihenfolge
-//                          unten ist die Ausfuehrungsreihenfolge und bestimmt die Welt (Zufallsfolge).
-//   render/shaders/*.glsl  Shader-Quelltext; im Skript steht dafuer /*@GLSL datei*/ in einem Template-String
-// Weitere Platzhalter im Skript:
-//   /*@MARK name*/         Zeitmarke fuer die Tests; /*@MARK name seed*/ merkt zusaetzlich den Stand der Welt-Zufallsfolge
-//   /*@VERSION*/           Versionsnummer aus package.json (nur im Test-Hook)
+// Aufbau von src/ siehe src/README.md. Einstieg ist src/main.js; dort steht die Startreihenfolge.
+// Das Geruest src/index.html bekommt CSS (/*@CSS*/) und Skript (/*@JS*/). Shader (.glsl) werden als Text importiert.
+// Konstanten zur Bauzeit: __WW_HOOK__ (true/false), __WW_VERSION__ (aus package.json).
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const esbuild = require('esbuild');
 
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), DIST = path.join(ROOT, 'dist');
-const { PARTS, TEST_ONLY } = require('./parts');
-
 const fail = msg => { console.error('BUILD-FEHLER: ' + msg); process.exit(1); };
 const rel = p => path.relative(ROOT, p).replace(/\\/g, '/');
-const read = p => {
-  if (!fs.existsSync(p)) fail('Datei fehlt: ' + rel(p));
-  const buf = fs.readFileSync(p);
-  if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) fail('BOM am Dateianfang: ' + rel(p));
-  if (buf.includes(13)) fail('CR-Zeichen (Windows-Zeilenende) in ' + rel(p) + ' – nur LF erlaubt');
-  return buf.toString('utf8');
-};
-const fillOnce = (text, mark, value, where) => {
-  const n = text.split(mark).length - 1;
-  if (n !== 1) fail(mark + ' kommt in ' + where + ' ' + n + '-mal vor, erwartet genau 1-mal');
-  return text.replace(mark, () => value);
-};
 
-// Quellen einmal lesen.
-const jsDir = path.join(SRC, 'js');
-const extra = fs.readdirSync(jsDir).filter(f => !PARTS.includes(f.replace(/\.js$/, '')));
-if (extra.length) fail('Datei(en) in src/js/ stehen nicht in PARTS (tools/parts.js): ' + extra.join(', '));
-const parts = PARTS.map(n => ({ name: n, text: read(path.join(jsDir, n + '.js')) }));
+// Alle Quellen pruefen: nur LF, kein BOM; Shader beginnen mit #version.
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+const sources = walk(SRC).filter(f => /\.(js|css|html|glsl)$/.test(f));
+for (const f of sources) {
+  const buf = fs.readFileSync(f);
+  if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) fail('BOM am Dateianfang: ' + rel(f));
+  if (buf.includes(13)) fail('CR-Zeichen (Windows-Zeilenende) in ' + rel(f) + ' – nur LF erlaubt');
+  if (f.endsWith('.glsl') && !buf.toString('utf8').startsWith('#version 300 es\n')) fail(rel(f) + ': erste Zeile muss #version 300 es sein');
+}
+const read = p => fs.readFileSync(p, 'utf8');
 const template = read(path.join(SRC, 'index.html')), css = read(path.join(SRC, 'styles.css'));
-const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const version = JSON.parse(read(path.join(ROOT, 'package.json'))).version;
 if (!/^[\w.-]+$/.test(version)) fail('Version in package.json ungueltig: ' + version);
 
-function build(withHook) {
-  let js = parts.filter(p => withHook || !TEST_ONLY.has(p.name)).map(p => p.text).join('');
-
-  // Shader einsetzen.
-  const shaders = [];
-  js = js.replace(/\/\*@GLSL ([\w.-]+)\*\//g, (_, name) => {
-    const glsl = read(path.join(SRC, 'render', 'shaders', name));
-    if (/`|\$\{/.test(glsl)) fail(name + ' enthaelt ` oder ${ und wuerde den Template-String brechen');
-    shaders.push(name);
-    return glsl;
-  });
-  if (shaders.length !== 2) fail('erwartet 2 Shader-Platzhalter, gefunden ' + shaders.length);
-
-  // Zeitmarken: in der Auslieferung ruhend hinter dem Testschalter, in der reinen Variante entfernt.
-  const marks = [];
-  js = js.replace(/\/\*@MARK (ww:\w+)( seed)?\*\//g, (_, name, seed) => {
-    if (marks.includes(name)) fail('Zeitmarke doppelt: ' + name);
-    marks.push(name);
-    return withHook ? "window.__WW_TEST__===true&&performance.mark('" + name + "'" + (seed ? ',{detail:seed}' : '') + ');' : '';
-  });
-  js = js.replace(/\/\*@VERSION\*\//g, () => version);
-  const left = js.match(/\/\*@[A-Z]+[^*]*\*\//);
-  if (left) fail('unbekannter Platzhalter im Skript: ' + left[0]);
-
+function bundle(withHook) {
+  let r;
+  try {
+    r = esbuild.buildSync({
+      entryPoints: [path.join(SRC, 'main.js')], absWorkingDir: ROOT, bundle: true, write: false, format: 'iife',
+      target: 'esnext', charset: 'utf8', legalComments: 'none', minify: false, logLevel: 'silent',
+      loader: { '.glsl': 'text' },
+      define: { __WW_HOOK__: String(withHook), __WW_VERSION__: JSON.stringify(version) },
+      // Das Buendel ist ein normales Skript; ES-Module sind immer strikt, also auch das Buendel.
+      banner: { js: '"use strict";' },
+      metafile: true,
+    });
+  } catch (e) { fail('esbuild: ' + (e.errors || []).map(x => (x.location ? x.location.file + ':' + x.location.line + ' ' : '') + x.text).join(' | ')); }
+  if (r.warnings.length) fail('esbuild-Warnungen: ' + r.warnings.map(x => (x.location ? x.location.file + ':' + x.location.line + ' ' : '') + x.text).join(' | '));
+  const js = '\n' + r.outputFiles[0].text;
   // Das Skript darf den <script>-Block nicht vorzeitig beenden.
   if (/<\/script/i.test(js) || js.includes('<!--')) fail('Skript enthaelt </script oder <!--');
-
-  let html = fillOnce(template, '/*@CSS*/', css, 'src/index.html');
-  html = fillOnce(html, '/*@JS*/', js, 'src/index.html');
-  return { buf: Buffer.from(html, 'utf8'), shaders, marks };
+  const inputs = Object.keys(r.metafile.inputs);
+  return { js, inputs };
 }
+const fillOnce = (text, mark, value) => {
+  const n = text.split(mark).length - 1;
+  if (n !== 1) fail(mark + ' kommt in src/index.html ' + n + '-mal vor, erwartet genau 1-mal');
+  return text.replace(mark, () => value);
+};
+const page = js => Buffer.from(fillOnce(fillOnce(template, '/*@CSS*/', css), '/*@JS*/', js), 'utf8');
+
+const ship = bundle(true), pure = bundle(false);
+const shipBuf = page(ship.js), pureBuf = page(pure.js);
+// Jede Quelldatei muss im Buendel landen; sonst liegt dort toter Code.
+const used = new Set(ship.inputs.map(p => p.replace(/\\/g, '/')));
+const unused = sources.filter(f => /\.(js|glsl)$/.test(f) && !used.has(rel(f)));
+if (unused.length) fail('Datei(en) in src/ werden nirgends importiert: ' + unused.map(rel).join(', '));
 
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
-const ship = build(true), pure = build(false);
 fs.mkdirSync(DIST, { recursive: true });
-fs.writeFileSync(path.join(DIST, 'wickwood.html'), ship.buf);
-fs.writeFileSync(path.join(DIST, 'wickwood.pure.html'), pure.buf);
+fs.writeFileSync(path.join(DIST, 'wickwood.html'), shipBuf);
+fs.writeFileSync(path.join(DIST, 'wickwood.pure.html'), pureBuf);
 // Kein Zeitstempel: gleiche Quellen ergeben immer dieselben Bytes.
 const info = {
-  version, node: process.version, parts: PARTS.length, shaders: ship.shaders, marks: ship.marks,
-  'dist/wickwood.html': { bytes: ship.buf.length, sha256: sha(ship.buf) },
-  'dist/wickwood.pure.html': { bytes: pure.buf.length, sha256: sha(pure.buf) },
+  version, node: process.version, esbuild: esbuild.version, modules: ship.inputs.length,
+  'dist/wickwood.html': { bytes: shipBuf.length, sha256: sha(shipBuf) },
+  'dist/wickwood.pure.html': { bytes: pureBuf.length, sha256: sha(pureBuf) },
 };
 fs.writeFileSync(path.join(DIST, 'build-info.json'), JSON.stringify(info, null, 1) + '\n');
-console.log('dist/wickwood.html       ' + ship.buf.length + ' B  SHA-256 ' + sha(ship.buf) + '  (Auslieferung, Hook ruht)');
-console.log('dist/wickwood.pure.html  ' + pure.buf.length + ' B  SHA-256 ' + sha(pure.buf) + '  (ohne Hook)');
-
-// Optional: Byte-Vergleich mit Referenzdateien.
-let bad = 0;
-for (const [flag, out] of [['--expect', ship.buf], ['--expect-pure', pure.buf]]) {
-  const i = process.argv.indexOf(flag);
-  if (i < 0) continue;
-  const refPath = process.argv[i + 1];
-  if (!refPath || refPath.startsWith('--')) fail(flag + ' braucht einen Dateipfad');
-  const ref = fs.readFileSync(path.resolve(refPath));
-  const what = flag === '--expect' ? 'wickwood.html' : 'wickwood.pure.html';
-  if (ref.equals(out)) { console.log('BYTE-IDENTISCH: ' + what + ' = ' + refPath); continue; }
-  bad++;
-  let k = 0; while (k < ref.length && k < out.length && ref[k] === out[k]) k++;
-  console.log('ABWEICHUNG: ' + what + ' zu ' + refPath + ' (' + ref.length + ' B) ab Byte ' + k + ':');
-  console.log('  Referenz: ' + JSON.stringify(ref.subarray(k, k + 80).toString('utf8')));
-  console.log('  Build:    ' + JSON.stringify(out.subarray(k, k + 80).toString('utf8')));
-}
-process.exit(bad ? 1 : 0);
+console.log('dist/wickwood.html       ' + shipBuf.length + ' B  SHA-256 ' + sha(shipBuf) + '  (Auslieferung, Hook ruht)');
+console.log('dist/wickwood.pure.html  ' + pureBuf.length + ' B  SHA-256 ' + sha(pureBuf) + '  (ohne Hook)');

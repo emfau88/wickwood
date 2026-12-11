@@ -1,8 +1,16 @@
+import { $ } from '../core/dom.js';
+import { Living } from '../living/index.js';
+import { toast } from '../sim/notify.js';
+import { flight, runtime, ui } from '../sim/state.js';
+
+export let AudioSystem, enableAudio;
+
+export function initAudio() {
   // -----------------------------------------------------------------------------
   // 11 / AUDIO — synthesis & user-gesture activation
   // -----------------------------------------------------------------------------
   /* eslint-disable no-shadow -- module-pattern functions are re-exported under the same names */
-  const AudioSystem = (() => {
+  AudioSystem = (() => {
     let ac = null,
       ambient = null,
       filter = null,
@@ -77,9 +85,12 @@
       },
     };
   })();
+
   /* eslint-enable no-shadow */
-  const { enableAudio } = AudioSystem;
-  function hoot() {
-    AudioSystem.hoot();
-    Living.onCall();
-  }
+  ({ enableAudio } = AudioSystem);
+}
+
+export function hoot() {
+  AudioSystem.hoot();
+  Living.onCall();
+}

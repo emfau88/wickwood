@@ -1,5 +1,22 @@
+import { C, shade } from '../core/color.js';
+import { CONFIG } from '../core/config.js';
+import { $ } from '../core/dom.js';
+import { MM, PI, RX, RY, T, TAU, add, clamp, dot, len, mul, norm, sub, transform } from '../core/math.js';
+import { draw } from '../render/draw.js';
+import { box, ell, tube } from '../render/geometry.js';
+import { gl } from '../render/gl.js';
+import { Mesh } from '../render/mesh.js';
+import { u } from '../render/program.js';
+import { inside, physicalSurface, solid, terrainHeight, walkSupport } from '../sim/collision.js';
+import { toast } from '../sim/notify.js';
+import { angleDiff, anim, camera, flight, forward, graphics, runtime } from '../sim/state.js';
+import { home, nestFloor, tx, tz } from '../world/index.js';
+
+export let Living;
+
+export function initLiving() {
   // 19 / LIVING WORLD — independent simulation, shared meshes, persistent objects.
-  const Living = (() => {
+  Living = (() => {
     const cfg = {
       step: 1 / 20,
       callRadius: 19,
@@ -954,4 +971,4 @@
       },
     };
   })();
-
+}

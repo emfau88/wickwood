@@ -30,6 +30,7 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 - Erledigt: Git-Repository (github.com/emfau88/wickwood), GitHub Pages als Playlink, jede Version als Tag.
 - Code in Module aufgeteilt, Shader als eigene `.glsl`-Dateien. Ein Build erzeugt `dist/wickwood.html` plus ZIP, ohne Laufzeit-Abhängigkeiten.
 - Die Audit-Tests werden zur Regressionssuite (`npm test`).
+- Ablauf in 9 Schritten nach [`ARCHITEKTUR_PLAN.md`](ARCHITEKTUR_PLAN.md). Stand 11.12.2026: Schritt 0 (Messlatte) und Schritt 1 (byte-identischer Schnitt in `src/`, Build `tools/build.js`) erledigt, auf dem Zweig `fundament`.
 - **Abnahme:**
   - identische Welt (213.649 Dreiecke, gleicher Vertexpuffer-Hash wie V0.3.4)
   - identische Bewegungsspuren

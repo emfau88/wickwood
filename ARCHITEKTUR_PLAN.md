@@ -13,6 +13,17 @@ Dies ist ein Plan. Am Spiel, an den Tests und am Repository wurde nichts geände
 - **Hauptrisiken:** Die Welt entsteht aus einer festen Zufallsfolge, und schon ein verschobener Aufruf verändert sie. Dazu kommen Namens- und Reihenfolgefallen beim Zerlegen. Gegen beides gibt es Prüfungen, die in unter einer Sekunde laufen.
 - **Von dir brauche ich 4 Entscheidungen** (Abschnitt 10), jeweils mit meiner Empfehlung.
 
+## Fortschritt
+
+Entscheidungen vom 11.12.2026: alle vier Empfehlungen aus Abschnitt 10 angenommen. Gearbeitet wird auf dem Zweig `fundament`.
+
+| Schritt | Stand | Ergebnis |
+|---|---|---|
+| 0 Messlatte | erledigt | `tools/frozen.json` + `check-frozen.js` (6 Dateien). Hash-Skript `audit/tests/t12_hash.js` ergibt `7269840d` / `9b082672`. `tools/world-fingerprint.js` prüft ohne Browser in 0,6 s Zufallsfolge, Weltzahlen und Farb-Hash. t3, t4, t11 und t12 zweimal gelaufen: Byte für Byte gleich, und gleich den Messdaten aus dem V0.3.4-Testbericht. Damit ist auch `res_interact.json` (offene Frage aus 1.8) vollständig wiederholbar. Sollwerte in `tests/golden/v0.3.4/` |
+| 1 Mechanischer Schnitt | erledigt | `src/index.html`, `src/styles.css`, 21 Teile in `src/js/`, 2 Shader in `src/render/shaders/`. `node tools/build.js --expect Wickwood_V0.3.4/wickwood_v0.3.4.html` meldet BYTE-IDENTISCH. Der Build bricht ab bei geändertem Byte (mit `--expect`), CR-Zeilenenden, BOM, fremden Dateien und Shadern mit Backtick; alle vier Fälle ausprobiert |
+
+Befund aus Schritt 0: Der Geometrie-Hash hängt von der JavaScript-Engine ab. Identischer Code ergibt in Chromium 148 `7269840d`, unter Node 22 `5948ee46`. Zufall, Zahlen und Farb-Hash sind gleich. Deshalb gilt `7269840d` nur im Browser, und der Node-Test vergleicht seinen eigenen Wert nur bei gleicher V8-Version (Einzelheiten in `tests/golden/v0.3.4/README.md`).
+
 ---
 
 ## 1. Ausgangslage: was wirklich in der Datei steht

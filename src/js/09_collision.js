@@ -1,0 +1,50 @@
+    // -----------------------------------------------------------------------------
+    // 09 / COLLISION — terrain envelope, spatial index & tangential response
+    // -----------------------------------------------------------------------------
+    // Both terrain loops share the same 3-unit grid and diagonal. Cache its vertices
+    // once to keep contact queries cheap even on mobile and interpolate the drawn triangles.
+    const terrainGridOrigin=-218,terrainGridSize=147,terrainGrid=new Float64Array(terrainGridSize*terrainGridSize);
+    for(let i=0;i<terrainGridSize;i++)for(let j=0;j<terrainGridSize;j++)terrainGrid[i*terrainGridSize+j]=h(terrainGridOrigin+i*3,terrainGridOrigin+j*3);
+    function terrainHeight(x,z){
+        let u=(x-terrainGridOrigin)/3,v=(z-terrainGridOrigin)/3,i=Math.floor(u),j=Math.floor(v);
+        if(i<0||j<0||i>=terrainGridSize-1||j>=terrainGridSize-1)return h(x,z);
+        u-=i;v-=j;let k=i*terrainGridSize+j,a=terrainGrid[k],b=terrainGrid[k+terrainGridSize],c=terrainGrid[k+1],d=terrainGrid[k+terrainGridSize+1];
+        return u+v<=1?a*(1-u-v)+b*u+c*v:d*(u+v-1)+b*(1-v)+c*(1-u);
+    }
+    function waterHeight(x,z){let y=-Infinity;if(Math.abs(x-river(z))<3.65)y=riverY(z);if(Math.hypot((x-lake.x)/lake.rx,(z-lake.z)/lake.rz)<1.01)y=Math.max(y,lake.y);return y;}
+    const physicalSurface=(x,z)=>Math.max(terrainHeight(x,z),waterHeight(x,z));
+    function nestDeck(x,z,margin=0){return Math.hypot(x-nestX,z-nestZ)<2.42-margin||Math.abs(x-nestX)<1.25-margin&&z>tz-4.75+margin&&z<tz-.95-margin;}
+    // Walkable geometry is separate from the coarse flight-collision proxies.
+    function walkSupport(x,z,maxY,wet=false){let best=null;const offer=(y,name,edge=1)=>{if(y<=maxY+.0001&&(!best||y>best.y))best={y,name,edge};};let y=terrainHeight(x,z),surf=physicalSurface(x,z);if(wet||surf-y<.04)offer(wet?surf:y,'Boden');
+        if(Math.hypot(x-tx,z-tz)<3.15)offer(ty+.45,'Baumhöhle');if(nestDeck(x,z,.10))offer(nestFloor,'Nest');
+        for(let o of collisionGrid.get(Math.floor(x/cell)+','+Math.floor(z/cell))||[]){if(o.tops){let y=topAt(o,x,z,.55);if(y!==null)offer(y+.01,o.name);continue;}if(o.type!=='house')continue;let dx=x-o.x,dz=z-o.z,a=Math.cos(o.angle),b=Math.sin(o.angle),xx=dx*a-dz*b,zz=dx*b+dz*a,w=o.w+.17,d=o.d+.15;if(Math.abs(xx)<w-.12&&Math.abs(zz)<d-.12)offer(o.y+o.H+o.roofH*(1-Math.abs(xx)/w)+.035,'Dach');}
+        if(Math.hypot(x-tx,z-tz)<22)for(let b of walkBranches){let dx=b.b[0]-b.a[0],dz=b.b[2]-b.a[2],t=((x-b.a[0])*dx+(z-b.a[2])*dz)/(dx*dx+dz*dz);if(t<0||t>1)continue;let r=mix(b.r0,b.r1,t),d=Math.hypot(x-b.a[0]-dx*t,z-b.a[2]-dz*t);if(d<Math.max(.05,r-.10))offer(mix(b.a[1],b.b[1],t)+Math.sqrt(Math.max(0,r*r-d*d)),'Ast');}
+        return best;}
+    function walkBlocked(p){if(solid(p,.10)||solid(add(p,[0,.28,0]),.10))return true;let [x,y,z]=p;for(let o of collisionGrid.get(Math.floor(x/cell)+','+Math.floor(z/cell))||[]){if(o.type!=='house')continue;let dx=x-o.x,dz=z-o.z,a=Math.cos(o.angle),b=Math.sin(o.angle),xx=dx*a-dz*b,zz=dx*b+dz*a;if(Math.abs(xx-(o.w-.18)*.54)<.5&&Math.abs(zz+(o.d-.3)*.44)<.54&&Math.abs(y-(o.y+o.H+o.roofH*.78))<1.6)return true;}return false;}
+    function solid(p,margin=CONFIG.owl.radius){let [x,y,z]=p,dx=x-tx,dz=z-tz,level=(y-ty)/2.05;
+        if(nestDeck(x,z)&&y>nestFloor-.34&&y<nestFloor-.015)return true;
+        if(level>0&&level<10){let xx=dx-.12*level,zz=dz-.09*level,rr=Math.hypot(xx,zz),a=Math.atan2(xx,-zz),r=trunkR*(1-level*.047),ri=3.5*(1-level*.047);if(rr>ri-margin&&rr<r+margin&&!(level<6.95&&Math.abs(a)<.62))return true;}
+        for(let o of collisionGrid.get(Math.floor(x/cell)+','+Math.floor(z/cell))||[]){let dx=x-o.x,dz=z-o.z;if(o.lean)dx-=o.lean*(y-o.b);if(o.type==='cyl'){if(y>o.b-.1&&y<o.t+.2&&dx*dx+dz*dz<(o.r+margin)**2)return true;}else{let a=Math.cos(o.angle),b=Math.sin(o.angle),xx=dx*a-dz*b,zz=dx*b+dz*a;if(Math.abs(xx)<o.w+.17+margin&&Math.abs(zz)<o.d+.15+margin&&y>o.y-.5&&y<o.y+o.H+o.roofH*(1-clamp(Math.abs(xx)/(o.w+.17),0,1))+.08)return true;}}return false;}
+    // V0.3.4: precise containment (no owl-radius inflation) for resting items and line of sight.
+    function inside(p){let [x,y,z]=p,dx=x-tx,dz=z-tz,level=(y-ty)/2.05;
+        if(nestDeck(x,z)&&y>nestFloor-.34&&y<nestFloor-.015)return true;
+        if(level>0&&level<10){let xx=dx-.12*level,zz=dz-.09*level,rr=Math.hypot(xx,zz),a=Math.atan2(xx,-zz);if(rr>3.5*(1-level*.047)&&rr<trunkR*(1-level*.047)&&!(level<6.95&&Math.abs(a)<.62))return true;}
+        for(let o of collisionGrid.get(Math.floor(x/cell)+','+Math.floor(z/cell))||[]){let dx=x-o.x,dz=z-o.z;if(o.tops){if(y>o.b-.2){let top=topAt(o,x,z);if(top!==null&&y<top)return true;}}else if(o.type==='cyl'){if(y>o.b-.1&&y<o.t&&dx*dx+dz*dz<o.r*o.r)return true;}else{let a=Math.cos(o.angle),b=Math.sin(o.angle),xx=dx*a-dz*b,zz=dx*b+dz*a,w=o.w+.17;if(Math.abs(xx)<w&&Math.abs(zz)<o.d+.15&&y>o.y-.5&&y<o.y+o.H+o.roofH*(1-Math.abs(xx)/w))return true;}}
+        return false;}
+    const ground=(x,z)=>physicalSurface(x,z)+CONFIG.collision.groundClearance;
+    function block(p){return p[0]<CONFIG.world.min||p[0]>CONFIG.world.max||p[2]<CONFIG.world.min||p[2]>CONFIG.world.max||p[1]>CONFIG.world.ceiling||p[1]<physicalSurface(p[0],p[2])+.23||solid(p);}
+    function nearbyRock(p){let best=null;for(let o of collisionGrid.get(Math.floor(p[0]/cell)+','+Math.floor(p[2]/cell))||[]){if(!o.rock||p[1]<o.b-.2||p[1]>o.t+.42||Math.hypot(p[0]-o.x,p[2]-o.z)>o.r+CONFIG.owl.radius+.35)continue;if(!best||o.t>best.t)best=o;}return best;}
+    function slide(step){
+        let p=flight.pos,limit=q=>{let x=clamp(q[0],CONFIG.world.min,CONFIG.world.max),z=clamp(q[2],CONFIG.world.min,CONFIG.world.max);return [x,clamp(q[1],ground(x,z),CONFIG.world.ceiling),z];},q=limit(add(p,step));
+        if(!solid(q)){flight.pos=q;return 1;}
+        let mag=Math.hypot(step[0],step[2]),dir=norm([step[0],0,step[2]]),options=[],rock=nearbyRock(q);
+        // A low rock is a climbable flight obstacle, not a dead end. Rise at bounded speed.
+        if(rock){let rise=Math.min(.16,Math.max(.035,len(step)*.75));options.push([step[0]*.65,rise,step[2]*.65],[0,rise,0]);}
+        // Project the requested motion onto the actual cylinder tangent, then try local steering alternatives.
+        for(let o of collisionGrid.get(Math.floor(q[0]/cell)+','+Math.floor(q[2]/cell))||[]){if(o.type!=='cyl'||q[1]<o.b-.1||q[1]>o.t+.2||Math.hypot(q[0]-o.x,q[2]-o.z)>o.r+CONFIG.owl.radius)continue;let n=norm([p[0]-o.x,0,p[2]-o.z]),d=dot(step,n),t=sub(step,mul(n,Math.min(0,d)));options.push(t,add(mul([-n[2],0,n[0]],mag*.82),[0,Math.max(step[1],0),0]),add(mul([n[2],0,-n[0]],mag*.82),[0,Math.max(step[1],0),0]));}
+        for(let angle of [.55,-.55,1.05,-1.05,1.55,-1.55]){let c=Math.cos(angle),sn=Math.sin(angle);options.push([(dir[0]*c-dir[2]*sn)*mag*.8,Math.max(step[1],0),(dir[0]*sn+dir[2]*c)*mag*.8]);}
+        options.push([step[0],step[1],0],[0,step[1],step[2]],[0,Math.max(.02,Math.min(.10,len(step)*.5)),0]);
+        let best=p,score=-Infinity;for(let v of options){let a=limit(add(p,v));if(solid(a)||len(sub(a,p))<.001)continue;let advance=dot(sub(a,p),dir),rise=a[1]-p[1],value=advance+.18*len(sub(a,p))+(rock?rise*1.25:0);if(value>score){best=a;score=value;}}
+        flight.pos=best;return best===p?0:.7;
+    }
+

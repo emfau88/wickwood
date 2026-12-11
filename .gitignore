@@ -7,3 +7,5 @@ experimente/look-test_v3/look/
 experimente/look-test_v3/look_v*.html
 node_modules/
 *.log
+# build output (node tools/build.js)
+dist/

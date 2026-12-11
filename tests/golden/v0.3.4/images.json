@@ -1,0 +1,98 @@
+{
+ "size": [
+  960,
+  540
+ ],
+ "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001681) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "views": [
+  {
+   "name": "dorf_laterne",
+   "hash": "b30aa579",
+   "size": [
+    960,
+    540
+   ],
+   "draws": 179,
+   "tris": 132384,
+   "colours": 28389
+  },
+  {
+   "name": "alter_baum",
+   "hash": "cf4614be",
+   "size": [
+    960,
+    540
+   ],
+   "draws": 143,
+   "tris": 103774,
+   "colours": 16411
+  },
+  {
+   "name": "muehle_fluss",
+   "hash": "b583d0e1",
+   "size": [
+    960,
+    540
+   ],
+   "draws": 149,
+   "tris": 122825,
+   "colours": 20473
+  },
+  {
+   "name": "ruinen",
+   "hash": "5db32476",
+   "size": [
+    960,
+    540
+   ],
+   "draws": 125,
+   "tris": 95441,
+   "colours": 9579
+  },
+  {
+   "name": "mondsee_himmel",
+   "hash": "5607530c",
+   "size": [
+    960,
+    540
+   ],
+   "draws": 73,
+   "tris": 85584,
+   "colours": 8965
+  },
+  {
+   "name": "aussenwelt",
+   "hash": "ee017382",
+   "size": [
+    960,
+    540
+   ],
+   "draws": 69,
+   "tris": 59262,
+   "colours": 10171
+  },
+  {
+   "name": "eule_nah",
+   "hash": "268c46ff",
+   "size": [
+    960,
+    540
+   ],
+   "draws": 122,
+   "tris": 87010,
+   "colours": 16602
+  },
+  {
+   "name": "figuren",
+   "hash": "bb73f9c7",
+   "size": [
+    960,
+    540
+   ],
+   "draws": 169,
+   "tris": 117355,
+   "colours": 28197
+  }
+ ],
+ "errors": []
+}

@@ -6,6 +6,7 @@ import { on } from '../core/events.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/math.js';
 import { Living } from '../living/index.js';
+import { lava } from '../living/lava.js';
 import { terrainHeight } from '../sim/collision.js';
 import { toast } from '../sim/notify.js';
 import { anim, camera, flight, input, key, runtime, ui } from '../sim/state.js';
@@ -47,6 +48,7 @@ export function initAudio() {
     quietWings = 0,
     nextHen = 0,
     nextFrog = 0,
+    nextBlub = 0,
     henPos = null;
 
   const readPref = () => {
@@ -205,6 +207,11 @@ export function initAudio() {
     if (paddle !== null && pi !== paddle)
       play('paddle', { creak: pi % 6 === 0 }, [MILL[0], wy2 - 1.5, MILL[1]], 45);
     paddle = pi;
+    // lava flower in the talons: now and then a thick bubble bursts (V0.3.8)
+    if (lava.held && runtime.simTime > nextBlub) {
+      nextBlub = runtime.simTime + 0.45 + kit.rnd() * 0.9;
+      play('lavaBlub');
+    }
     if (runtime.frame % 8 === 0) {
       ambient(now);
       layers.crickets.tick(now, AHEAD);
@@ -234,6 +241,11 @@ export function initAudio() {
   on('keyReturned', () => play('keyReturned'));
   on('strike', () => play('strike'));
   on('foxFlee', a => play('fox', {}, a.p, 70));
+  // a lava drop lands (V0.3.8): in water it hisses; elsewhere it sizzles, at most about four times a second
+  on('lavaLanded', l => {
+    if (l.water) play('lavaHiss', {}, l.p, 45);
+    else if (free('lava', 0.22)) play('lavaDrop', {}, l.p, 30);
+  });
   on('alarm', a => {
     if (a.type === 'hen' && free('hen', 1.2)) play('cluck', { alarm: true }, a.p, 40);
     else if (a.type === 'mouse' && free('mouse', 0.5)) play('squeak', {}, a.p, 15);

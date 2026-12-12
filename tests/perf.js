@@ -3,6 +3,7 @@
 //   node tests/perf.js --rounds 3    3 Laeufe je Ziel
 //   node tests/perf.js --self        Referenz gegen Referenz: zeigt, wie stark die Messung von selbst streut
 //   node tests/perf.js --blume       der Build fliegt die Route mit der Schimmerblume in den Krallen (Glitzer und Blasen)
+//   node tests/perf.js --lava        der Build fliegt die Route mit der Lavablume in den Krallen (Tropfen, Pfuetzen, Dampf)
 //   node tests/perf.js --ref Wickwood_V0.3.6/wickwood_v0.3.6.html   andere Referenz; ab V0.3.6 hat die Auslieferung den
 //                                    Test-Zugang eingebaut und wird so gemessen, aeltere bekommen ihn aus ref-instrument.js
 // Szenario phone_cpu4x_vsync aus audit/tests/t6_perf.js: 915x412, DPR 2,625, CPU 4x gedrosselt, Autopilot-Route etwa 65 s.
@@ -12,17 +13,22 @@
 // Ergebnis: Tabelle hier, alle Werte in tests/out/perf.json. Kein Bestanden/Durchgefallen: die Schwelle folgt erst aus --self-Laeufen.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
-const { chromium, sleep, withSound, withFlower } = require('./lib');
+const { chromium, sleep, withSound, withFlower, withLava } = require('./lib');
 // Ab V0.3.5 mit Ton wie bei einem Spieler: der Build spielt Klaenge, die Referenz V0.3.4 hat keine beim Start.
-// Der Unterschied zeigt also, was der Ton kostet. Ab V0.3.7 ebenso mit der Schimmerblume am alten Baum.
+// Der Unterschied zeigt also, was der Ton kostet. Ab V0.3.7 ebenso mit der Schimmerblume am alten Baum, ab V0.3.8 mit
+// der Lavablume an den Ruinen.
 withSound();
 withFlower();
+withLava();
 
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), WORK = path.join(OUT, 'perf');
 const argv = process.argv.slice(2), fi = argv.indexOf('--ref');
 const REFERENCE = fi >= 0 ? path.resolve(argv[fi + 1]) : path.join(ROOT, 'Wickwood_V0.3.4', 'wickwood_v0.3.4.html');
 const HOOKED = fs.readFileSync(REFERENCE, 'utf8').includes('__WW_TEST__');
-const self = argv.includes('--self'), blume = argv.includes('--blume');
+const self = argv.includes('--self');
+// welches Fundstueck die Eule auf der Route traegt (nur der Build)
+const carry = argv.includes('--lava') ? 'lava' : argv.includes('--blume') ? 'flower' : null,
+  carryName = { flower: 'Schimmerblume', lava: 'Lavablume' }[carry];
 const ri = argv.indexOf('--rounds'), rounds = ri >= 0 ? Number(argv[ri + 1]) : 2;
 if (!Number.isInteger(rounds) || rounds < 1) { console.error('--rounds braucht eine ganze Zahl ab 1'); process.exit(2); }
 const SCENARIO = { name: 'phone_cpu4x_vsync', viewport: { width: 915, height: 412 }, dpr: 2.625, throttle: 4, routeTimeoutMs: 75000 };
@@ -57,9 +63,9 @@ const AUTOPILOT = () => {
   tick.__ap = true;
   requestAnimationFrame(tick);
 };
-// --blume: vor der Route die Schimmerblume greifen (aus der Luft neben ihr), dann traegt die Eule sie die ganze Route
-const GRAB = () => {
-  const w = window.__ww, F = w.flight, L = w.Living, it = L.state.items.find(i => i.id === 'flower');
+// --blume, --lava: vor der Route die Blume greifen (aus der Luft neben ihr), dann traegt die Eule sie die ganze Route
+const GRAB = id => {
+  const w = window.__ww, F = w.flight, L = w.Living, it = L.state.items.find(i => i.id === id);
   if (!it) return false;
   const yawTo = (a, b) => Math.atan2(b[0] - a[0], -(b[2] - a[2]));
   for (let k = 0; k < 12; k++) for (const hh of [0.6, 1.2]) {
@@ -67,7 +73,7 @@ const GRAB = () => {
     if (w.solid(p)) continue;
     Object.assign(F, { pos: p, yaw: yawTo(p, it.pos), pitch: 0, bank: 0, speed: 0, perched: false, landTarget: null, autoLand: false });
     L.update(1 / 60);
-    if (L.state.nearest === 'flower') { L.interact(); return L.state.held === 'flower'; }
+    if (L.state.nearest === id) { L.interact(); return L.state.held === id; }
   }
   return false;
 };
@@ -93,7 +99,7 @@ async function measure(file, grab) {
     const loadMs = Date.now() - t0;
     const marks = await page.evaluate(() => Object.fromEntries(performance.getEntriesByType('mark').map(e => [e.name, e.startTime])));
     await page.click('#start');
-    const grabbed = grab ? await page.evaluate(GRAB) : null;
+    const grabbed = grab ? await page.evaluate(GRAB, grab) : null;
     await page.evaluate(AUTOPILOT); await sleep(1500);
     await page.evaluate(() => { const P = window.__perf; P.js = []; P.iv = []; P.t0 = performance.now(); P.on = true; });
     const tr = Date.now();
@@ -101,7 +107,7 @@ async function measure(file, grab) {
     const r = await page.evaluate(() => {
       const P = window.__perf; P.on = false; P.t1 = performance.now();
       const long = P.long.filter(([s]) => s >= P.t0 && s <= P.t1);
-      const L = window.__ww.Living, sp = L.sparkles && L.sparkles.kinds;
+      const L = window.__ww.Living, sp = L.sparkles && [...L.sparkles.kinds, ...(L.lava ? L.lava.kinds : [])];
       return { js: P.js, iv: P.iv, long: long.length, longMs: long.reduce((a, l) => a + l[1], 0), ap: window.__ap,
         held: L.state.held, particles: sp ? sp.map(k => k.name + ' ' + k.total + (k.total > k.cap ? ' (liegen ' + k.cap + ')' : '')).join(', ') : null };
     });
@@ -140,7 +146,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
   }
   const probe = await chromium.launch({ headless: true }), browserVersion = probe.version(); await probe.close();
   const result = {
-    note: IDLE, mode: self ? 'self (Referenz gegen Referenz)' : 'Referenz gegen Build' + (blume ? ', Build mit der Schimmerblume in den Krallen' : ''), scenario: SCENARIO, rounds,
+    note: IDLE, mode: self ? 'self (Referenz gegen Referenz)' : 'Referenz gegen Build' + (carry ? ', Build mit der ' + carryName + ' in den Krallen' : ''), scenario: SCENARIO, rounds,
     targets: Object.fromEntries(targets.map(t => [t.label, path.relative(ROOT, t.file).replace(/\\/g, '/')])),
     machine: { cpu: os.cpus()[0].model.trim(),cores: os.cpus().length, ramGB: Math.round(os.totalmem() / 2 ** 30), platform: os.platform() + ' ' + os.release(), node: process.version, chromium: browserVersion },
     started: new Date().toISOString(), runs: [],
@@ -149,9 +155,9 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
   for (let round = 1; round <= rounds; round++) {
     for (const t of targets) {
       process.stdout.write('Lauf ' + t.label + ' #' + round + ' ... ');
-      const m = await measure(t.file, blume && t.label === 'build');
+      const m = await measure(t.file, t.label === 'build' ? carry : null);
       result.runs.push({ target: t.label, round, ...m }); save();
-      console.log(m.fpsMean + ' FPS, JS p95 ' + m.jsPerFrame.p95 + ' ms, Route ' + m.route + (m.particles ? ', Blume ' + (m.grabbed && m.heldAtEnd === 'flower' ? 'getragen' : 'NICHT getragen') + ', ' + m.particles : '') + (m.pageErrors.length ? ', FEHLER: ' + m.pageErrors.join(' | ') : ''));
+      console.log(m.fpsMean + ' FPS, JS p95 ' + m.jsPerFrame.p95 + ' ms, Route ' + m.route + (m.particles ? ', ' + carryName + ' ' + (m.grabbed && m.heldAtEnd === carry ? 'getragen' : 'NICHT getragen') + ', ' + m.particles : '') + (m.pageErrors.length ? ', FEHLER: ' + m.pageErrors.join(' | ') : ''));
     }
   }
   result.median = {};
@@ -173,7 +179,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
   line(targets[1].label + ' - ' + targets[0].label, COLS.map(([k]) => result.delta[k]));
   console.log('\nFPS = mittlere Bildrate · Int = Frame-Abstand in ms · JS = JavaScript pro Frame in ms · Long = Long Tasks waehrend der Route'
     + ' · Laden = bis Test-Zugang bereit, ms · Welt = ww:start bis ww:living1, ms');
-  const bad = result.runs.filter(r => !r.routeDone || r.pageErrors.length || (r.particles && !(r.grabbed && r.heldAtEnd === 'flower')));
+  const bad = result.runs.filter(r => !r.routeDone || r.pageErrors.length || (r.particles && !(r.grabbed && r.heldAtEnd === carry)));
   if (bad.length) console.log('UNGUELTIG: ' + bad.map(r => r.target + ' #' + r.round + (r.routeDone ? ' Seitenfehler' : ' Route nicht beendet')).join(', '));
   console.log('Alle Werte: tests/out/perf.json. ' + IDLE);
   process.exit(bad.length ? 1 : 0);

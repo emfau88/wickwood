@@ -29,6 +29,11 @@ fünf Fundstücke wie V0.3.4, und alle Vergleiche mit der Referenz bleiben gült
 zeigt t20 (Teil E). `perf.js` misst wie ein Spieler mit der Blume am Baum; `perf.js --blume` fliegt die ganze Route mit der
 Blume in den Krallen (Glitzer und Blasen).
 
+**Lavablume (ab V0.3.8):** Ebenso laufen alle Tests außer t21 ohne die Lavablume (`window.__WW_LAVA__ = false`). So bleibt
+auch t20 genau so, wie es für V0.3.7 nachgewiesen ist. t21 lädt die Bildhilfen aus t20 und schaltet danach die
+Schimmerblume wieder ab (`withFlower(false)`); nur Teil F2 holt beide Blumen ins Nest. `perf.js` misst mit beiden Blumen an
+ihrem Platz; `perf.js --lava` fliegt die ganze Route mit der Lavablume in den Krallen.
+
 | Prüfung | Soll |
 |---|---|
 | eingefrorene Versionen (`tools/check-frozen.js`) | V0.3.2 bis V0.3.4, HTML und ZIP, unverändert |
@@ -47,6 +52,7 @@ Blume in den Krallen (Glitzer und Blasen).
 | t18 Klang (ab V0.3.5, nur Build) | 29 feste Aktionen bei angehaltener Uhr einmal mit „Ton aus“ und einmal mit Ton: Eule, Kamera, lebendige Welt und HUD danach jeweils gleich (der Ton ändert nichts am Spiel); mit Ton alle 17 Klangarten gespielt (Flügel, Abheben, Landen, Schritte, Anstoßen, Greifen, Loslassen, Nest, Schlüssel, Krallenstoß, Fuchs, Ruf, Heimkehr, Hühner, Maus, Mühle, Frosch), Hintergrundspuren mit Pegel, höchstens 28 Stimmen, 0 Konsolenfehler; „Ton aus“ wird gemerkt und gilt nach Neuladen; alle Klänge offline gerechnet ohne Übersteuerung und ungültige Werte |
 | t19 Look 1 (ab V0.3.6, nur Build) | elf feste Ansichten (die acht aus t14 und drei Nahaufnahmen der Eule) im Look 1 und im alten Look: jede mit Inhalt, Look 1 überall anders als der alte Look, wiederholbar, Qualität Niedrig anders als Auto; Rückfall, wenn Framebuffer nicht gehen (weiter im Look 1 ohne Nachbearbeitung und Mondschatten, genau zwei Warnungen) und wenn der Shader von Look 1 nicht übersetzt (alter Look, Bild gleich dem alten Look); Himmel aus `sky.frag.glsl` gleich dem CSS-Verlauf `#sky` (höchstens 1/255, drei Größen); 0 Konsolenfehler. Schreibt `look1_*.png` und `look0_*.png` |
 | t20 Schimmerblume (ab V0.3.7, nur Build) | A: die Blume steht frei auf dem Boden vor dem alten Baum und ist greifbar; B: Glitzer und Blasen entstehen nur im Flug mit der Blume (nicht ohne Blume, nicht im Sitzen und Watscheln), so viele wie eingestellt (Gleiten, Flügelschlag, Qualität Niedrig halb so viele); C: jedes Teilchen landet auf dem Boden, Dach oder Fels darunter (höchstens 1 cm daneben), fällt so langsam wie eingestellt, ist nie unter dem Boden und liegt danach still, auch nach dem Loslassen und 60 s weiter; D: Obergrenze 6000 Glitzer und 400 Blasen, danach ersetzen neue die ältesten; E: zwei Seiten, eine mit und eine ohne Blume, gleicher Ablauf (an der Blume greifen, 6 s fliegen, Feder ins Nest): Eule, Kamera, Bewohner, Tiere und andere Fundstücke gleich; F: ein Spielstand ohne Blume lädt mit Blume wie ohne, die Blume kommt auf ihren eigenen Platz im Nest; G: nach dem Neuladen keine Teilchen mehr, Blume weiter im Nest, Spielstand weiter Version 1; H: 0 Konsolenfehler. Schreibt `blume_*.png` und `res_flower.json` |
+| t21 Lavablume (ab V0.3.8, nur Build) | A: die Lavablume steht frei auf dem Boden im Steinkreis der Vergessenen Ruinen und ist greifbar; B: Tropfen entstehen nur im Flug mit ihr (nicht ohne, nicht im Sitzen und Watscheln), so viele wie eingestellt (Gleiten 2,5/s, Flügelschlag 7/s, Niedrig halb so viele), kein Glitzer dabei; C: jeder Tropfen fällt fast senkrecht (höchstens 25 cm Drift), immer schneller (Fallzeit aus der Höhe), landet auf Boden, Dach, Fels oder Wasser darunter (höchstens 1 cm daneben) und liegt danach still, auch nach dem Loslassen und 60 s weiter; ins Wasser fallende sind eigene Tropfen, die dort erlöschen, mit je 3 Dampfwolken; jede Landung wird genau einmal gemeldet; D: Obergrenze 400 Tropfen, 60 im Wasser, 180 Dampfwolken, danach ersetzen neue die ältesten; E: zwei Seiten, mit und ohne Lavablume, gleicher Ablauf (an ihr greifen, 6 s übers Dorf fliegen, Feder ins Nest): Eule, Kamera, Bewohner, Tiere und andere Fundstücke gleich; F: ein Spielstand ohne Lavablume lädt mit ihr wie ohne, sie kommt auf ihren eigenen Nestplatz (108°), auch ohne Schimmerblume; F2: mit beiden Blumen liegen beide auf ihren Plätzen; G: nach dem Neuladen keine Tropfen, Pfützen und Dampf mehr, Lavablume weiter im Nest, Spielstand weiter Version 1; H: mit Ton spielen Blubbern, Tropfen und Zischen; 0 Konsolenfehler. Schreibt `lava_*.png` und `res_lava.json` |
 
 Ergebnisse und Protokolle jedes Laufs: `tests/out/ref/` und `tests/out/dist/` (nicht im Git).
 
@@ -108,6 +114,7 @@ muss darüber liegen, oder es braucht mehr Runden und einen ruhigeren Rechner.
 | `browser/views.js` | die festen Ansichten für t14 und t19 |
 | `browser/t19_look.js` | neu (V0.3.6): Look 1, siehe Tabelle oben |
 | `browser/t20_flower.js` | neu (V0.3.7): Schimmerblume, siehe Tabelle oben |
+| `browser/t21_lava.js` | neu (V0.3.8): Lavablume, siehe Tabelle oben |
 | `browser/t15_layout.js` | neu: Lage, Größe und berechneter Stil jedes HTML-Elements (Handy und Rechner, vor und nach dem Start), bei angehaltener Uhr |
 | `browser/t17_texts.js` | neu: HUD-Texte bei angehaltener Uhr, Frame für Frame (siehe `golden/v0.3.4/README.md`) |
 | `browser/t18_sound.js` | neu (V0.3.5): Klang, siehe Tabelle oben; baut für den Offline-Teil `src/ui/sounds.js` mit esbuild in eine Prüfseite |

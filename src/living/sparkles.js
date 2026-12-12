@@ -13,11 +13,13 @@ import { anim, graphics } from '../sim/state.js';
 // Floats per particle: start x y z, landing x y z, time it appears, seconds to fall, seed (0..1).
 export const FLOATS = 9;
 
-// rate: particles per second gliding and flapping. speed: fall speed in m/s. size: radius in m (from the seed, the
-// same formula as in sparkle.vert.glsl). spread: random offset at the flower. drift: how far it drifts while falling.
+// style: how render/sparkles.js draws the kind. rate: particles per second gliding and flapping. speed: fall speed in
+// m/s. size: radius in m (from the seed, the same formula as in sparkle.vert.glsl). spread: random offset at the
+// flower. drift: how far it drifts while falling.
 const KINDS = [
   {
     name: 'glitter',
+    style: 0,
     cap: 6000,
     rate: [40, 120],
     speed: [0.5, 0.85],
@@ -27,6 +29,7 @@ const KINDS = [
   },
   {
     name: 'bubble',
+    style: 1,
     cap: 400,
     rate: [3, 7],
     speed: [0.24, 0.36],
@@ -52,7 +55,7 @@ export const sparkles = {
 };
 
 // The same number for the same inputs, between 0 and 1.
-function hash(n, k) {
+export function hash(n, k) {
   let h = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(k + 0x632be5ab, 0xc2b2ae35);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
   h = Math.imul(h ^ (h >>> 12), 0x297a2d39);

@@ -1,5 +1,6 @@
 // renderWorld(): sky, world chunks, water, mill wheel, fireflies, smoke. finishFrame(): Look 1 smoke, glitter and soap
-// bubbles from the shimmer flower (V0.3.7, any look, only once there are some), Look 1 post pass.
+// bubbles from the shimmer flower (V0.3.7) and lava from the lava flower (V0.3.8) (any look, only once there are some),
+// Look 1 post pass.
 // The look of a frame: graphics.look 0 draws exactly as V0.3.4; 1 (V0.3.6) adds moon and contact shadows, soft smoke
 // and, unless quality is Low, the post pass with sky, moon halo, bloom and vignette (render/post.js).
 // Layer 5 (view). Owns no state (frameLook, framePost and frameView only carry the frame from renderWorld to
@@ -9,6 +10,7 @@
 import { CONFIG } from '../core/config.js';
 import { I, MM, PI, RX, T, clamp, cross, dot, len, look, norm, persp, sub } from '../core/math.js';
 import { Living } from '../living/index.js';
+import { lava } from '../living/lava.js';
 import { FLOATS, sparkleCount, sparkles } from '../living/sparkles.js';
 import { draw, metrics } from '../render/draw.js';
 import { canvas, gl } from '../render/gl.js';
@@ -134,11 +136,12 @@ export function renderWorld(target) {
   }
 }
 
-// See-through things after everything solid: Look 1 soft chimney smoke, then glitter and bubbles; then the post pass.
-// In look 0 without glitter nothing happens here.
+// See-through things after everything solid: Look 1 soft chimney smoke, then glitter, bubbles and lava; then the
+// post pass. In look 0 without glitter and lava nothing happens here.
+const particleKinds = [...sparkles.kinds, ...lava.kinds];
 export function finishFrame() {
   if (frameLook) smoke();
-  if (frameView && drawSparkles(sparkles.kinds, FLOATS, sparkleCount, { ...frameView, post: framePost }))
+  if (frameView && drawSparkles(particleKinds, FLOATS, sparkleCount, { ...frameView, post: framePost }))
     gl.useProgram(prog);
   if (framePost) {
     endPost();

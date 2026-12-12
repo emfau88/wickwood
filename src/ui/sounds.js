@@ -441,6 +441,46 @@ export const SOUNDS = {
     }
     return 0.5;
   },
+
+  // Lava flower. A drop lands: a short sizzle and a soft, low plop.
+  lavaDrop(kit, out, t) {
+    burst(kit, out, t, {
+      dur: 0.16,
+      freq: 5200,
+      freq1: 2600,
+      q: 0.7,
+      type: 'highpass',
+      attack: 0.004,
+      peak: 0.07,
+    });
+    const g = voice(kit, out, t, 0.004, 0.06, 0.07);
+    osc(kit, 'sine', t, 0.08, 170, 90).connect(g);
+    return 0.25;
+  },
+
+  // A drop goes out in water: a hiss that swells and fades, with a little crackle in it.
+  lavaHiss(kit, out, t) {
+    burst(kit, out, t, { dur: 0.75, freq: 3600, freq1: 1700, q: 0.6, attack: 0.05, peak: 0.12, wet: 0.2 });
+    for (let i = 0; i < 4; i++)
+      burst(kit, out, t + 0.04 + i * 0.07 + kit.rnd() * 0.04, {
+        dur: 0.015,
+        freq: 6000,
+        type: 'highpass',
+        peak: 0.03,
+      });
+    return 0.9;
+  },
+
+  // While the owl holds the lava flower: one thick bubble bursting, deep and quiet.
+  lavaBlub(kit, out, t) {
+    const f = 110 + kit.rnd() * 50,
+      g = voice(kit, out, t, 0.01, 0.07, 0.12, 0.1);
+    osc(kit, 'sine', t, 0.13, f, f * 2.2)
+      .connect(filter(kit, 'lowpass', 600))
+      .connect(g);
+    burst(kit, out, t + 0.09, { dur: 0.04, freq: 900, q: 1.2, peak: 0.025 });
+    return 0.25;
+  },
 };
 
 // ---- ambient layers: persistent nodes whose level the game sets; some schedule short sounds themselves ----------

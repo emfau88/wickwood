@@ -10,4 +10,6 @@ export const ITEMS = [
   { id: 'gem2', name: 'Flusskristall', type: 'gem', x: 19, z: -12, owner: null },
   // the shimmer flower, in front of the old tree's entrance; carried in flight it scatters glitter and soap bubbles
   { id: 'flower', name: 'Schimmerblume', type: 'flower', x: -25, z: 27.5, owner: null },
+  // the lava flower, in the stone circle of the forgotten ruins; carried in flight it drips glowing lava
+  { id: 'lava', name: 'Lavablume', type: 'lava', x: -46.5, z: -39.5, owner: null },
 ];

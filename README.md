@@ -5,15 +5,18 @@ Das Spiel ist eine einzige HTML-Datei mit eigenem WebGL2-Renderer. Es läuft off
 
 ## ▶ Spielen
 
-**[Jetzt spielen: V0.3.7 mit Schimmerblume](https://emfau88.github.io/wickwood/Wickwood_V0.3.7/wickwood_v0.3.7.html)**
+**[Jetzt spielen: V0.3.8 mit Lavablume](https://emfau88.github.io/wickwood/Wickwood_V0.3.8/wickwood_v0.3.8.html)**
 
-Die Schimmerblume steht vor dem Eingang des alten Baums. Greifen und losfliegen: Glitzer und Seifenblasen fallen hinter
-der Eule zu Boden.
+Die Lavablume steht im Steinkreis der Vergessenen Ruinen. Greifen und losfliegen: Glühende Tropfen fallen hinter der Eule
+zu Boden und kühlen zu dunkler Kruste ab, im Wasser zischen sie. Noch brennt nichts; das Feuer kommt ab V0.3.9
+([Plan](PLAN_LAVABLUME.md)). Die Schimmerblume steht weiter vor dem Eingang des alten Baums.
 
 - Startseite mit allen Versionen: https://emfau88.github.io/wickwood/
+- V0.3.7 (Schimmerblume, ohne Lavablume, zum Vergleich): https://emfau88.github.io/wickwood/Wickwood_V0.3.7/wickwood_v0.3.7.html
 - V0.3.6 (Look 1 ohne Blume, zum Vergleich): https://emfau88.github.io/wickwood/Wickwood_V0.3.6/wickwood_v0.3.6.html
 - **Hörproben (jeder Klang einzeln zum Antippen, vier Stimmungen):** https://emfau88.github.io/wickwood/experimente/klang_v1/klangproben.html
 - V0.3.5 (mit Klang, alter Look, zum Vergleich): https://emfau88.github.io/wickwood/Wickwood_V0.3.5/wickwood_v0.3.5.html
+- **Bilder der Lavablume:** [`Wickwood_V0.3.8/bilder/`](Wickwood_V0.3.8/bilder/)
 - **Bilder der Schimmerblume:** [`Wickwood_V0.3.7/bilder/`](Wickwood_V0.3.7/bilder/)
 - **Vergleichsbilder Look 1 vorher/nachher:** [`Wickwood_V0.3.6/vergleich/`](Wickwood_V0.3.6/vergleich/)
 - V0.3.4 (ohne Klänge, zum Vergleich): https://emfau88.github.io/wickwood/Wickwood_V0.3.4/wickwood_v0.3.4.html
@@ -21,7 +24,7 @@ der Eule zu Boden.
 - **HUD-Test (drei Varianten zum Umschalten, oben in der Mitte):** https://emfau88.github.io/wickwood/experimente/hud-test_v1/wickwood_hud-test.html
 - V0.3.3 (neuer Farblook, noch ohne Fehlerbehebungen): https://emfau88.github.io/wickwood/Wickwood_V0.3.3/wickwood_v0.3.3.html
 - Referenz V0.3.2 (alter Farblook): https://emfau88.github.io/wickwood/Wickwood_V0.3.2/wickwood_v0.3.2.html
-- Offline: [`Wickwood_V0.3.7.zip`](Wickwood_V0.3.7.zip) herunterladen, entpacken, die HTML-Datei im Browser öffnen.
+- Offline: [`Wickwood_V0.3.8.zip`](Wickwood_V0.3.8.zip) herunterladen, entpacken, die HTML-Datei im Browser öffnen.
 
 ### Steuerung
 
@@ -42,7 +45,8 @@ Ton und Qualität liegen als Buttons am Bildschirmrand. Der Ton startet mit dem 
 
 | Version | Inhalt |
 |---|---|
-| **V0.3.7** | Schimmerblume: eine Regenbogenblume vor dem Eingang des alten Baums. Wer sie im Flug trägt, streut Glitzer und Seifenblasen, die langsam zu Boden fallen und bis zum Neuladen liegen bleiben. Sonst ist das Spiel unverändert. Siehe [Testbericht](Wickwood_V0.3.7/TESTBERICHT.md). |
+| **V0.3.8** | Lavablume, der erste von vier Schritten zu Feuer und Zerstörung: eine glühende Blume im Steinkreis der Vergessenen Ruinen. Wer sie im Flug trägt, lässt glühende Tropfen fallen. Sie landen als Pfützen, die in etwa einer halben Minute zu dunkler Kruste abkühlen; im Wasser zischen sie und dampfen. Nach dem Neuladen ist alles weg. Noch brennt nichts. Siehe [Testbericht](Wickwood_V0.3.8/TESTBERICHT.md) und [Plan](PLAN_LAVABLUME.md). |
+| V0.3.7 | Schimmerblume: eine Regenbogenblume vor dem Eingang des alten Baums. Wer sie im Flug trägt, streut Glitzer und Seifenblasen, die langsam zu Boden fallen und bis zum Neuladen liegen bleiben. Sonst ist das Spiel unverändert. Siehe [Testbericht](Wickwood_V0.3.7/TESTBERICHT.md). |
 | V0.3.6 | Look 1: Mondschatten von Häusern, Bäumen und Hügeln, Kontaktschatten unter Eule und Figuren, sanftes Leuchten auf Fenstern, Laternen, Glühwürmchen und Mond, Mondhof, weicher Rauch, Farbflecken im Gelände, kleinere Mäuse und eine neue Eule mit geschichtetem Gefieder. Auf „Niedrig“ ohne Leuchten und Mondschatten. Spielverhalten unverändert. Siehe [Testbericht](Wickwood_V0.3.6/TESTBERICHT.md). |
 | V0.3.5 | Klang: Wind, Grillen, Wasser, Mühle, Hühner und Frösche im Hintergrund, dazu Flügelschläge, Landen je nach Untergrund, Schritte, Greifen, Nest, Schlüssel, Fuchs, Eulenruf und Heimkehr. Alles im Browser erzeugt, ohne Sounddateien. Sonst ist das Spiel unverändert. Siehe [Testbericht](Wickwood_V0.3.5/TESTBERICHT.md). |
 | V0.3.4-src | Fundament: dasselbe Spiel wie V0.3.4, aber aus 36 Modulen in `src/` gebaut, mit lesbaren Shadern, Farbpalette und Inhalten als Daten und einem Regressions-Gate (`npm test`). Im Spiel ändert sich nichts außer dem Schriftzug „0.3.4-src“. Siehe [Testbericht](Wickwood_V0.3.4-src/TESTBERICHT.md). |
@@ -57,7 +61,9 @@ Nächste Schritte: [ROADMAP.md](ROADMAP.md).
 ## Projektstruktur
 
 ```
-Wickwood_V0.3.7/          aktuelle spielbare Version (Schimmerblume), Testbericht, Bilder
+Wickwood_V0.3.8/          aktuelle spielbare Version (Lavablume), Testbericht, Bilder, Messdaten
+Wickwood_V0.3.8.zip       Offline-Paket
+Wickwood_V0.3.7/          V0.3.7 (Schimmerblume), Testbericht, Bilder
 Wickwood_V0.3.7.zip       Offline-Paket
 Wickwood_V0.3.6/          V0.3.6 (Look 1), Testbericht, Vergleichsbilder
 Wickwood_V0.3.6.zip       Offline-Paket

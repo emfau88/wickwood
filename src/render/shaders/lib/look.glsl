@@ -60,3 +60,12 @@ vec3 shimmer(vec3 c, vec3 n, vec3 v, vec3 p) {
   float h = tm * .08 + dot(p, vec3(2.1, 3.3, 1.7)) + (1. - abs(dot(n, v))) * 1.2;
   return mix(c, .55 + .45 * cos(6.2831853 * (h + vec3(0., .33, .67))), .7);
 }
+
+// Lava flower (V0.3.8): how much a point of a petal glows, 0..1. Thin cracks where two crossing waves meet zero, and
+// the very tips (brightest vertex colour) glow too; it all pulses slowly, the pulse runs up the flower.
+float lavaCracks(vec3 p) {
+  float w = sin(p.x * 31. + sin(p.y * 19. + tm * .6) * 1.8) + sin(p.z * 29. + sin(p.x * 15.) * 1.4 + p.y * 11.);
+  float crack = 1. - smoothstep(0., .22, abs(w));
+  float pulse = .62 + .38 * sin(tm * 1.9 - p.y * 5.);
+  return clamp((crack * .85 + smoothstep(.7, .95, col.r) * .35) * pulse, 0., 1.);
+}

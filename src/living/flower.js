@@ -1,4 +1,5 @@
-// The shimmer flower (V0.3.7): a model in three parts, drawn by living/index.js.
+// The shimmer flower (V0.3.7) and the lava flower (V0.3.8, lavaMeshes below): models in three parts, drawn by
+// living/index.js.
 //   stem    stem and leaves, lit like every item
 //   bloom   two rings of petals around a glowing core. In Look 1 world.frag draws it as kind 5 (colours move
 //           through the rainbow with time and viewing angle); in the old look it keeps one colour per petal.
@@ -126,5 +127,80 @@ export function flowerMeshes() {
     );
   }
   ell(spark, [0, 0, 0], [0.014, 0.014, 0.014], C(PALETTE.items.flowerSpark), 1, 6, 4);
+  return { stem: stem.build(), bloom: bloom.build(), spark: spark.build() };
+}
+
+// The lava flower (V0.3.8): the same three parts and size. A charred stem; petals like tongues of flame, from dark
+// crust at the base to glowing tips; a molten core. In Look 1 world.frag draws the bloom as kind 6 (glowing cracks
+// that pulse slowly); in the old look it keeps the colours of the model. Its sparks are embers rising from the bloom.
+export function lavaMeshes() {
+  const P = PALETTE.items,
+    crust = C(P.lavaCrust),
+    glow = C(P.lavaGlow),
+    stem = new Mesh(),
+    bloom = new Mesh(),
+    spark = new Mesh();
+  bloom.smoothEll = spark.smoothEll = true;
+  tube(
+    stem,
+    [
+      [0, 0, 0],
+      [-0.03, 0.18, 0.015],
+      [CENTRE[0], CENTRE[1] - 0.02, CENTRE[2]],
+    ],
+    [0.026, 0.019, 0.014],
+    C(P.lavaStem),
+    7,
+    0,
+  );
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.1 + 1.1,
+      base = [0, 0.04 + i * 0.07, 0],
+      dir = [Math.cos(a), 0.7, Math.sin(a)];
+    petal(
+      stem,
+      base,
+      add(base, mul(norm(dir), 0.18 - i * 0.03)),
+      0.038,
+      [0, 1, 0],
+      0.4,
+      C(P.lavaLeaf),
+      C(P.lavaLeafTip),
+    );
+  }
+  // outer ring: 8 long petals opening like a crown of flames; inner ring: 5 short ones around the core
+  for (const [count, length, width, rise, turn, hot] of [
+    [8, 0.25, 0.08, 0.62, 0, 0.7],
+    [5, 0.16, 0.06, 1.1, 0.5, 0.6],
+  ])
+    for (let i = 0; i < count; i++) {
+      const a = ((i + turn) * TAU) / count,
+        dir = [Math.cos(a) * Math.cos(rise), Math.sin(rise), Math.sin(a) * Math.cos(rise)];
+      petal(
+        bloom,
+        CENTRE,
+        add(CENTRE, mul(dir, length)),
+        width,
+        [0, 1, 0],
+        0.7,
+        crust,
+        mixc(crust, glow, hot),
+        0.3,
+      );
+    }
+  ell(bloom, CENTRE, [0.042, 0.034, 0.042], C(P.lavaCore), 1, 12, 8);
+  for (let i = 0; i < 5; i++) {
+    const a = (i * TAU) / 5 + 0.3;
+    ell(
+      bloom,
+      add(CENTRE, [Math.cos(a) * 0.04, 0.03, Math.sin(a) * 0.04]),
+      [0.013, 0.013, 0.013],
+      glow,
+      1,
+      6,
+      4,
+    );
+  }
+  ell(spark, [0, 0, 0], [0.012, 0.012, 0.012], C(P.lavaEmber), 1, 6, 4);
   return { stem: stem.build(), bloom: bloom.build(), spark: spark.build() };
 }

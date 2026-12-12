@@ -1,6 +1,7 @@
-// Draws glitter and soap bubbles (V0.3.7): each kind is one instanced draw of camera-facing squares, however many
-// particles there are. The particles themselves come from living/sparkles.js as rows of floats; only new rows are
-// uploaded. The program compiles while the world is built (like render/post.js); if it fails, nothing is drawn.
+// Draws glitter and soap bubbles (V0.3.7) and lava drops, puddles and steam (V0.3.8): each kind is one instanced draw
+// of small squares, however many particles there are (lava drops two: crust, then glow). The particles themselves come
+// from living/sparkles.js and living/lava.js as rows of floats; only new rows are uploaded. The program compiles while
+// the world is built (like render/post.js); if it fails, nothing is drawn.
 // Layer 1 (render). Owns sparkleGL (ready flag).
 // World RNG: no.
 
@@ -17,7 +18,8 @@ const NAMES = [
   'tm',
   'focal',
   'size',
-  'bubble',
+  'style',
+  'pass',
   'head',
   'cap',
   'full',
@@ -81,9 +83,11 @@ function upload(kind, floats, g) {
   slots.length = 0;
 }
 
-// kinds: [glitter, bubbles] from living/sparkles.js; view: { vp, eye, right, up, tm, focal, post }.
-// Returns true if it drew (then the world program is no longer current).
-// Bubbles first (see-through, over the picture), then the glitter (adds light). The depth test stays on, so walls
+// kinds: glitter, bubbles (living/sparkles.js), lava drops, drops into water, steam (living/lava.js); each has a style
+// (0 glitter, 1 bubble, 2 lava drop and puddle, 3 lava drop into water, 4 steam).
+// view: { vp, eye, right, up, tm, focal, post }. Returns true if it drew (then the world program is no longer current).
+// Drawn in reverse order. Bubbles, steam and the dark crust of cooled lava lie over the picture (see-through); glitter
+// and glowing lava add light, and with the post pass also to the glow mask in alpha. The depth test stays on, so walls
 // and the ground hide what is behind them; particles do not hide each other.
 export function drawSparkles(kinds, floats, count, view) {
   if (!sparkleGL.ready || !kinds.some(k => count(k) > 0)) return false;
@@ -103,23 +107,27 @@ export function drawSparkles(kinds, floats, count, view) {
     const n = count(kind);
     if (!n) continue;
     const g = gpu(kind, floats),
-      bubble = kind.name === 'bubble';
+      style = kind.style || 0;
     upload(kind, floats, g);
-    if (bubble)
-      gl.blendFuncSeparate(
-        gl.ONE,
-        gl.ONE_MINUS_SRC_ALPHA,
-        view.post ? gl.ZERO : gl.ONE,
-        view.post ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA,
-      );
-    else gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE);
     gl.uniform2f(u.size, kind.size[0], kind.size[1]);
-    gl.uniform1i(u.bubble, bubble ? 1 : 0);
+    gl.uniform1i(u.style, style);
     gl.uniform1i(u.head, kind.head);
     gl.uniform1i(u.cap, kind.cap);
     gl.uniform1i(u.full, kind.total >= kind.cap ? 1 : 0);
     gl.bindVertexArray(g.vao);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    // pass 0 lies over the picture, pass 1 adds light; lava drops have both
+    for (const pass of style === 2 ? [0, 1] : style === 1 || style === 4 ? [0] : [1]) {
+      if (pass === 0)
+        gl.blendFuncSeparate(
+          gl.ONE,
+          gl.ONE_MINUS_SRC_ALPHA,
+          view.post ? gl.ZERO : gl.ONE,
+          view.post ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA,
+        );
+      else gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE);
+      gl.uniform1i(u.pass, pass);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    }
   }
   gl.bindVertexArray(null);
   gl.depthMask(true);

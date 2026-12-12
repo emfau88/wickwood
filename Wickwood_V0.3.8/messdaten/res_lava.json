@@ -1,0 +1,176 @@
+{
+ "flower": {
+  "id": "lava",
+  "name": "Lavablume",
+  "pos": [
+   -46.5,
+   -0.14499296746672005,
+   -39.5
+  ],
+  "stored": false,
+  "returned": false,
+  "carried": false,
+  "fall": false,
+  "support": "Boden",
+  "supportY": -0.14499296746672005,
+  "inside": false,
+  "ruins": 2.5495097567963927,
+  "flower": false
+ },
+ "only": {
+  "withoutFlower": 0,
+  "grabbed": true,
+  "perched": 0,
+  "stillPerched": true,
+  "stillHeld": "lava",
+  "glide": 4,
+  "flap": 7,
+  "flapLow": 4,
+  "glitter": [
+   0,
+   0
+  ]
+ },
+ "flight": {
+  "village": {
+   "pos": [
+    27.747419873491538,
+    17.191649039348412,
+    -4.477824239003542
+   ],
+   "t": 20.00000000000016
+  },
+  "river": {
+   "x": 35.1340447324306,
+   "z": 20,
+   "y": -0.8,
+   "t": 22.500000000000018
+  },
+  "held": "lava"
+ },
+ "landing": {
+  "n": 73,
+  "maxErr": 0.0000016634673523086008,
+  "surfaces": {
+   "Boden": 50,
+   "Fels": 1,
+   "Dach": 5,
+   "Wasser": 17
+  },
+  "nBad": 0,
+  "bad": [],
+  "totals": [
+   56,
+   17,
+   51
+  ],
+  "landed": 73,
+  "landedNow": 73,
+  "hissed": 17,
+  "inAir": 0,
+  "same": true,
+  "heldAfter": null,
+  "now0": 23.00000000000016
+ },
+ "cap": {
+  "grabbed": true,
+  "kinds": [
+   {
+    "name": "drop",
+    "total": 511,
+    "cap": 400,
+    "head": 111
+   },
+   {
+    "name": "dip",
+    "total": 157,
+    "cap": 60,
+    "head": 37
+   },
+   {
+    "name": "steam",
+    "total": 471,
+    "cap": 180,
+    "head": 111
+   }
+  ]
+ },
+ "same": {
+  "heldA": "lava",
+  "heldB": null,
+  "featherA": true,
+  "featherB": true,
+  "flown": true,
+  "nest": true,
+  "landedA": 32,
+  "landedB": 0
+ },
+ "nest": {
+  "grabbed": true,
+  "made": 13,
+  "stored": true,
+  "angle": 1.8849555921538752,
+  "r": 1.049999999999997,
+  "feather": [
+   -28.329467844093696,
+   14.241237232353617,
+   36.1171745149071
+  ]
+ },
+ "reload": {
+  "totals": [
+   0,
+   0,
+   0
+  ],
+  "made": 0,
+  "inAir": 0,
+  "lava": {
+   "id": "lava",
+   "name": "Lavablume",
+   "pos": [
+    -27.804467844093693,
+    14.241237232353617,
+    36.49860934210991
+   ],
+   "stored": true,
+   "returned": false,
+   "carried": false,
+   "fall": false
+  },
+  "version": 1,
+  "ids": [
+   "key",
+   "gem",
+   "feather",
+   "coin",
+   "gem2",
+   "lava"
+  ]
+ },
+ "both": {
+  "flowerGrabbed": true,
+  "flower": {
+   "stored": true,
+   "angle": 0.6283185307179598
+  },
+  "lavaGrabbed": true,
+  "lava": {
+   "stored": true,
+   "angle": 1.8849555921538752
+  }
+ },
+ "sound": {
+  "grabbed": true,
+  "on": true,
+  "played": {
+   "pickup": 1,
+   "land": 1,
+   "lavaDrop": 19,
+   "lavaHiss": 8,
+   "lavaBlub": 4
+  },
+  "held": "lava"
+ },
+ "errors": []
+}

@@ -20,7 +20,8 @@ import { ITEMS } from '../content/items.js';
 import { HEN_YARD, RESIDENTS } from '../content/residents.js';
 import { TEXT } from '../content/texts.de.js';
 import { fill } from '../core/text.js';
-import { CENTRE, flowerMeshes } from './flower.js';
+import { CENTRE, flowerMeshes, lavaMeshes } from './flower.js';
+import { lava as lavaDrops, stepLava } from './lava.js';
 import { sparkles, stepSparkles } from './sparkles.js';
 
 export let Living;
@@ -193,7 +194,8 @@ export function initLiving() {
       for (let j = 0; j < 3; j++)
         E(m, [(j - 1) * 0.075, 0.48, 0.3], [0.055, 0.16, 0.19], C(PALETTE.animals.henTail));
     });
-    const flowerModel = flowerMeshes();
+    const flowerModel = flowerMeshes(),
+      lavaModel = lavaMeshes();
     const models = {
       key: mesh(m => {
         tube(
@@ -359,15 +361,20 @@ export function initLiving() {
     }
     // V0.3.7: the shimmer flower. The tests that compare with V0.3.4 switch it off (tests/lib.js); players always
     // have it.
-    const flowerOn = !(window.__WW_TEST__ === true && window.__WW_FLOWER__ === false);
+    // V0.3.8: the lava flower, the same way (window.__WW_LAVA__ = false).
+    const flowerOn = !(window.__WW_TEST__ === true && window.__WW_FLOWER__ === false),
+      lavaOn = !(window.__WW_TEST__ === true && window.__WW_LAVA__ === false);
     for (const it of ITEMS)
-      if (it.type !== 'flower' || flowerOn) item(it.id, it.name, it.type, it.x, it.z, it.owner);
+      if ((it.type !== 'flower' || flowerOn) && (it.type !== 'lava' || lavaOn))
+        item(it.id, it.name, it.type, it.x, it.z, it.owner);
     const lost = items.find(it => it.id === 'key'); // the night watchman's lost key
-    const flower = items.find(it => it.type === 'flower') || null;
-    // Place in the nest: the first five items keep the places they had before the flower (a fifth of a circle
-    // apart); the flower lies between the first two.
+    const flower = items.find(it => it.type === 'flower') || null,
+      lava = items.find(it => it.type === 'lava') || null;
+    // Place in the nest, by the item's place in content/items.js (whichever flowers are switched off): the first five
+    // items keep the places they had before the flowers (a fifth of a circle apart); the shimmer flower lies between
+    // the first two, the lava flower between the second and the third.
     const nestAngle = a => {
-      const i = items.indexOf(a);
+      const i = ITEMS.findIndex(it => it.id === a.id);
       return i < 5 ? (i * TAU) / 5 : ((i - 4.5) * TAU) / 5;
     };
     const nearHome = p => Math.hypot(p[0] - home[0], p[2] - home[2]) < 2.7 && Math.abs(p[1] - home[1]) < 2.2;
@@ -769,8 +776,16 @@ export function initLiving() {
       stepSparkles(
         dt,
         !!flower && held === flower && !flight.perched && runtime.active,
-        flowerBloom(),
+        flowerBloom(flower),
         runtime.simTime,
+      );
+      // lava drops while the lava flower is carried in flight (living/lava.js)
+      stepLava(
+        dt,
+        !!lava && held === lava && !flight.perched && runtime.active,
+        flowerBloom(lava),
+        runtime.simTime,
+        !!lava && held === lava,
       );
     }
     function visible(p, range) {
@@ -812,8 +827,8 @@ export function initLiving() {
         if (a.returned) continue;
         let p = a.carried ? carryPos() : a.p;
         if (!a.carried && !visible(p, 65)) continue;
-        if (a === flower) {
-          drawFlower();
+        if (a === flower || a === lava) {
+          drawFlower(a);
           continue;
         }
         draw(
@@ -832,42 +847,57 @@ export function initLiving() {
             !visible(a.p, 25)
           )
             continue;
-          let p = add(a.p, [0, 0.67 + (a === flower ? 0.85 : 0) + Math.sin(clock * 3 + a.p[0]) * 0.13, 0]);
+          let p = add(a.p, [0, 0.67 + tall(a) + Math.sin(clock * 3 + a.p[0]) * 0.13, 0]);
           draw(marker, MM(T(...p), RY(clock * 1.6)));
         }
         if (nearest) {
-          let p = add(nearest.p, [0, 0.86 + (nearest === flower ? 0.85 : 0) + Math.sin(clock * 3) * 0.1, 0]);
+          let p = add(nearest.p, [0, 0.86 + tall(nearest) + Math.sin(clock * 3) * 0.1, 0]);
           draw(marker, MM(T(...p), RY(clock * 1.6)));
           draw(targetRing, T(nearest.p[0], nearest.p[1] + 0.075, nearest.p[2]));
         }
       }
     }
-    // The flower: upright on the ground (turning slowly); carried, it hangs from the talons, tilted backwards.
-    // Five sparks circle the bloom. Look 1 draws the bloom as kind 5 (shimmer, world.frag).
+    // The flowers: upright on the ground (turning slowly); carried, they hang from the talons, tilted backwards.
+    // Look 1 draws the bloom as kind 5 (shimmer flower) or 6 (lava flower, glowing cracks; world.frag).
     // On the ground 2.3 times the model (about 1.25 m, a magic flower); in the talons smaller.
     const scale = k => [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1],
       GROUND = 2.3,
       CARRIED = 1.3;
-    function flowerMatrix() {
-      if (!flower.carried) return MM(T(...flower.p), MM(RY(clock * 0.25), scale(GROUND)));
+    // the marker above an item on the ground floats higher over the tall flowers
+    const tall = a => (a === flower || a === lava ? 0.85 : 0);
+    function flowerMatrix(f) {
+      if (!f.carried) return MM(T(...f.p), MM(RY(clock * 0.25), scale(GROUND)));
       const hang = MM(RX(-0.75), MM(T(0, -0.14 * CARRIED, 0), scale(CARRIED)));
       return MM(T(...carryPos()), MM(RY(-flight.yaw), hang));
     }
-    function flowerBloom() {
-      return flower ? transform(flowerMatrix(), CENTRE) : null;
+    function flowerBloom(f) {
+      return f ? transform(flowerMatrix(f), CENTRE) : null;
     }
-    function drawFlower() {
-      const m = flowerMatrix(),
-        c = transform(m, CENTRE);
-      draw(flowerModel.stem, m);
-      if (graphics.look === 1) gl.uniform1i(u.kind, 5);
-      draw(flowerModel.bloom, m);
+    function drawFlower(f) {
+      const m = flowerMatrix(f),
+        c = transform(m, CENTRE),
+        k = f.carried ? CARRIED : GROUND,
+        model = f === lava ? lavaModel : flowerModel;
+      draw(model.stem, m);
+      if (graphics.look === 1) gl.uniform1i(u.kind, f === lava ? 6 : 5);
+      draw(model.bloom, m);
       gl.uniform1i(u.kind, 3);
+      if (f === lava) {
+        // six embers rise from the bloom, drift aside and go out after 0.35 m (times the size of the flower)
+        for (let i = 0; i < 6; i++) {
+          const s = (clock * 0.55 + i / 6) % 1,
+            a = i * 2.4 + s * 1.7,
+            r = (0.03 + 0.09 * s) * k;
+          if (s > 0.85) continue;
+          draw(model.spark, T(c[0] + Math.cos(a) * r, c[1] + (0.04 + 0.35 * s) * k, c[2] + Math.sin(a) * r));
+        }
+        return;
+      }
       for (let i = 0; i < 5; i++) {
         const a = clock * 0.9 + (i * TAU) / 5,
-          r = (0.27 + 0.05 * Math.sin(clock * 1.7 + i * 2)) * (flower.carried ? CARRIED : GROUND);
+          r = (0.27 + 0.05 * Math.sin(clock * 1.7 + i * 2)) * k;
         draw(
-          flowerModel.spark,
+          model.spark,
           T(c[0] + Math.cos(a) * r, c[1] + 0.09 * Math.sin(clock * 1.3 + i), c[2] + Math.sin(a) * r),
         );
       }
@@ -969,6 +999,8 @@ export function initLiving() {
       casters,
       // glitter and bubbles from the shimmer flower (living/sparkles.js), for drawing and tests
       sparkles,
+      // lava drops, puddles and steam from the lava flower (living/lava.js), for drawing and tests
+      lava: lavaDrops,
       get state() {
         return {
           agents: agents.map(a => ({

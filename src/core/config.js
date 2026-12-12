@@ -182,5 +182,13 @@ export const PALETTE = deepFreeze({
     flowerCore: 'fff3cf',
     flowerSpark: 'fff7e0',
     flowerPetals: ['ff9cc4', 'ffc38a', 'fff29a', '9df2bd', '96d6ff', 'c3a6ff', 'ffa3e6', 'a6fff1'],
+    // lava flower: charred stem and leaves, petals from dark crust to glowing tips, the molten core and its embers
+    lavaStem: '2b211f',
+    lavaLeaf: '3a2a26',
+    lavaLeafTip: 'a3341a',
+    lavaCrust: '2a0f0b',
+    lavaGlow: 'ff6a1f',
+    lavaCore: 'ffd27a',
+    lavaEmber: 'ff9a3c',
   },
 });

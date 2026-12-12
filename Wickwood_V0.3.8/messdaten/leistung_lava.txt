@@ -1,0 +1,22 @@
+Leistung im Wechsel, Szenario phone_cpu4x_vsync (915x412, DPR 2,625, CPU 4x, Autopilot ~65 s), 3 Lauf/Laeufe je Ziel.
+Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.
+Lauf ref #1 ... 60 FPS, JS p95 3.2 ms, Route 15/15
+Lauf build #1 ... 59.99 FPS, JS p95 3.7 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 344, dip 11, steam 33
+Lauf ref #2 ... 60 FPS, JS p95 2.9 ms, Route 15/15
+Lauf build #2 ... 60 FPS, JS p95 3.2 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 347, dip 10, steam 30
+Lauf ref #3 ... 60 FPS, JS p95 3.1 ms, Route 15/15
+Lauf build #3 ... 60 FPS, JS p95 3.6 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 344, dip 11, steam 33
+
+                    FPS  Int p50  Int p95  JS p50  JS p95  JS p99    Long   Laden    Welt   Route
+ref #1             60.0    16.70    16.70    2.20    3.20    4.00       0    3082    2763   15/15
+build #1           60.0    16.70    16.70    2.40    3.70    5.00       0    2874    2538   15/15
+ref #2             60.0    16.70    16.70    2.10    2.90    3.40       0    2830    2507   15/15
+build #2           60.0    16.70    16.70    2.20    3.20    4.00       0    2925    2615   15/15
+ref #3             60.0    16.70    16.70    2.20    3.10    3.80       0    2839    2525   15/15
+build #3           60.0    16.70    16.70    2.40    3.60    4.30       0    3049    2706   15/15
+Median ref         60.0    16.70    16.70    2.20    3.10    3.80       0    2839    2525
+Median build       60.0    16.70    16.70    2.40    3.60    4.30       0    2925    2615
+build - ref         0.0     0.00     0.00    0.20    0.50    0.50       0      86      90
+
+FPS = mittlere Bildrate · Int = Frame-Abstand in ms · JS = JavaScript pro Frame in ms · Long = Long Tasks waehrend der Route · Laden = bis Test-Zugang bereit, ms · Welt = ww:start bis ww:living1, ms
+Alle Werte: tests/out/perf.json. Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.

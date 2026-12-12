@@ -1,0 +1,22 @@
+Leistung im Wechsel, Szenario phone_cpu4x_vsync (915x412, DPR 2,625, CPU 4x, Autopilot ~65 s), 3 Lauf/Laeufe je Ziel.
+Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.
+Lauf ref #1 ... 60 FPS, JS p95 3.5 ms, Route 15/15
+Lauf build #1 ... 60 FPS, JS p95 3.4 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 345, dip 10, steam 30
+Lauf ref #2 ... 59.93 FPS, JS p95 3.8 ms, Route 15/15
+Lauf build #2 ... 59.64 FPS, JS p95 4.9 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 343, dip 11, steam 33
+Lauf ref #3 ... 59.39 FPS, JS p95 5.4 ms, Route 15/15
+Lauf build #3 ... 59.99 FPS, JS p95 4.7 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 348, dip 10, steam 30
+
+                    FPS  Int p50  Int p95  JS p50  JS p95  JS p99    Long   Laden    Welt   Route
+ref #1             60.0    16.70    16.70    2.10    3.50    5.30       0    2900    2586   15/15
+build #1           60.0    16.70    16.70    2.40    3.40    4.10       0    2950    2583   15/15
+ref #2             59.9    16.70    16.80    2.30    3.80    6.10       1    3262    2881   15/15
+build #2           59.6    16.70    16.70    2.40    4.90   11.40       1    4533    4098   15/15
+ref #3             59.4    16.70    16.70    2.60    5.40   11.00       1    3310    2982   15/15
+build #3           60.0    16.70    16.70    2.80    4.70    6.10       0    3506    3088   15/15
+Median ref         59.9    16.70    16.70    2.30    3.80    6.10       1    3262    2881
+Median build       60.0    16.70    16.70    2.40    4.70    6.10       0    3506    3088
+build - ref         0.1     0.00     0.00    0.10    0.90    0.00      -1     244     207
+
+FPS = mittlere Bildrate · Int = Frame-Abstand in ms · JS = JavaScript pro Frame in ms · Long = Long Tasks waehrend der Route · Laden = bis Test-Zugang bereit, ms · Welt = ww:start bis ww:living1, ms
+Alle Werte: tests/out/perf.json. Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.

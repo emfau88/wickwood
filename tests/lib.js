@@ -37,8 +37,13 @@ const SOUND_OFF = () => { try { localStorage.setItem('wickwood.sound.v1', 'off')
 // Dann hat die lebendige Welt dieselben fuenf Fundstuecke wie V0.3.4, und alle Vergleiche mit der Referenz bleiben
 // gueltig. withFlower() vor launch() laesst die Blume da wie bei einem Spieler (t20_flower, perf.js --blume).
 let flowerOff = true;
-const withFlower = () => { flowerOff = false; };
+const withFlower = (on = true) => { flowerOff = !on; }; // withFlower(false): wieder ohne (t21 nach dem Laden von t20)
 const FLOWER_OFF = () => { window.__WW_FLOWER__ = false; };
+// Lavablume (ab V0.3.8): ebenso ohne Lavablume (window.__WW_LAVA__ = false). Dann bleibt auch t20 so, wie es fuer
+// V0.3.7 nachgewiesen ist. withLava() vor launch() laesst sie da wie bei einem Spieler (t21_lava, perf.js --lava).
+let lavaOff = true;
+const withLava = () => { lavaOff = false; };
+const LAVA_OFF = () => { window.__WW_LAVA__ = false; };
 function withSwitch(browser) {
   const newContext = browser.newContext.bind(browser);
   browser.newContext = async (...a) => {
@@ -46,6 +51,7 @@ function withSwitch(browser) {
     await ctx.addInitScript(TEST_SWITCH);
     if (soundOff) await ctx.addInitScript(SOUND_OFF);
     if (flowerOff) await ctx.addInitScript(FLOWER_OFF);
+    if (lavaOff) await ctx.addInitScript(LAVA_OFF);
     if (frozen) { await ctx.clock.install({ time: 0 }); await ctx.clock.pauseAt(1000); }
     return ctx;
   };
@@ -78,4 +84,4 @@ async function open(browser, { file = 'inst.html', viewport = { width: 1280, hei
   return { ctx, page, errors, loadWall };
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-module.exports = { launch, open, sleep, DIR, fileUrl, chromium, freezeTime, withSound, withFlower };
+module.exports = { launch, open, sleep, DIR, fileUrl, chromium, freezeTime, withSound, withFlower, withLava };

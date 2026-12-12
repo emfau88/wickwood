@@ -1,6 +1,6 @@
-# Quelltext (Stand V0.3.7)
+# Quelltext (Stand V0.3.8)
 
-Das Spiel besteht aus 44 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
+Das Spiel besteht aus 45 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
 HTML-Datei, die offline läuft und nichts nachlädt:
 
 - `dist/wickwood.html` ist die Auslieferung. Sie enthält den Test-Zugang (`debug/testhook.js`) und 6 Zeitmarken
@@ -25,10 +25,10 @@ Ein Modul importiert nur aus seiner eigenen oder einer tieferen Schicht. `tools/
 | Schicht | Ordner | Inhalt |
 |---|---|---|
 | 0 | `core/` | `config` (Tuning `CONFIG` mit Stammform `CONFIG.tree`, Farbpalette `PALETTE`), `math`, `color`, `rng` (die Welt-Zufallsfolge), `dom`, `text` (`fill()` für Platzhalter), `events` (Spielereignisse für Zuhörer wie den Ton: `on`, `emit`) |
-| 1 | `render/` | `gl` (Kontext), `program` (Welt-Shader in zwei Looks, Uniforms `u`), `mesh` (auch Farben je Ecke), `geometry` (box, ell, tube, Landeflächen), `draw` (+ Zähler `metrics`), `post` (Himmel, Bloom, Vignette), `shadow` (Mondschatten), `sparkles` (Glitzer und Blasen, Instancing), `shaders/` |
+| 1 | `render/` | `gl` (Kontext), `program` (Welt-Shader in zwei Looks, Uniforms `u`), `mesh` (auch Farben je Ecke), `geometry` (box, ell, tube, Landeflächen), `draw` (+ Zähler `metrics`), `post` (Himmel, Bloom, Vignette), `shadow` (Mondschatten), `sparkles` (Glitzer, Blasen und Lava, Instancing), `shaders/` |
 | 2 | `world/`, `owl/` | Fabriken: `world/index` (Gelände, Fluss, Dorf, Baum, Natur, Himmel, Kollisionskörper), `world/chunks` (GPU-Upload, Kollisionsraster), `world/effects` (Glühwürmchen, Rauch), `owl/model` (Eule V0.3.4), `owl/look1` (Eule Look 1, ohne Welt-Zufall) |
 | 3 | `sim/` | `state` (flight, camera, input, runtime, graphics, ui, anim), `collision`, `flight` (inkl. Heimkehr `reset`), `camera`, `notify` (`toast`) |
-| 4 | `living/` | Dorfbewohner, Tiere, Gegenstände, Spielstand `wickwood.living.v1`; `flower` (Modell der Schimmerblume), `sparkles` (Glitzer und Blasen entstehen lassen, Landepunkt) |
+| 4 | `living/` | Dorfbewohner, Tiere, Gegenstände, Spielstand `wickwood.living.v1`; `flower` (Modelle der Schimmerblume und der Lavablume), `sparkles` (Glitzer und Blasen entstehen lassen, Landepunkt), `lava` (Lavatropfen, Pfützen, Dampf, Landungen) |
 | 5 | `view/`, `ui/` | `view/scene`, `view/owl`, `view/resize`; `ui/hud`, `ui/input`, `ui/audio` (Ton: Hintergrund, Ereignisse, Ein/Aus), `ui/sounds` (alle Klänge als Rezepte, ohne Spielzustand), `ui/diagnostics` |
 | 6 | `main.js`, `debug/` | Startreihenfolge und Frame-Ablauf; Test-Zugang und Zeitmarken |
 | – | `content/` | nur Daten, importiert nichts; nutzbar ab Schicht 2: `locations` (Orte), `village` (Häuser, Laternen, Wege), `residents` (Bewohner mit Routen, Hühnerhof), `items` (Gegenstände), `texts.de` (alle Spielertexte, die das Spiel schreibt) |
@@ -134,5 +134,33 @@ sie hier nachziehen (Kommentar im Shader).
   Tiere laufen mit und ohne Blume gleich (t20).
 - **Tests:** Mit Testschalter und `window.__WW_FLOWER__ = false` vor dem Laden lässt das Spiel die Blume weg.
   `tests/lib.js` tut das für alle Tests außer t20; so bleiben die Vergleiche mit V0.3.4 gültig.
+
+## Lavablume (ab V0.3.8)
+
+Plan und Entscheidungen: `PLAN_LAVABLUME.md` (V0.3.8 ist der erste von vier Schritten; Feuer kommt ab V0.3.9).
+
+- **Fundstück:** siebter Eintrag in `content/items.js` (Typ `lava`), im Steinkreis der Vergessenen Ruinen. Den Nestplatz
+  liefert jetzt der Platz in `content/items.js`, nicht mehr in der Liste der geladenen Fundstücke. So liegt die
+  Lavablume auch dann auf ihrem Platz (108°), wenn die Schimmerblume fehlt. Das Modell (`lavaMeshes` in
+  `living/flower.js`) hat dieselben drei Teile und dieselbe Größe wie die Schimmerblume: verkohlter Stiel, Blütenblätter
+  von dunkler Kruste zu glühenden Spitzen, ein glühender Kern; um die Blüte steigen Glutfunken auf.
+- **Glut:** Im Look 1 zeichnet der Welt-Shader die Blüte als Art 6 (`lavaCracks()` in `shaders/lib/look.glsl`): dunkle
+  Kruste mit feinen glühenden Rissen, die langsam pulsieren, im Bloom. Der alte Look behält die Farben des Modells; sein
+  Shader bleibt Zeichen für Zeichen der von V0.3.4.
+- **Tropfen:** `living/lava.js` lässt sie fallen, solange die Eule die Lavablume im Flug trägt: 2,5 je Sekunde beim
+  Gleiten, 7 beim Flügelschlag, auf „Niedrig“ halb so viele. Wie beim Glitzer ist jeder Tropfen beim Entstehen fertig
+  berechnet; er fällt aus der Ruhe immer schneller (Höhe y0 − (y0 − y1)·s², `GRAVITY` 7 m/s²) und fast senkrecht.
+  Gelandet wird er zur Pfütze, die flach liegt, glüht und in etwa einer halben Minute zu dunkler Kruste abkühlt
+  (`shaders/sparkle.*.glsl`: Stil 2, zwei Durchgänge, erst die Kruste über das Bild, dann das Glühen dazu).
+  - Fällt er ins Wasser, gehört er zu einer eigenen Art (Stil 3), die an der Wasserfläche erlischt; dort steigen 3
+    Dampfwolken auf (Stil 4).
+  - Ringpuffer: 400 Tropfen, 60 im Wasser, 180 Dampfwolken.
+  - Jede Landung meldet `living/lava.js` genau einmal (Ereignis `lavaLanded` mit Ort, Fläche und ob Wasser). Darauf hört
+    der Klang; ab V0.3.9 zündet eine Landung auf einem Dach das Haus an.
+- **Klang:** `lavaBlub` (Blubbern, solange die Eule die Lavablume hält), `lavaDrop` (Zischen beim Landen, höchstens
+  etwa viermal je Sekunde), `lavaHiss` (Zischen im Wasser) in `ui/sounds.js`.
+- **Nicht gespeichert:** wie die Glitzerspur. Der Spielstand merkt sich nur die Lavablume selbst.
+- **Tests:** `window.__WW_LAVA__ = false` (mit Testschalter) lässt sie weg; `tests/lib.js` tut das für alle Tests außer
+  t21.
 
 Den Umbau beschreibt `ARCHITEKTUR_PLAN.md` (7c und 7d später).

@@ -115,7 +115,8 @@ async function offline(browser) {
   await page.goto('file:///' + path.resolve('sound_probe.html').replace(/\\/g, '/'));
   const list = [['hoot'], ['wing', { strength: 1 }], ['wing', { strength: 0.3 }], ['takeoff'], ...['nest', 'wood', 'roof', 'stone', 'ground'].map(m => ['land', { material: m }]),
     ...['nest', 'wood', 'roof', 'stone', 'ground'].map(m => ['step', { material: m }]), ['bump'], ...['item', 'key', 'mouse'].map(k => ['pickup', { kind: k }]), ['release'],
-    ['itemLand', { stored: true }], ['itemLand', { stored: false }], ['keyReturned'], ['fox'], ['strike'], ['home'], ['cluck'], ['cluck', { alarm: true }], ['squeak'], ['frog'], ['paddle'], ['paddle', { creak: true }]];
+    ['itemLand', { stored: true }], ['itemLand', { stored: false }], ['keyReturned'], ['fox'], ['strike'], ['home'], ['cluck'], ['cluck', { alarm: true }], ['squeak'], ['frog'], ['paddle'], ['paddle', { creak: true }],
+    ['lavaDrop'], ['lavaHiss'], ['lavaBlub']]; // ab V0.3.8: Lavablume
   const sounds = await page.evaluate(async list => {
     const out = [];
     for (const [name, opts] of list) {

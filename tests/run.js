@@ -144,6 +144,8 @@ if (!fast) {
   report(lk.code === 0, 't19_look: Look 1 zeichnet alle Ansichten, wiederholbar, Rueckfall ohne Framebuffer und ohne Look-1-Shader, Himmel = CSS', lastLine(lk.out) + (lk.code === 0 ? '' : ' (tests/out/dist/res_look.json)'));
   const fl = run('t20_flower', targets.dist);
   report(fl.code === 0, 't20_flower: Schimmerblume greifbar, Glitzer und Blasen nur im Flug mit Blume, landen und bleiben liegen, Obergrenze, Spiel gleich, alter Spielstand, Neuladen leert', lastLine(fl.out) + (fl.code === 0 ? '' : ' (tests/out/dist/res_flower.json)'));
+  const lv = run('t21_lava', targets.dist);
+  report(lv.code === 0, 't21_lava: Lavablume greifbar, Tropfen nur im Flug mit ihr, fallen und landen genau, im Wasser Dampf, Obergrenze, Spiel gleich, alter Spielstand, Nestplatz, Neuladen leert, Klang', lastLine(lv.out) + (lv.code === 0 ? '' : ' (tests/out/dist/res_lava.json)'));
 }
 
 // ---- Bericht --------------------------------------------------------------------------------------------

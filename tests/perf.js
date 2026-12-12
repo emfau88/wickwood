@@ -4,6 +4,7 @@
 //   node tests/perf.js --self        Referenz gegen Referenz: zeigt, wie stark die Messung von selbst streut
 //   node tests/perf.js --blume       der Build fliegt die Route mit der Schimmerblume in den Krallen (Glitzer und Blasen)
 //   node tests/perf.js --lava        der Build fliegt die Route mit der Lavablume in den Krallen (Tropfen, Pfuetzen, Dampf)
+//   node tests/perf.js --lava --beide   auch die Referenz traegt die Blume (nur Referenzen, die sie haben: ab V0.3.8)
 //   node tests/perf.js --ref Wickwood_V0.3.6/wickwood_v0.3.6.html   andere Referenz; ab V0.3.6 hat die Auslieferung den
 //                                    Test-Zugang eingebaut und wird so gemessen, aeltere bekommen ihn aus ref-instrument.js
 // Szenario phone_cpu4x_vsync aus audit/tests/t6_perf.js: 915x412, DPR 2,625, CPU 4x gedrosselt, Autopilot-Route etwa 65 s.
@@ -28,6 +29,7 @@ const HOOKED = fs.readFileSync(REFERENCE, 'utf8').includes('__WW_TEST__');
 const self = argv.includes('--self');
 // welches Fundstueck die Eule auf der Route traegt (nur der Build)
 const carry = argv.includes('--lava') ? 'lava' : argv.includes('--blume') ? 'flower' : null,
+  both = !!carry && argv.includes('--beide'),
   carryName = { flower: 'Schimmerblume', lava: 'Lavablume' }[carry];
 const ri = argv.indexOf('--rounds'), rounds = ri >= 0 ? Number(argv[ri + 1]) : 2;
 if (!Number.isInteger(rounds) || rounds < 1) { console.error('--rounds braucht eine ganze Zahl ab 1'); process.exit(2); }
@@ -146,7 +148,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
   }
   const probe = await chromium.launch({ headless: true }), browserVersion = probe.version(); await probe.close();
   const result = {
-    note: IDLE, mode: self ? 'self (Referenz gegen Referenz)' : 'Referenz gegen Build' + (carry ? ', Build mit der ' + carryName + ' in den Krallen' : ''), scenario: SCENARIO, rounds,
+    note: IDLE, mode: self ? 'self (Referenz gegen Referenz)' : 'Referenz gegen Build' + (carry ? (both ? ', beide' : ', Build') + ' mit der ' + carryName + ' in den Krallen' : ''), scenario: SCENARIO, rounds,
     targets: Object.fromEntries(targets.map(t => [t.label, path.relative(ROOT, t.file).replace(/\\/g, '/')])),
     machine: { cpu: os.cpus()[0].model.trim(),cores: os.cpus().length, ramGB: Math.round(os.totalmem() / 2 ** 30), platform: os.platform() + ' ' + os.release(), node: process.version, chromium: browserVersion },
     started: new Date().toISOString(), runs: [],
@@ -155,7 +157,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
   for (let round = 1; round <= rounds; round++) {
     for (const t of targets) {
       process.stdout.write('Lauf ' + t.label + ' #' + round + ' ... ');
-      const m = await measure(t.file, t.label === 'build' ? carry : null);
+      const m = await measure(t.file, t.label === 'build' || both ? carry : null);
       result.runs.push({ target: t.label, round, ...m }); save();
       console.log(m.fpsMean + ' FPS, JS p95 ' + m.jsPerFrame.p95 + ' ms, Route ' + m.route + (m.particles ? ', ' + carryName + ' ' + (m.grabbed && m.heldAtEnd === carry ? 'getragen' : 'NICHT getragen') + ', ' + m.particles : '') + (m.pageErrors.length ? ', FEHLER: ' + m.pageErrors.join(' | ') : ''));
     }

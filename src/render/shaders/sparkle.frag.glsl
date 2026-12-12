@@ -2,7 +2,8 @@
 // Glitter: a four-pointed spark in a rainbow colour that twinkles, also on the ground. Soap bubble: see-through with a
 // shimmering rim and a bright spot of light. Lava (V0.3.8): a glowing drop with a streak; landed, a puddle with a
 // ragged edge, glowing white-yellow, then orange and red as it cools, the last glow in its cracks; under it a dark crust
-// that stays. Steam: a soft pale puff. Output is premultiplied (render/sparkles.js blends it: pass 0 lies over the
+// that stays. Steam: a soft pale puff. Ember: a flickering spark with a soft glow, from white-yellow to dark red.
+// Flame: a soft blob of fire, orange at first, then red as it fades, with a little glow. Output is premultiplied (render/sparkles.js blends it: pass 0 lies over the
 // picture, pass 1 adds light).
 precision highp float;
 precision highp int;
@@ -11,8 +12,9 @@ in vec2 uv;
 in float seed, fade, landed, dist, heat;
 
 uniform float tm;
-uniform int style; // 0 glitter, 1 soap bubble, 2 lava drop and puddle, 3 lava drop into water, 4 steam
-uniform int pass; // lava drops: 0 the dark crust, 1 the glow
+uniform int style; // 0 glitter, 1 soap bubble, 2 lava drop and puddle, 3 lava drop into water, 4 steam, 5 ember,
+                // 6 flame
+uniform int pass; // lava drops: 0 the dark crust, 1 the glow; flames: 0 the colour, 1 the glow
 uniform int post; // 1: the canvas alpha is the glow mask for the bloom (render/post.js)
 
 out vec4 outColor;
@@ -46,6 +48,16 @@ void main() {
     float k = (.07 + rim * .8 + spot * .9) * fade * fog;
     vec3 col = film * (.3 + rim * 1.1) + vec3(1.) * spot;
     outColor = vec4(col * k, k); // the bubble adds no glow: with the post pass its alpha does not reach the mask
+  } else if (style == 5) {
+    float flicker = .7 + .3 * sin(tm * (17. + seed * 13.) + seed * 50.);
+    float k = (exp(-d2 * 10.) + exp(-d2 * 2.4) * .3) * flicker * smoothstep(0., .2, heat) * fade * fog;
+    outColor = vec4(molten(.15 + .47 * heat) * k * 1.2, post == 1 ? k * .9 : k);
+  } else if (style == 6) {
+    // pass 0 lays the colour over the picture (stays orange however many overlap), pass 1 adds a little light
+    float k = exp(-d2 * 3.) * heat * smoothstep(0., .25, 1. - heat) * fade * fog;
+    vec3 col = molten(.05 + .5 * heat);
+    if (pass == 0) outColor = vec4(col * k * .6, k * .6);
+    else outColor = vec4(col * k * .3, post == 1 ? k * .35 : k * .3);
   } else if (style == 4) {
     float k = exp(-d2 * 2.6) * .4 * smoothstep(0., .12, heat) * (1. - heat) * fade * fog;
     outColor = vec4(vec3(.72, .76, .82) * k, k);

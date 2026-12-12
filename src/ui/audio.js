@@ -241,10 +241,12 @@ export function initAudio() {
   on('keyReturned', () => play('keyReturned'));
   on('strike', () => play('strike'));
   on('foxFlee', a => play('fox', {}, a.p, 70));
-  // a lava drop lands (V0.3.8): in water it hisses; elsewhere it sizzles, at most about four times a second
+  // a lava drop lands (V0.3.8): in water it hisses, at most about three times a second; elsewhere it sizzles, at most
+  // about four times a second
   on('lavaLanded', l => {
-    if (l.water) play('lavaHiss', {}, l.p, 45);
-    else if (free('lava', 0.22)) play('lavaDrop', {}, l.p, 30);
+    if (l.water) {
+      if (free('hiss', 0.3)) play('lavaHiss', {}, l.p, 45);
+    } else if (free('lava', 0.22)) play('lavaDrop', {}, l.p, 30);
   });
   on('alarm', a => {
     if (a.type === 'hen' && free('hen', 1.2)) play('cluck', { alarm: true }, a.p, 40);

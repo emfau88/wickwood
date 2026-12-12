@@ -1,0 +1,293 @@
+{
+ "note": "Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.",
+ "mode": "Referenz gegen Build, beide mit der Lavablume in den Krallen",
+ "scenario": {
+  "name": "phone_cpu4x_vsync",
+  "viewport": {
+   "width": 915,
+   "height": 412
+  },
+  "dpr": 2.625,
+  "throttle": 4,
+  "routeTimeoutMs": 75000
+ },
+ "rounds": 3,
+ "targets": {
+  "ref": "Wickwood_V0.3.8/wickwood_v0.3.8.html",
+  "build": "dist/wickwood.html"
+ },
+ "machine": {
+  "cpu": "AMD Ryzen 7 6800H with Radeon Graphics",
+  "cores": 16,
+  "ramGB": 15,
+  "platform": "win32 10.0.26300",
+  "node": "v22.17.1",
+  "chromium": "148.0.7778.96"
+ },
+ "started": "2026-12-12T16:58:24.452Z",
+ "runs": [
+  {
+   "target": "ref",
+   "round": 1,
+   "fpsMean": 60,
+   "seconds": 73.95,
+   "frameInterval": {
+    "n": 4437,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "over20pct": 0
+   },
+   "jsPerFrame": {
+    "n": 4437,
+    "p50": 2.3,
+    "p95": 3.4,
+    "p99": 4.1,
+    "max": 8.3,
+    "over20pct": 0
+   },
+   "longTasks": 0,
+   "longTaskMs": 0,
+   "loadMs": 2779,
+   "worldGenMs": 2484,
+   "createWorldMs": 1576,
+   "chunksMs": 637,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": [],
+   "grabbed": true,
+   "heldAtEnd": "lava",
+   "particles": "glitter 0, bubble 0, drop 344, dip 11, steam 33"
+  },
+  {
+   "target": "build",
+   "round": 1,
+   "fpsMean": 59.96,
+   "seconds": 73.81,
+   "frameInterval": {
+    "n": 4426,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 33.4,
+    "over20pct": 0.07
+   },
+   "jsPerFrame": {
+    "n": 4426,
+    "p50": 2.8,
+    "p95": 5.2,
+    "p99": 7.6,
+    "max": 19.2,
+    "over20pct": 0
+   },
+   "longTasks": 0,
+   "longTaskMs": 0,
+   "loadMs": 2922,
+   "worldGenMs": 2577,
+   "createWorldMs": 1629,
+   "chunksMs": 656,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": [],
+   "grabbed": true,
+   "heldAtEnd": "lava",
+   "particles": "glitter 0, bubble 0, drop 1231, dip 40, steam 120, ember 11587 (liegen 900), flame 4493 (liegen 160)"
+  },
+  {
+   "target": "ref",
+   "round": 2,
+   "fpsMean": 59.99,
+   "seconds": 73.73,
+   "frameInterval": {
+    "n": 4423,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 33.4,
+    "over20pct": 0.02
+   },
+   "jsPerFrame": {
+    "n": 4423,
+    "p50": 2.3,
+    "p95": 4.1,
+    "p99": 6.6,
+    "max": 11,
+    "over20pct": 0
+   },
+   "longTasks": 0,
+   "longTaskMs": 0,
+   "loadMs": 3588,
+   "worldGenMs": 3201,
+   "createWorldMs": 2060,
+   "chunksMs": 822,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": [],
+   "grabbed": true,
+   "heldAtEnd": "lava",
+   "particles": "glitter 0, bubble 0, drop 343, dip 11, steam 33"
+  },
+  {
+   "target": "build",
+   "round": 2,
+   "fpsMean": 60,
+   "seconds": 72.85,
+   "frameInterval": {
+    "n": 4371,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 16.8,
+    "over20pct": 0
+   },
+   "jsPerFrame": {
+    "n": 4371,
+    "p50": 2.4,
+    "p95": 3.3,
+    "p99": 3.8,
+    "max": 7.9,
+    "over20pct": 0
+   },
+   "longTasks": 0,
+   "longTaskMs": 0,
+   "loadMs": 2880,
+   "worldGenMs": 2583,
+   "createWorldMs": 1685,
+   "chunksMs": 613,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": [],
+   "grabbed": true,
+   "heldAtEnd": "lava",
+   "particles": "glitter 0, bubble 0, drop 1218, dip 39, steam 117, ember 11466 (liegen 900), flame 4443 (liegen 160)"
+  },
+  {
+   "target": "ref",
+   "round": 3,
+   "fpsMean": 59.89,
+   "seconds": 72.01,
+   "frameInterval": {
+    "n": 4313,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 33.4,
+    "over20pct": 0.19
+   },
+   "jsPerFrame": {
+    "n": 4313,
+    "p50": 2.2,
+    "p95": 4.1,
+    "p99": 7.7,
+    "max": 29.4,
+    "over20pct": 0.02
+   },
+   "longTasks": 0,
+   "longTaskMs": 0,
+   "loadMs": 2714,
+   "worldGenMs": 2428,
+   "createWorldMs": 1544,
+   "chunksMs": 610,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": [],
+   "grabbed": true,
+   "heldAtEnd": "lava",
+   "particles": "glitter 0, bubble 0, drop 329, dip 10, steam 30"
+  },
+  {
+   "target": "build",
+   "round": 3,
+   "fpsMean": 60,
+   "seconds": 75.83,
+   "frameInterval": {
+    "n": 4550,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 16.8,
+    "over20pct": 0
+   },
+   "jsPerFrame": {
+    "n": 4550,
+    "p50": 2.2,
+    "p95": 3.3,
+    "p99": 4,
+    "max": 7.9,
+    "over20pct": 0
+   },
+   "longTasks": 0,
+   "longTaskMs": 0,
+   "loadMs": 2881,
+   "worldGenMs": 2578,
+   "createWorldMs": 1671,
+   "chunksMs": 624,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": [],
+   "grabbed": true,
+   "heldAtEnd": "lava",
+   "particles": "glitter 0, bubble 0, drop 1247, dip 36, steam 108, ember 11698 (liegen 900), flame 4551 (liegen 160)"
+  }
+ ],
+ "median": {
+  "ref": {
+   "fpsMean": 59.99,
+   "frameInterval.p50": 16.7,
+   "frameInterval.p95": 16.7,
+   "jsPerFrame.p50": 2.3,
+   "jsPerFrame.p95": 4.1,
+   "jsPerFrame.p99": 6.6,
+   "longTasks": 0,
+   "loadMs": 2779,
+   "worldGenMs": 2484,
+   "spread": {
+    "fpsMean": 0.11,
+    "frameInterval.p50": 0,
+    "frameInterval.p95": 0,
+    "jsPerFrame.p50": 0.1,
+    "jsPerFrame.p95": 0.7,
+    "jsPerFrame.p99": 3.6,
+    "longTasks": 0,
+    "loadMs": 874,
+    "worldGenMs": 773
+   }
+  },
+  "build": {
+   "fpsMean": 60,
+   "frameInterval.p50": 16.7,
+   "frameInterval.p95": 16.8,
+   "jsPerFrame.p50": 2.4,
+   "jsPerFrame.p95": 3.3,
+   "jsPerFrame.p99": 4,
+   "longTasks": 0,
+   "loadMs": 2881,
+   "worldGenMs": 2578,
+   "spread": {
+    "fpsMean": 0.04,
+    "frameInterval.p50": 0,
+    "frameInterval.p95": 0.1,
+    "jsPerFrame.p50": 0.6,
+    "jsPerFrame.p95": 1.9,
+    "jsPerFrame.p99": 3.8,
+    "longTasks": 0,
+    "loadMs": 42,
+    "worldGenMs": 6
+   }
+  }
+ },
+ "delta": {
+  "what": "build minus ref (Median)",
+  "fpsMean": 0.01,
+  "frameInterval.p50": 0,
+  "frameInterval.p95": 0.1,
+  "jsPerFrame.p50": 0.1,
+  "jsPerFrame.p95": -0.8,
+  "jsPerFrame.p99": -2.6,
+  "longTasks": 0,
+  "loadMs": 102,
+  "worldGenMs": 94
+ },
+ "finished": "2026-12-12T17:06:17.933Z"
+}

@@ -16,6 +16,7 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 | V0.3.6 | Look 1: Mondschatten von Häusern, Bäumen und Hügeln, Kontaktschatten unter Eule, Figuren und Gegenständen, sanftes Leuchten (Bloom) auf Fenstern, Laternen, Glühwürmchen und Mond, Mondhof, Vignette, Farbflecken im Gelände, weicher Rauch, kleinere Mäuse, neue Eule (glatt, geschichtete Rückenfedern, gebänderte Flügel und Schwanz, gestreifte Brust). Spielverhalten unverändert. | `Wickwood_V0.3.6/TESTBERICHT.md` |
 | V0.3.7 | Schimmerblume, auf deinen Wunsch vor V0.4: eine Regenbogenblume vor dem Eingang des alten Baums. Wer sie im Flug trägt, streut Glitzer und Seifenblasen, die langsam zu Boden fallen und liegen bleiben (bis zum Neuladen). Sonst ist das Spiel unverändert. | `Wickwood_V0.3.7/TESTBERICHT.md` |
 | V0.3.8 | Lavablume, der erste von vier Schritten zu Feuer und Zerstörung (dein Wunsch vom 12.12.2026): eine glühende Blume im Steinkreis der Vergessenen Ruinen. Wer sie im Flug trägt, lässt glühende Tropfen fallen; sie werden zu Pfützen, die abkühlen, und zischen im Wasser (bis zum Neuladen). Noch brennt nichts. | `Wickwood_V0.3.8/TESTBERICHT.md` |
+| V0.3.9 | Lavaschweif, auf dein Urteil „gar nicht spektakulär“: ein Feuerschweif aus Flammen und Glutfunken hinter der Lavablume, viel mehr Tropfen und größere Lachen, die etwa eine Minute glühen, sodass am Boden eine glühende Spur bleibt. Noch brennt nichts. | `Wickwood_V0.3.9/TESTBERICHT.md` |
 
 ## Übersicht
 
@@ -26,10 +27,11 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 | 3 | ~~V0.3.5 „Klang 1“~~ | ~~Klänge und Hintergrund~~ | erledigt am 12.12.2026, siehe oben | dein Urteil nach dem Hören (Hörproben-Seite und im Spiel) |
 | 4 | ~~V0.3.6 „Look 1“~~ | ~~Licht, Schatten, Eule~~ | erledigt am 12.12.2026, siehe oben | von dir abgenommen am 12.12.2026 („ist ok“) |
 | 4b | ~~V0.3.7 „Schimmerblume“~~ | ~~Blume mit Glitzer- und Blasenspur~~ | erledigt am 12.12.2026, siehe oben | dein Urteil auf dem Handy: Aussehen, Menge, flüssig? |
-| 4c | ~~V0.3.8 „Lavablume“~~ | ~~Blume mit Lavatropfen, Pfützen, Dampf~~ | erledigt am 12.12.2026, siehe unten | dein Urteil auf dem Handy |
-| 4d | V0.3.9 „Feuer 1: Häuser“ | Häuser brennen, Feuer springt über, Einsturz, Ruinen | ein Dorf, das abbrennen kann | dein Urteil auf dem Handy |
-| 4e | V0.3.10 „Feuer 2: Bäume“ | Bäume brennen, Funkenflug in den Wald, Grenzen | ein Wald, der brennen kann | dein Urteil auf dem Handy |
-| 4f | V0.3.11 „Feuer 3: Bewohner und Tiere“ | Flucht, Verbrennen, Folgen | Bewohner und Tiere fliehen oder verbrennen | dein Urteil auf dem Handy |
+| 4c | ~~V0.3.8 „Lavablume“~~ | ~~Blume mit Lavatropfen, Pfützen, Dampf~~ | erledigt am 12.12.2026, siehe unten | dein Urteil: „gar nicht spektakulär“ |
+| 4c2 | ~~V0.3.9 „Lavaschweif“~~ | ~~Feuerschweif, viel mehr Tropfen, glühende Spur am Boden~~ | erledigt am 12.12.2026, siehe unten | dein Urteil auf dem Handy |
+| 4d | V0.3.10 „Feuer 1: Häuser“ | Häuser brennen, Feuer springt über, Einsturz, Ruinen | ein Dorf, das abbrennen kann | dein Urteil auf dem Handy |
+| 4e | V0.3.11 „Feuer 2: Bäume“ | Bäume brennen, Funkenflug in den Wald, Grenzen | ein Wald, der brennen kann | dein Urteil auf dem Handy |
+| 4f | V0.3.12 „Feuer 3: Bewohner und Tiere“ | Flucht, Verbrennen, Folgen | Bewohner und Tiere fliehen oder verbrennen | dein Urteil auf dem Handy |
 | 5 | V0.4 | Gameplay Discovery | Eine spielbare Nacht (Konzept „Nachtbote“) | Go/No-Go für das Konzept |
 | 6 | V0.5 | Identität und Progression | Mehrere Nächte, Beziehungen, das Nest als Spiegel | Umfang für die Produktion |
 | 7 | V0.6 „Look 2“ | Welt und Optik ausbauen | Vegetation, Landmarken, Ersatz der Platzhalter, Klang 2 (Musik, Stimmen der Bewohner) | Inhalt für V1.0 |
@@ -114,7 +116,7 @@ Dein Wunsch vom 12.12.2026, eingeschoben vor V0.4. Plan und Entscheidungen: [`PL
 - Nach dem Neuladen ist die Spur weg (deine Entscheidung). Spielstand und Spielverhalten sind sonst unverändert.
 - **Offen für dich:** Gefällt dir die Blume und die Spur auf dem Handy, und läuft es flüssig?
 
-## 4c–4f · V0.3.8 bis V0.3.11 „Lavablume und Feuer“
+## 4c–4f · V0.3.8 bis V0.3.12 „Lavablume und Feuer“
 
 Dein Wunsch vom 12.12.2026, eingeschoben vor V0.4. Plan und Entscheidungen: [`PLAN_LAVABLUME.md`](PLAN_LAVABLUME.md).
 Deine Entscheidungen: Nach dem Neuladen ist alles wieder aufgebaut (nichts wird gespeichert), Dorfbewohner können
@@ -124,11 +126,17 @@ verbrennen, Häuser und Bäume brennen, Lava schadet der Eule nicht.
   die anderen mit eigenem Nestplatz. Im Flug tropft sie glühende Lava: mehr beim Flügelschlag, die Tropfen fallen immer
   schneller und landen als Pfützen, die in etwa einer halben Minute zu dunkler Kruste abkühlen. Im Wasser zischen sie
   und dampfen. Blubbern, Zischen und Dampfen sind zu hören. Noch brennt nichts; jede Landung wird aber schon gemeldet,
-  damit V0.3.9 dort Feuer legen kann.
-  - **Offen für dich:** Gefällt dir die Lavablume auf dem Handy, und läuft es flüssig?
-- **V0.3.9 „Feuer 1: Häuser“:** Häuser fangen Feuer, das Feuer springt von Haus zu Haus, Einsturz, Ruinen.
-- **V0.3.10 „Feuer 2: Bäume“:** Bäume brennen, Funkenflug vom Dorf in den Wald; der alte Baum bleibt verschont.
-- **V0.3.11 „Feuer 3: Bewohner und Tiere“:** Flucht, Verbrennen, Asche und die Folgen im Spiel.
+  damit das Feuer dort ansetzen kann.
+  - **Dein Urteil:** „gar nicht spektakulär“, kein Schweif wie bei der Schimmerblume. Daraus wurde V0.3.9.
+- **V0.3.9 „Lavaschweif“ (erledigt am 12.12.2026):** hinter der Blüte ein Feuerschweif aus Flammen (40 bis 80 je
+  Sekunde) und Glutfunken (90 bis 220), die in der Luft vergehen. Dazu 10 bis 24 Tropfen je Sekunde statt 2,5 bis 7;
+  die Lachen sind größer und glühen etwa eine Minute, sodass am Boden eine glühende Spur bleibt.
+  - **Offen für dich:** Gefällt dir der Schweif auf dem Handy, und läuft es flüssig?
+  - **Vor V0.3.10 zu klären:** Bei so vielen Tropfen trifft ein Flug übers Dorf viele Dächer. Zündet jeder Tropfen auf
+    einem Dach oder nur manche?
+- **V0.3.10 „Feuer 1: Häuser“:** Häuser fangen Feuer, das Feuer springt von Haus zu Haus, Einsturz, Ruinen.
+- **V0.3.11 „Feuer 2: Bäume“:** Bäume brennen, Funkenflug vom Dorf in den Wald; der alte Baum bleibt verschont.
+- **V0.3.12 „Feuer 3: Bewohner und Tiere“:** Flucht, Verbrennen, Asche und die Folgen im Spiel.
 
 ## 5 · V0.4 – Gameplay Discovery („Der Nachtbote“, nach deiner Konzeptentscheidung)
 

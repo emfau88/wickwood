@@ -128,27 +128,28 @@ const FLIGHT = () => {
   // ---- B: Tropfen nur im Flug mit Lavablume -------------------------------------------------------------------------
   out.only = await page.evaluate(() => {
     const { w, F, L, step, fly, perch, grab, item } = window.__t, r = {}, fp = item('lava').pos;
-    const made = () => L.lava.made, glitter = () => L.sparkles.kinds.map(k => k.total);
+    const made = () => L.lava.made, tail = () => [L.lava.embers, L.lava.flames], glitter = () => L.sparkles.kinds.map(k => k.total);
+    const tailSince = c => tail().map((v, i) => v - c[i]);
     w.runtime.active = true;
     fly([fp[0] + 3, w.physicalSurface(fp[0] + 3, fp[2] + 20) + 8, fp[2] + 20], 0, 10);
     for (let i = 0; i < 120; i++) step([0, 0, true]);
-    r.withoutFlower = made();
+    r.withoutFlower = made() + L.lava.embers + L.lava.flames;
     r.grabbed = grab('lava');
     perch(fp[0] + 1, fp[2] - 1.5, 0);
-    let c = made();
+    let c = made(), ct = tail();
     for (let i = 0; i < 120; i++) step([0, 0, false]);
     for (let i = 0; i < 120; i++) step([0, 0.7, false]);
-    r.perched = made() - c; r.stillPerched = F.perched; r.stillHeld = L.state.held;
+    r.perched = made() - c + tailSince(ct)[0] + tailSince(ct)[1]; r.stillPerched = F.perched; r.stillHeld = L.state.held;
     fly([fp[0] + 2, w.physicalSurface(fp[0] + 2, fp[2] - 10) + 10, fp[2] - 10], 0, 10);
-    w.anim.flap = 0; c = made();
+    w.anim.flap = 0; c = made(); ct = tail();
     for (let i = 0; i < 120; i++) step([0, 0, false]);
-    r.glide = made() - c;
-    w.anim.flap = 0.64; c = made();
+    r.glide = made() - c; r.glideTail = tailSince(ct);
+    w.anim.flap = 0.64; c = made(); ct = tail();
     for (let i = 0; i < 60; i++) step([0, 0, true]);
-    r.flap = made() - c;
-    w.graphics.quality = 1; w.anim.flap = 0.64; c = made();
+    r.flap = made() - c; r.flapTail = tailSince(ct);
+    w.graphics.quality = 1; w.anim.flap = 0.64; c = made(); ct = tail();
     for (let i = 0; i < 60; i++) step([0, 0, true]);
-    r.flapLow = made() - c; w.graphics.quality = 0;
+    r.flapLow = made() - c; r.flapLowTail = tailSince(ct); w.graphics.quality = 0;
     r.glitter = glitter();
     return r;
   });
@@ -156,9 +157,13 @@ const FLIGHT = () => {
   check(o.withoutFlower === 0, 'B: Tropfen ohne Lavablume: ' + o.withoutFlower);
   check(o.grabbed, 'B: Lavablume nicht gegriffen');
   check(o.perched === 0 && o.stillPerched && o.stillHeld === 'lava', 'B: Tropfen im Sitzen/Watscheln: ' + o.perched);
-  check(near(o.glide, 5, 1), 'B: Gleiten 2 s: ' + o.glide + ' statt 5');
-  check(near(o.flap, 7, 1), 'B: Fluegelschlag 1 s: ' + o.flap + ' statt 7');
-  check(near(o.flapLow, 3.5, 1), 'B: Niedrig 1 s: ' + o.flapLow + ' statt 3-4');
+  // Soll aus living/lava.js: Tropfen 10/24 je s, Glutfunken 90/220, Flammen 40/80, auf Niedrig halb so viele
+  check(near(o.glide, 20, 1), 'B: Gleiten 2 s: ' + o.glide + ' Tropfen statt 20');
+  check(near(o.flap, 24, 1), 'B: Fluegelschlag 1 s: ' + o.flap + ' Tropfen statt 24');
+  check(near(o.flapLow, 12, 1), 'B: Niedrig 1 s: ' + o.flapLow + ' Tropfen statt 12');
+  check(near(o.glideTail[0], 180, 1) && near(o.glideTail[1], 80, 1), 'B: Gleiten 2 s: Glutfunken/Flammen ' + o.glideTail + ' statt 180/80');
+  check(near(o.flapTail[0], 220, 1) && near(o.flapTail[1], 80, 1), 'B: Fluegelschlag 1 s: Glutfunken/Flammen ' + o.flapTail + ' statt 220/80');
+  check(near(o.flapLowTail[0], 110, 1) && near(o.flapLowTail[1], 40, 1), 'B: Niedrig 1 s: Glutfunken/Flammen ' + o.flapLowTail + ' statt 110/40');
   check(o.glitter.every(v => v === 0), 'B: Glitzer ohne Schimmerblume: ' + o.glitter);
 
   // ---- Flug fuer Bilder und Teil C: uebers Dorf, dann ueber dem Fluss -----------------------------------------------
@@ -166,6 +171,8 @@ const FLIGHT = () => {
   check(out.flight.held === 'lava', 'Flug: Lavablume nicht mehr in den Krallen');
   const fv = out.flight.village, fr = out.flight.river;
   await save('flug', { keep: true, orbit: 2.6, elevation: 0.15, anim: { flap: 0.4, fold: 0, phase: 1 } });
+  await save('schweif', { keep: true, orbit: 1.35, elevation: 0.12, anim: { flap: 0.3, fold: 0, phase: 1 } });
+  await save('schweif_hinten', { keep: true, orbit: 0, elevation: 0.05, anim: { flap: 0.3, fold: 0, phase: 1 } });
   await save('dampf', { pos: [fr.x + 4, fr.y + 3, fr.z + 3], yaw: Math.atan2(-4, 3), elevation: -0.25, sim: fr.t - 0.2, anim: { flap: 0.3, fold: 0, phase: 1 } });
   const pud = await page.evaluate(t => {
     const { L } = window.__t, k = L.lava.kinds[0];
@@ -204,7 +211,7 @@ const FLIGHT = () => {
       maxErr = Math.max(maxErr, err);
       if (err > 0.01) bad.push(k.name + i + ' landet ' + err.toFixed(3) + ' m daneben');
       if (Math.abs(fall - Math.sqrt(2 * (y0 - y1) / G)) > 1e-3) bad.push(k.name + i + ' Fallzeit ' + fall.toFixed(3) + ' s passt nicht zur Hoehe');
-      if (Math.hypot(x1 - x0, z1 - z0) > 0.25 + 1e-4) bad.push(k.name + i + ' treibt ' + Math.hypot(x1 - x0, z1 - z0).toFixed(2) + ' m');
+      if (Math.hypot(x1 - x0, z1 - z0) > 0.4 + 1e-4) bad.push(k.name + i + ' treibt ' + Math.hypot(x1 - x0, z1 - z0).toFixed(2) + ' m');
       if (!(t0 <= now)) bad.push(k.name + i + ' aus der Zukunft');
       const end = t0 + fall;
       if (end <= now) landedNow++;
@@ -222,6 +229,16 @@ const FLIGHT = () => {
       if (!dipEnds.some(e => Math.abs(d[6] - e) < 1e-3 || Math.abs(d[6] - e - 0.14) < 1e-3 || Math.abs(d[6] - e - 0.28) < 1e-3) || !(d[4] > d[1] + 1)) steamBad++;
     }
     if (steamBad) bad.push(steamBad + ' Dampfwolken ohne passenden Wassertropfen');
+    // Schweif: Glutfunken sinken 0,2 bis 1,4 m und treiben hoechstens 0,9 m, Flammen steigen 0,1 bis 0,6 m und treiben
+    // hoechstens 0,45 m; beide verloeschen in der Luft nach ihrer Zeit (keiner landet, keiner wird gemeldet)
+    const [, , , embers, flames] = L.lava.kinds;
+    let tailBad = 0;
+    for (const [k, lo, hi, side, life] of [[embers, -1.4, -0.2, 0.9, [0.8, 2.2]], [flames, 0.1, 0.6, 0.45, [0.6, 1.3]]])
+      for (let i = 0; i < Math.min(k.total, k.cap); i++) {
+        const d = k.data.subarray(i * 9, i * 9 + 9), dy = d[4] - d[1];
+        if (dy < lo - 1e-4 || dy > hi + 1e-4 || Math.hypot(d[3] - d[0], d[5] - d[2]) > side + 1e-4 || d[7] < life[0] - 1e-4 || d[7] > life[1] + 1e-4) tailBad++;
+      }
+    if (tailBad) bad.push(tailBad + ' Glutfunken oder Flammen ausserhalb ihrer Grenzen');
     const totals = L.lava.kinds.map(k => k.total);
     // 60 s weiter ohne Blume: keine neuen, die alten unveraendert
     const before = L.lava.kinds.map(k => Array.from(k.data.subarray(0, Math.min(k.total, k.cap) * 9)).join());
@@ -243,13 +260,13 @@ const FLIGHT = () => {
     w.runtime.active = true;
     const grabbed = grab('lava'), land = [-10, w.physicalSurface(-10, -40) + 12, -40], z = 20, x = w.river(z), water = [x, w.physicalSurface(x, z) + 8, z];
     const hover = (p, n) => { for (let i = 0; i < n; i++) { fly(p, 0, 0); w.anim.flap = 0.64; w.runtime.simTime += 1 / 60; L.update(1 / 60); } };
-    hover(land, 3900);
+    hover(land, 5400);
     hover(water, 1200);
     return { grabbed, kinds: L.lava.kinds.map(k => ({ name: k.name, total: k.total, cap: k.cap, head: k.head })) };
   });
   check(out.cap.grabbed, 'D: Lavablume nicht wieder gegriffen');
   for (const k of out.cap.kinds) check(k.total > k.cap && k.head === k.total % k.cap, 'D: Obergrenze ' + JSON.stringify(k));
-  check(out.cap.kinds.map(k => k.cap).join() === '400,60,180', 'D: Obergrenzen ' + out.cap.kinds.map(k => k.cap));
+  check(out.cap.kinds.map(k => k.cap).join() === '2000,60,180,900,160', 'D: Obergrenzen ' + out.cap.kinds.map(k => k.cap));
 
   // ---- E: die Lavablume aendert nichts am Spiel ------------------------------------------------------------------------
   const A = await page2(browser), B = await page2(browser, [NO_LAVA]);
@@ -342,7 +359,7 @@ const FLIGHT = () => {
   check(!out.errors.length, 'H: ' + out.errors.length + ' Konsolenmeldungen: ' + out.errors.slice(0, 3).join(' | '));
   fs.writeFileSync(path.join(OUT, 'res_lava.json'), JSON.stringify(out, null, 1));
   console.log(problems.length ? 'FEHLER: ' + problems.join('; ')
-    : 'OK: ' + lc.n + ' Tropfen gelandet (hoechstens ' + (lc.maxErr * 100).toFixed(2) + ' cm daneben, ' + (lc.surfaces.Wasser || 0) + ' im Wasser), Obergrenze 400/60/180, Spiel gleich, Klang, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+    : 'OK: ' + lc.n + ' Tropfen gelandet (hoechstens ' + (lc.maxErr * 100).toFixed(2) + ' cm daneben, ' + (lc.surfaces.Wasser || 0) + ' im Wasser), Obergrenze ' + out.cap.kinds.map(k => k.cap).join('/') + ', Spiel gleich, Klang, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
   await browser.close();
   process.exit(problems.length ? 1 : 0);
 })();

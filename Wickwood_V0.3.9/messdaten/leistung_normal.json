@@ -1,0 +1,275 @@
+{
+ "note": "Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.",
+ "mode": "Referenz gegen Build",
+ "scenario": {
+  "name": "phone_cpu4x_vsync",
+  "viewport": {
+   "width": 915,
+   "height": 412
+  },
+  "dpr": 2.625,
+  "throttle": 4,
+  "routeTimeoutMs": 75000
+ },
+ "rounds": 3,
+ "targets": {
+  "ref": "Wickwood_V0.3.8/wickwood_v0.3.8.html",
+  "build": "dist/wickwood.html"
+ },
+ "machine": {
+  "cpu": "AMD Ryzen 7 6800H with Radeon Graphics",
+  "cores": 16,
+  "ramGB": 15,
+  "platform": "win32 10.0.26300",
+  "node": "v22.17.1",
+  "chromium": "148.0.7778.96"
+ },
+ "started": "2026-12-12T16:35:13.992Z",
+ "runs": [
+  {
+   "target": "ref",
+   "round": 1,
+   "fpsMean": 56.58,
+   "seconds": 66.05,
+   "frameInterval": {
+    "n": 3737,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 49.9,
+    "max": 333.3,
+    "over20pct": 3.45
+   },
+   "jsPerFrame": {
+    "n": 3737,
+    "p50": 2.8,
+    "p95": 8.6,
+    "p99": 26.8,
+    "max": 119.8,
+    "over20pct": 1.34
+   },
+   "longTasks": 26,
+   "longTaskMs": 2148,
+   "loadMs": 3415,
+   "worldGenMs": 3005,
+   "createWorldMs": 1939,
+   "chunksMs": 743,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": []
+  },
+  {
+   "target": "build",
+   "round": 1,
+   "fpsMean": 59.74,
+   "seconds": 64.66,
+   "frameInterval": {
+    "n": 3863,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 50,
+    "over20pct": 0.39
+   },
+   "jsPerFrame": {
+    "n": 3863,
+    "p50": 2.7,
+    "p95": 4.8,
+    "p99": 9.9,
+    "max": 33.1,
+    "over20pct": 0.05
+   },
+   "longTasks": 1,
+   "longTaskMs": 51,
+   "loadMs": 3374,
+   "worldGenMs": 2920,
+   "createWorldMs": 1833,
+   "chunksMs": 757,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": []
+  },
+  {
+   "target": "ref",
+   "round": 2,
+   "fpsMean": 48.88,
+   "seconds": 76.33,
+   "frameInterval": {
+    "n": 3731,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 4016.4,
+    "over20pct": 0.27
+   },
+   "jsPerFrame": {
+    "n": 3731,
+    "p50": 2.5,
+    "p95": 3.9,
+    "p99": 5.1,
+    "max": 1066.8,
+    "over20pct": 0.16
+   },
+   "longTasks": 5,
+   "longTaskMs": 9126,
+   "loadMs": 3530,
+   "worldGenMs": 3047,
+   "createWorldMs": 1843,
+   "chunksMs": 880,
+   "route": "14/15",
+   "routeDone": false,
+   "pageErrors": []
+  },
+  {
+   "target": "build",
+   "round": 2,
+   "fpsMean": 59.99,
+   "seconds": 64.71,
+   "frameInterval": {
+    "n": 3882,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 33.3,
+    "over20pct": 0.03
+   },
+   "jsPerFrame": {
+    "n": 3882,
+    "p50": 2.2,
+    "p95": 3.7,
+    "p99": 6.6,
+    "max": 23.9,
+    "over20pct": 0.03
+   },
+   "longTasks": 0,
+   "longTaskMs": 0,
+   "loadMs": 3075,
+   "worldGenMs": 2710,
+   "createWorldMs": 1733,
+   "chunksMs": 679,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": []
+  },
+  {
+   "target": "ref",
+   "round": 3,
+   "fpsMean": 59.66,
+   "seconds": 64.68,
+   "frameInterval": {
+    "n": 3859,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 66.7,
+    "over20pct": 0.52
+   },
+   "jsPerFrame": {
+    "n": 3859,
+    "p50": 2.3,
+    "p95": 4.4,
+    "p99": 10.1,
+    "max": 38,
+    "over20pct": 0.1
+   },
+   "longTasks": 1,
+   "longTaskMs": 64,
+   "loadMs": 2803,
+   "worldGenMs": 2500,
+   "createWorldMs": 1603,
+   "chunksMs": 629,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": []
+  },
+  {
+   "target": "build",
+   "round": 3,
+   "fpsMean": 59.99,
+   "seconds": 64.66,
+   "frameInterval": {
+    "n": 3879,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 33.3,
+    "over20pct": 0.03
+   },
+   "jsPerFrame": {
+    "n": 3879,
+    "p50": 2.4,
+    "p95": 4.3,
+    "p99": 6,
+    "max": 14.7,
+    "over20pct": 0
+   },
+   "longTasks": 0,
+   "longTaskMs": 0,
+   "loadMs": 3557,
+   "worldGenMs": 3180,
+   "createWorldMs": 2087,
+   "chunksMs": 753,
+   "route": "15/15",
+   "routeDone": true,
+   "pageErrors": []
+  }
+ ],
+ "median": {
+  "ref": {
+   "fpsMean": 56.58,
+   "frameInterval.p50": 16.7,
+   "frameInterval.p95": 16.8,
+   "jsPerFrame.p50": 2.5,
+   "jsPerFrame.p95": 4.4,
+   "jsPerFrame.p99": 10.1,
+   "longTasks": 5,
+   "loadMs": 3415,
+   "worldGenMs": 3005,
+   "spread": {
+    "fpsMean": 10.78,
+    "frameInterval.p50": 0,
+    "frameInterval.p95": 0.1,
+    "jsPerFrame.p50": 0.5,
+    "jsPerFrame.p95": 4.7,
+    "jsPerFrame.p99": 21.7,
+    "longTasks": 25,
+    "loadMs": 727,
+    "worldGenMs": 547
+   }
+  },
+  "build": {
+   "fpsMean": 59.99,
+   "frameInterval.p50": 16.7,
+   "frameInterval.p95": 16.7,
+   "jsPerFrame.p50": 2.4,
+   "jsPerFrame.p95": 4.3,
+   "jsPerFrame.p99": 6.6,
+   "longTasks": 0,
+   "loadMs": 3374,
+   "worldGenMs": 2920,
+   "spread": {
+    "fpsMean": 0.25,
+    "frameInterval.p50": 0,
+    "frameInterval.p95": 0.1,
+    "jsPerFrame.p50": 0.5,
+    "jsPerFrame.p95": 1.1,
+    "jsPerFrame.p99": 3.9,
+    "longTasks": 1,
+    "loadMs": 482,
+    "worldGenMs": 470
+   }
+  }
+ },
+ "delta": {
+  "what": "build minus ref (Median)",
+  "fpsMean": 3.41,
+  "frameInterval.p50": 0,
+  "frameInterval.p95": -0.1,
+  "jsPerFrame.p50": -0.1,
+  "jsPerFrame.p95": -0.1,
+  "jsPerFrame.p99": -3.5,
+  "longTasks": -5,
+  "loadMs": -41,
+  "worldGenMs": -85
+ },
+ "finished": "2026-12-12T16:42:28.785Z"
+}

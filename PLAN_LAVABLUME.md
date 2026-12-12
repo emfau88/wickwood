@@ -1,4 +1,4 @@
-# Plan: Lavablume und Feuer (V0.3.8 bis V0.3.11)
+# Plan: Lavablume und Feuer (V0.3.8 bis V0.3.12)
 
 Stand: 12.12.2026 · Wunsch: „Eine Lava-Blume, welche die Häuser anzündet und tatsächlich auch zerstört, ebenso auch die
 Tiere.“
@@ -203,11 +203,16 @@ Jede Version endet wie bisher mit:
 | Version | Inhalt | Größe |
 |---|---|---|
 | **V0.3.8 „Lavablume“** | Blume, Tropfen, Pfützen, Dampf, Klang. Noch brennt nichts. | etwa wie die Schimmerblume |
-| **V0.3.9 „Feuer 1: Häuser“** | Häuser fangen Feuer, das Feuer springt von Haus zu Haus, Einsturz, Ruinen, Schatten, Feuerlicht, Verkohlen | der größte Schritt |
-| **V0.3.10 „Feuer 2: Bäume“** | Bäume, Brandkarte, Funkenflug vom Dorf in den Wald, Grenzen; der alte Baum bleibt verschont | mittel |
-| **V0.3.11 „Feuer 3: Bewohner und Tiere“** | Flucht, Verbrennen, Asche und die Folgen im Spiel | mittel |
+| **V0.3.9 „Lavaschweif“** | eingeschoben am 12.12.2026 nach deinem Urteil „gar nicht spektakulär“: Feuerschweif aus Flammen und Glutfunken hinter der Blüte, viel mehr Tropfen, größere Lachen, die etwa eine Minute glühen | klein |
+| **V0.3.10 „Feuer 1: Häuser“** | Häuser fangen Feuer, das Feuer springt von Haus zu Haus, Einsturz, Ruinen, Schatten, Feuerlicht, Verkohlen | der größte Schritt |
+| **V0.3.11 „Feuer 2: Bäume“** | Bäume, Brandkarte, Funkenflug vom Dorf in den Wald, Grenzen; der alte Baum bleibt verschont | mittel |
+| **V0.3.12 „Feuer 3: Bewohner und Tiere“** | Flucht, Verbrennen, Asche und die Folgen im Spiel | mittel |
 
-Wenn dir vier Zwischenstände zu viele sind, kann ich V0.3.10 und V0.3.11 zu einer Version zusammenlegen.
+Wenn dir so viele Zwischenstände zu viele sind, kann ich V0.3.11 und V0.3.12 zu einer Version zusammenlegen.
+
+Nachtrag zum Lavaschweif: Mit 10 bis 24 Tropfen je Sekunde trifft ein Flug übers Dorf viele Dächer. Ob jeder Tropfen auf
+einem Dach zündet oder nur manche, entscheiden wir vor V0.3.10. Flammen und Glutfunken des Schweifs landen nie und
+zünden nichts an.
 
 ## Prüfungen
 

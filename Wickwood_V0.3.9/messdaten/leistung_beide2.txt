@@ -1,0 +1,22 @@
+Leistung im Wechsel, Szenario phone_cpu4x_vsync (915x412, DPR 2,625, CPU 4x, Autopilot ~65 s), 3 Lauf/Laeufe je Ziel.
+Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.
+Lauf ref #1 ... 60 FPS, JS p95 3.4 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 344, dip 11, steam 33
+Lauf build #1 ... 59.96 FPS, JS p95 5.2 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 1231, dip 40, steam 120, ember 11587 (liegen 900), flame 4493 (liegen 160)
+Lauf ref #2 ... 59.99 FPS, JS p95 4.1 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 343, dip 11, steam 33
+Lauf build #2 ... 60 FPS, JS p95 3.3 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 1218, dip 39, steam 117, ember 11466 (liegen 900), flame 4443 (liegen 160)
+Lauf ref #3 ... 59.89 FPS, JS p95 4.1 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 329, dip 10, steam 30
+Lauf build #3 ... 60 FPS, JS p95 3.3 ms, Route 15/15, Lavablume getragen, glitter 0, bubble 0, drop 1247, dip 36, steam 108, ember 11698 (liegen 900), flame 4551 (liegen 160)
+
+                    FPS  Int p50  Int p95  JS p50  JS p95  JS p99    Long   Laden    Welt   Route
+ref #1             60.0    16.70    16.70    2.30    3.40    4.10       0    2779    2484   15/15
+build #1           60.0    16.70    16.80    2.80    5.20    7.60       0    2922    2577   15/15
+ref #2             60.0    16.70    16.70    2.30    4.10    6.60       0    3588    3201   15/15
+build #2           60.0    16.70    16.70    2.40    3.30    3.80       0    2880    2583   15/15
+ref #3             59.9    16.70    16.70    2.20    4.10    7.70       0    2714    2428   15/15
+build #3           60.0    16.70    16.80    2.20    3.30    4.00       0    2881    2578   15/15
+Median ref         60.0    16.70    16.70    2.30    4.10    6.60       0    2779    2484
+Median build       60.0    16.70    16.80    2.40    3.30    4.00       0    2881    2578
+build - ref         0.0     0.00     0.10    0.10   -0.80   -2.60       0     102      94
+
+FPS = mittlere Bildrate · Int = Frame-Abstand in ms · JS = JavaScript pro Frame in ms · Long = Long Tasks waehrend der Route · Laden = bis Test-Zugang bereit, ms · Welt = ww:start bis ww:living1, ms
+Alle Werte: tests/out/perf.json. Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.

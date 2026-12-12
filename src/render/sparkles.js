@@ -83,12 +83,12 @@ function upload(kind, floats, g) {
   slots.length = 0;
 }
 
-// kinds: glitter, bubbles (living/sparkles.js), lava drops, drops into water, steam (living/lava.js); each has a style
-// (0 glitter, 1 bubble, 2 lava drop and puddle, 3 lava drop into water, 4 steam).
+// kinds: glitter, bubbles (living/sparkles.js), lava drops, drops into water, steam, embers (living/lava.js); each has a
+// style (0 glitter, 1 bubble, 2 lava drop and puddle, 3 lava drop into water, 4 steam, 5 ember).
 // view: { vp, eye, right, up, tm, focal, post }. Returns true if it drew (then the world program is no longer current).
-// Drawn in reverse order. Bubbles, steam and the dark crust of cooled lava lie over the picture (see-through); glitter
-// and glowing lava add light, and with the post pass also to the glow mask in alpha. The depth test stays on, so walls
-// and the ground hide what is behind them; particles do not hide each other.
+// Bubbles, steam and the dark crust of cooled lava lie over the picture (see-through), drawn first in reverse order;
+// glitter, embers and glowing lava add light, and with the post pass also to the glow mask in alpha. The depth test
+// stays on, so walls and the ground hide what is behind them; particles do not hide each other.
 export function drawSparkles(kinds, floats, count, view) {
   if (!sparkleGL.ready || !kinds.some(k => count(k) > 0)) return false;
   const u = program.uniforms;
@@ -103,30 +103,31 @@ export function drawSparkles(kinds, floats, count, view) {
   gl.uniform1f(u.fadeShare, 0.12);
   gl.enable(gl.BLEND);
   gl.depthMask(false);
-  for (const kind of [...kinds].reverse()) {
-    const n = count(kind);
-    if (!n) continue;
-    const g = gpu(kind, floats),
-      style = kind.style || 0;
-    upload(kind, floats, g);
-    gl.uniform2f(u.size, kind.size[0], kind.size[1]);
-    gl.uniform1i(u.style, style);
-    gl.uniform1i(u.head, kind.head);
-    gl.uniform1i(u.cap, kind.cap);
-    gl.uniform1i(u.full, kind.total >= kind.cap ? 1 : 0);
-    gl.bindVertexArray(g.vao);
-    // pass 0 lies over the picture, pass 1 adds light; lava drops have both
-    for (const pass of style === 2 ? [0, 1] : style === 1 || style === 4 ? [0] : [1]) {
-      if (pass === 0)
-        gl.blendFuncSeparate(
-          gl.ONE,
-          gl.ONE_MINUS_SRC_ALPHA,
-          view.post ? gl.ZERO : gl.ONE,
-          view.post ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA,
-        );
-      else gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE);
-      gl.uniform1i(u.pass, pass);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+  const list = [...kinds].reverse().filter(k => count(k) > 0);
+  for (const kind of list) upload(kind, floats, gpu(kind, floats));
+  // first everything that lies over the picture (pass 0), then everything that adds light (pass 1), so no see-through
+  // layer covers light in front of it; lava drops and flames have both
+  for (const pass of [0, 1]) {
+    if (pass === 0)
+      gl.blendFuncSeparate(
+        gl.ONE,
+        gl.ONE_MINUS_SRC_ALPHA,
+        view.post ? gl.ZERO : gl.ONE,
+        view.post ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA,
+      );
+    else gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE);
+    gl.uniform1i(u.pass, pass);
+    for (const kind of list) {
+      const style = kind.style || 0,
+        over = style === 1 || style === 4;
+      if (pass === 0 ? !over && style !== 2 && style !== 6 : over) continue;
+      gl.uniform2f(u.size, kind.size[0], kind.size[1]);
+      gl.uniform1i(u.style, style);
+      gl.uniform1i(u.head, kind.head);
+      gl.uniform1i(u.cap, kind.cap);
+      gl.uniform1i(u.full, kind.total >= kind.cap ? 1 : 0);
+      gl.bindVertexArray(gpu(kind, floats).vao);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count(kind));
     }
   }
   gl.bindVertexArray(null);

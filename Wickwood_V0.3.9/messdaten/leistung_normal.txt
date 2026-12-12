@@ -1,0 +1,23 @@
+Leistung im Wechsel, Szenario phone_cpu4x_vsync (915x412, DPR 2,625, CPU 4x, Autopilot ~65 s), 3 Lauf/Laeufe je Ziel.
+Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.
+Lauf ref #1 ... 56.58 FPS, JS p95 8.6 ms, Route 15/15
+Lauf build #1 ... 59.74 FPS, JS p95 4.8 ms, Route 15/15
+Lauf ref #2 ... 48.88 FPS, JS p95 3.9 ms, Route 14/15
+Lauf build #2 ... 59.99 FPS, JS p95 3.7 ms, Route 15/15
+Lauf ref #3 ... 59.66 FPS, JS p95 4.4 ms, Route 15/15
+Lauf build #3 ... 59.99 FPS, JS p95 4.3 ms, Route 15/15
+
+                    FPS  Int p50  Int p95  JS p50  JS p95  JS p99    Long   Laden    Welt   Route
+ref #1             56.6    16.70    16.80    2.80    8.60   26.80      26    3415    3005   15/15
+build #1           59.7    16.70    16.80    2.70    4.80    9.90       1    3374    2920   15/15
+ref #2             48.9    16.70    16.70    2.50    3.90    5.10       5    3530    3047   14/15
+build #2           60.0    16.70    16.70    2.20    3.70    6.60       0    3075    2710   15/15
+ref #3             59.7    16.70    16.80    2.30    4.40   10.10       1    2803    2500   15/15
+build #3           60.0    16.70    16.70    2.40    4.30    6.00       0    3557    3180   15/15
+Median ref         56.6    16.70    16.80    2.50    4.40   10.10       5    3415    3005
+Median build       60.0    16.70    16.70    2.40    4.30    6.60       0    3374    2920
+build - ref         3.4     0.00    -0.10   -0.10   -0.10   -3.50      -5     -41     -85
+
+FPS = mittlere Bildrate · Int = Frame-Abstand in ms · JS = JavaScript pro Frame in ms · Long = Long Tasks waehrend der Route · Laden = bis Test-Zugang bereit, ms · Welt = ww:start bis ww:living1, ms
+UNGUELTIG: ref #2 Route nicht beendet
+Alle Werte: tests/out/perf.json. Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.

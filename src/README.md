@@ -1,4 +1,4 @@
-# Quelltext (Stand V0.3.8)
+# Quelltext (Stand V0.3.9)
 
 Das Spiel besteht aus 45 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
 HTML-Datei, die offline läuft und nichts nachlädt:
@@ -137,28 +137,42 @@ sie hier nachziehen (Kommentar im Shader).
 
 ## Lavablume (ab V0.3.8)
 
-Plan und Entscheidungen: `PLAN_LAVABLUME.md` (V0.3.8 ist der erste von vier Schritten; Feuer kommt ab V0.3.9).
+Plan und Entscheidungen: `PLAN_LAVABLUME.md` (V0.3.8 Lavablume, V0.3.9 Lavaschweif; das Feuer kommt ab V0.3.10).
 
 - **Fundstück:** siebter Eintrag in `content/items.js` (Typ `lava`), im Steinkreis der Vergessenen Ruinen. Den Nestplatz
   liefert jetzt der Platz in `content/items.js`, nicht mehr in der Liste der geladenen Fundstücke. So liegt die
   Lavablume auch dann auf ihrem Platz (108°), wenn die Schimmerblume fehlt. Das Modell (`lavaMeshes` in
   `living/flower.js`) hat dieselben drei Teile und dieselbe Größe wie die Schimmerblume: verkohlter Stiel, Blütenblätter
-  von dunkler Kruste zu glühenden Spitzen, ein glühender Kern; um die Blüte steigen Glutfunken auf.
+  von dunkler Kruste zu glühenden Spitzen, ein glühender Kern; um die Blüte steigen sechs Funken auf.
 - **Glut:** Im Look 1 zeichnet der Welt-Shader die Blüte als Art 6 (`lavaCracks()` in `shaders/lib/look.glsl`): dunkle
   Kruste mit feinen glühenden Rissen, die langsam pulsieren, im Bloom. Der alte Look behält die Farben des Modells; sein
   Shader bleibt Zeichen für Zeichen der von V0.3.4.
-- **Tropfen:** `living/lava.js` lässt sie fallen, solange die Eule die Lavablume im Flug trägt: 2,5 je Sekunde beim
-  Gleiten, 7 beim Flügelschlag, auf „Niedrig“ halb so viele. Wie beim Glitzer ist jeder Tropfen beim Entstehen fertig
-  berechnet; er fällt aus der Ruhe immer schneller (Höhe y0 − (y0 − y1)·s², `GRAVITY` 7 m/s²) und fast senkrecht.
-  Gelandet wird er zur Pfütze, die flach liegt, glüht und in etwa einer halben Minute zu dunkler Kruste abkühlt
-  (`shaders/sparkle.*.glsl`: Stil 2, zwei Durchgänge, erst die Kruste über das Bild, dann das Glühen dazu).
+- **Tropfen:** `living/lava.js` lässt sie fallen, solange die Eule die Lavablume im Flug trägt: 10 je Sekunde beim
+  Gleiten, 24 beim Flügelschlag, auf „Niedrig“ halb so viele (bis V0.3.8: 2,5 und 7). Wie beim Glitzer ist jeder
+  Tropfen beim Entstehen fertig berechnet; er fällt aus der Ruhe immer schneller (Höhe y0 − (y0 − y1)·s², `GRAVITY`
+  7 m/s²) und fast senkrecht (höchstens 40 cm zur Seite). Gelandet wird er zur Lache, fünfmal so breit wie der Tropfen,
+  die flach liegt, glüht und in etwa einer Minute zu dunkler Kruste abkühlt (`shaders/sparkle.*.glsl`: Stil 2, zwei
+  Durchgänge, erst die Kruste über das Bild, dann das Glühen dazu). So zieht sich eine glühende Spur über den Boden.
   - Fällt er ins Wasser, gehört er zu einer eigenen Art (Stil 3), die an der Wasserfläche erlischt; dort steigen 3
     Dampfwolken auf (Stil 4).
-  - Ringpuffer: 400 Tropfen, 60 im Wasser, 180 Dampfwolken.
+  - Ringpuffer: 2000 Tropfen, 60 im Wasser, 180 Dampfwolken.
   - Jede Landung meldet `living/lava.js` genau einmal (Ereignis `lavaLanded` mit Ort, Fläche und ob Wasser). Darauf hört
-    der Klang; ab V0.3.9 zündet eine Landung auf einem Dach das Haus an.
+    der Klang; mit dem Feuer zündet eine Landung auf einem Dach das Haus an.
+  - Springt die Eule in einem Bild mehr als 6 m weit (`JUMP`), entsteht entlang des Sprungs nichts.
+- **Schweif (ab V0.3.9):** hinter der Blüte, ebenfalls nur im Flug, auf „Niedrig“ halb so viele. Beide landen nie und
+  werden nicht gemeldet; sie zünden also auch später nichts an.
+  - Flammen (Stil 6): 40 je Sekunde beim Gleiten, 80 beim Flügelschlag. Jede steigt 0,1 bis 0,6 m, treibt höchstens
+    0,45 m zur Seite, wird dabei dreimal so groß und vergeht in 0,6 bis 1,3 s. Sie liegen in Orange über dem Bild und
+    geben nur etwas Licht dazu, so werden viele übereinander nicht weiß. Nahe der Kamera bis 120 Pixel groß (alle
+    anderen Teilchen höchstens 48).
+  - Glutfunken (Stil 5): 90 je Sekunde beim Gleiten, 220 beim Flügelschlag. Jeder sinkt 0,2 bis 1,4 m, treibt
+    höchstens 0,9 m zur Seite, flackert und verglüht in 0,8 bis 2,2 s.
+  - Ringpuffer: 900 Glutfunken, 160 Flammen.
+- **Zeichnen:** `render/sparkles.js` zeichnet erst alles, was über dem Bild liegt (Blasen, Dampf, Kruste, Flammen),
+  dann alles, was Licht dazugibt (Glitzer, Glühen, Funken, Flammenlicht). Für Glitzer und Blasen allein ändert das
+  nichts: Die Bilder der Schimmerblume sind Pixel für Pixel dieselben wie in V0.3.8.
 - **Klang:** `lavaBlub` (Blubbern, solange die Eule die Lavablume hält), `lavaDrop` (Zischen beim Landen, höchstens
-  etwa viermal je Sekunde), `lavaHiss` (Zischen im Wasser) in `ui/sounds.js`.
+  etwa viermal je Sekunde), `lavaHiss` (Zischen im Wasser, höchstens etwa dreimal je Sekunde) in `ui/sounds.js`.
 - **Nicht gespeichert:** wie die Glitzerspur. Der Spielstand merkt sich nur die Lavablume selbst.
 - **Tests:** `window.__WW_LAVA__ = false` (mit Testschalter) lässt sie weg; `tests/lib.js` tut das für alle Tests außer
   t21.

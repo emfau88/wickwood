@@ -8,6 +8,8 @@
 //                     with its speed; landed, a puddle lying flat that spreads in a quarter of a second and cools.
 //                     A drop into water goes out when it touches the water.
 //   steam             rises from where a drop went into the water, slowing down, growing; gone after its time.
+//   ember             drifts aside and sinks from the bloom, slowing down, shrinks and goes out in the air.
+//   flame             rises a little from the bloom, slowing down, swells to three times its size and fades.
 precision highp float;
 precision highp int;
 
@@ -20,13 +22,14 @@ uniform vec3 eye, right, up; // camera position and its right and up directions
 uniform float tm; // simulation time
 uniform float focal; // pixels per unit at distance 1: canvas height / 2 / tan(fov / 2)
 uniform vec2 size; // smallest and largest radius in metres (the same as in living/sparkles.js, living/lava.js)
-uniform int style; // 0 glitter, 1 soap bubble, 2 lava drop and puddle, 3 lava drop into water, 4 steam
+uniform int style; // 0 glitter, 1 soap bubble, 2 lava drop and puddle, 3 lava drop into water, 4 steam, 5 ember,
+                // 6 flame
 uniform int head, cap, full; // ring of particles: next slot, size, and 1 once the ring has gone round
 uniform float fadeShare; // share of the oldest particles that fade out while the ring is full
 
 out vec2 uv; // -1..1 across the square
 out float seed, fade, landed, dist;
-out float heat; // lava: 1 hot, falling towards 0 as the puddle cools; steam: share of its time gone
+out float heat; // lava, ember: 1 hot, falling towards 0 as it cools; steam: share of its time gone
 
 void main() {
   vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.;
@@ -34,7 +37,7 @@ void main() {
   seed = life.z;
   heat = 0.;
   float s = (tm - life.x) / max(life.y, .001);
-  // a drop into water is gone once it touches the water; steam exists only for its own time
+  // a drop into water is gone once it touches the water; steam and embers exist only for their own time
   if (style >= 3 && (s < 0. || s >= 1.)) {
     fade = 0.;
     landed = 0.;
@@ -56,15 +59,25 @@ void main() {
     p.y = mix(from.y, to.y, s * s);
     if (landed > .5) {
       float since = tm - life.x - life.y; // seconds since it landed
-      heat = exp(-since / 9.);
+      heat = exp(-since / 22.);
       side = vec3(1., 0., 0.);
       high = vec3(0., 0., 1.);
-      r *= 3. * min(1., .35 + since * 2.6);
+      r *= 5. * min(1., .35 + since * 2.6);
     } else {
       heat = 1.;
       // speed 2 (y0 - y1) s / fall; the streak shows where the drop was a sixteenth of a second ago
       tail = min(.45, 2. * (from.y - to.y) * s / max(life.y, .001) * .06);
     }
+  } else if (style == 5) {
+    // ember: fast at first, slowing down; shrinks as it cools
+    heat = 1. - s;
+    float e = 1. - (1. - s) * (1. - s);
+    p = vec3(mix(from.x, to.x, e), mix(from.y, to.y, s), mix(from.z, to.z, e));
+    r *= .45 + .55 * heat;
+  } else if (style == 6) {
+    heat = 1. - s;
+    p = mix(from, to, 1. - (1. - s) * (1. - s));
+    r *= 1. + 2.2 * s;
   } else {
     // steam: fast at first, slowing down; grows to three times its size
     heat = s;
@@ -73,9 +86,9 @@ void main() {
   }
   vec4 centre = vp * vec4(p, 1.);
   // never smaller than 1.6 pixels: far ones grow, but fade by the same amount, so they do not flicker;
-  // never larger than 48 pixels (close to the camera)
+  // never larger than 48 pixels (close to the camera; flames 120, they are soft and meant to be big)
   float px = r * focal / max(centre.w, .01), grow = max(1., 1.6 / max(px, .001));
-  r *= grow * min(1., 48. / max(px * grow, .001));
+  r *= grow * min(1., (style == 6 ? 120. : 48.) / max(px * grow, .001));
   fade = 1. / (grow * grow);
   // the camera flies through the falling trail: what comes closer than 2 m fades and is not drawn under 0.7 m
   dist = length(eye - p);

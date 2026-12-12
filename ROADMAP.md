@@ -22,7 +22,7 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 | 1 | ~~V0.3.4-src~~ | ~~Fundament~~ | erledigt am 11.12.2026, siehe oben | Verhalten von „Heimkehr“ (offen aus V0.3.4) |
 | 2 | ~~V0.3.4~~ | ~~Nachgewiesene Fehler beheben~~ | erledigt am 11.12.2026, siehe oben | – |
 | 3 | ~~V0.3.5 „Klang 1“~~ | ~~Klänge und Hintergrund~~ | erledigt am 12.12.2026, siehe oben | dein Urteil nach dem Hören (Hörproben-Seite und im Spiel) |
-| 4 | ~~V0.3.6 „Look 1“~~ | ~~Licht, Schatten, Eule~~ | erledigt am 12.12.2026, siehe oben | Look-Abnahme anhand der Vergleichsbilder und auf dem Handy |
+| 4 | ~~V0.3.6 „Look 1“~~ | ~~Licht, Schatten, Eule~~ | erledigt am 12.12.2026, siehe oben | von dir abgenommen am 12.12.2026 („ist ok“) |
 | 5 | V0.4 | Gameplay Discovery | Eine spielbare Nacht (Konzept „Nachtbote“) | Go/No-Go für das Konzept |
 | 6 | V0.5 | Identität und Progression | Mehrere Nächte, Beziehungen, das Nest als Spiegel | Umfang für die Produktion |
 | 7 | V0.6 „Look 2“ | Welt und Optik ausbauen | Vegetation, Landmarken, Ersatz der Platzhalter, Klang 2 (Musik, Stimmen der Bewohner) | Inhalt für V1.0 |
@@ -67,7 +67,7 @@ Umgesetzt wie unten beschrieben, Ergebnisse im Testbericht. Offen ist nur „Hei
 
 Umgesetzt: Punkte 2, 3, 4 und 6 ganz, Punkt 5 zur Hälfte (Farbflecken nach Neigung, Höhe und Rauschen; die exakten weichen Normalen nicht, sie würden die Weltgeometrie ändern). Die Eule ist im Code gebaut, nicht in Blender. Ergebnisse und Messwerte im Testbericht.
 
-- **Offen für dich:** Gefällt dir der Look? Vergleichsbilder in `Wickwood_V0.3.6/vergleich/`. Und auf dem Handy: Läuft es flüssig? Wenn nicht, hilft die Qualität „Niedrig“ (ohne Bloom und Mondschatten).
+- **Abgenommen:** Du hast Look 1 am 12.12.2026 auf dem Handy angesehen und für gut befunden („ist ok“).
 
 Ursprünglicher Plan:
 

@@ -1,16 +1,21 @@
-// renderOwl(): the owl with wings, feet and eyelids.
+// renderOwl(): the owl with wings, feet and eyelids; in Look 1 the new owl (owl/look1.js), same joints.
 // Layer 5 (view). Owns no state.
 // World RNG: no.
 
 import { CONFIG } from '../core/config.js';
 import { I, MM, PI, RX, RY, RZ, T, clamp, mix, transform } from '../core/math.js';
+import { owl1 } from '../owl/look1.js';
 import { feet, wingParts } from '../owl/model.js';
 import { draw } from '../render/draw.js';
 import { walkSupport } from '../sim/collision.js';
-import { anim, camera, flight, input, key, runtime } from '../sim/state.js';
+import { anim, camera, flight, graphics, input, key, runtime } from '../sim/state.js';
 import { bodyMesh, headMesh, lidsMesh, tailMesh } from '../world/chunks.js';
 
 export function renderOwl() {
+  const o =
+    graphics.look === 1 && owl1
+      ? owl1
+      : { body: bodyMesh, head: headMesh, tail: tailMesh, lids: lidsMesh, wingParts };
   let boost = input.touch.flap || key(' '),
     flap = Math.sin(anim.phase) * anim.flap + 0.035 * Math.sin(runtime.simTime * 2.7) * (1 - anim.fold),
     fold = anim.fold;
@@ -40,7 +45,7 @@ export function renderOwl() {
       0,
     ),
   );
-  draw(bodyMesh, root);
+  draw(o.body, root);
   for (let foot of feet) {
     let s = foot.side,
       cycle = step + (s === 1 ? PI : 0),
@@ -77,10 +82,10 @@ export function renderOwl() {
       ),
     ),
   );
-  draw(headMesh, headPose);
-  if (fold > 0.85 && (runtime.simTime + 1.3) % 5.1 < 0.115) draw(lidsMesh, headPose);
-  draw(tailMesh, MM(root, MM(T(0, -0.05, 0.62), RX(mix(-flight.pitch * 0.4, -0.48, fold)))));
-  for (let w of wingParts) {
+  draw(o.head, headPose);
+  if (fold > 0.85 && (runtime.simTime + 1.3) % 5.1 < 0.115) draw(o.lids, headPose);
+  draw(o.tail, MM(root, MM(T(0, -0.05, 0.62), RX(mix(-flight.pitch * 0.4, -0.48, fold)))));
+  for (let w of o.wingParts) {
     let s = w.s,
       angle = mix(s * flap, -s * 1.16, fold),
       sweep = -s * (fold * 0.93 + (1 - fold) * clamp(-flight.pitch - 0.2, 0, 0.5) * 0.8);

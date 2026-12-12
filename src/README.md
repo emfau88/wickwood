@@ -1,6 +1,6 @@
-# Quelltext (Stand V0.3.5)
+# Quelltext (Stand V0.3.6)
 
-Das Spiel besteht aus 38 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
+Das Spiel besteht aus 41 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
 HTML-Datei, die offline läuft und nichts nachlädt:
 
 - `dist/wickwood.html` ist die Auslieferung. Sie enthält den Test-Zugang (`debug/testhook.js`) und 6 Zeitmarken
@@ -14,7 +14,7 @@ npm run build
 npm run format    # nach Änderungen
 npm run lint      # unbekannte, verschattete, zu früh benutzte Namen; Zuweisung an Importe
 npm run test:fast # Build, Formatierung, Schichten, ESLint, Welt ohne Browser (wenige Sekunden)
-npm test          # das ganze Gate, etwa 105 s
+npm test          # das ganze Gate, etwa 140 s
 ```
 
 ## Schichten
@@ -25,8 +25,8 @@ Ein Modul importiert nur aus seiner eigenen oder einer tieferen Schicht. `tools/
 | Schicht | Ordner | Inhalt |
 |---|---|---|
 | 0 | `core/` | `config` (Tuning `CONFIG` mit Stammform `CONFIG.tree`, Farbpalette `PALETTE`), `math`, `color`, `rng` (die Welt-Zufallsfolge), `dom`, `text` (`fill()` für Platzhalter), `events` (Spielereignisse für Zuhörer wie den Ton: `on`, `emit`) |
-| 1 | `render/` | `gl` (Kontext), `program` (Shader, Uniforms `u`), `mesh`, `geometry` (box, ell, tube, Landeflächen), `draw` (+ Zähler `metrics`), `shaders/` |
-| 2 | `world/`, `owl/` | Fabriken: `world/index` (Gelände, Fluss, Dorf, Baum, Natur, Himmel, Kollisionskörper), `world/chunks` (GPU-Upload, Kollisionsraster), `world/effects` (Glühwürmchen, Rauch), `owl/model` |
+| 1 | `render/` | `gl` (Kontext), `program` (Welt-Shader in zwei Looks, Uniforms `u`), `mesh` (auch Farben je Ecke), `geometry` (box, ell, tube, Landeflächen), `draw` (+ Zähler `metrics`), `post` (Himmel, Bloom, Vignette), `shadow` (Mondschatten), `shaders/` |
+| 2 | `world/`, `owl/` | Fabriken: `world/index` (Gelände, Fluss, Dorf, Baum, Natur, Himmel, Kollisionskörper), `world/chunks` (GPU-Upload, Kollisionsraster), `world/effects` (Glühwürmchen, Rauch), `owl/model` (Eule V0.3.4), `owl/look1` (Eule Look 1, ohne Welt-Zufall) |
 | 3 | `sim/` | `state` (flight, camera, input, runtime, graphics, ui, anim), `collision`, `flight` (inkl. Heimkehr `reset`), `camera`, `notify` (`toast`) |
 | 4 | `living/` | Dorfbewohner, Tiere, Gegenstände, Spielstand `wickwood.living.v1` |
 | 5 | `view/`, `ui/` | `view/scene`, `view/owl`, `view/resize`; `ui/hud`, `ui/input`, `ui/audio` (Ton: Hintergrund, Ereignisse, Ein/Aus), `ui/sounds` (alle Klänge als Rezepte, ohne Spielzustand), `ui/diagnostics` |
@@ -54,12 +54,17 @@ Jedes Modul beginnt mit drei Kopfzeilen: was es enthält, Schicht und was es bes
 |---|---|
 | `index.html` | HTML-Gerüst mit HUD-Markup. `/*@CSS*/` und `/*@JS*/` setzt der Build ein. Der Leerraum zwischen den Knöpfen ist sichtbar: nicht umformatieren |
 | `styles.css` | das CSS in drei Schichten; spätere Regeln überschreiben frühere, die Reihenfolge muss bleiben |
-| `render/shaders/world.*.glsl` | Vertex- und Fragment-Shader, lesbar formatiert und kommentiert; importiert von `render/program.js` |
-| `render/shaders/lib/*.glsl` | Shader-Teile für `#include "lib/….glsl"` (ohne `#version`), heute `grade.glsl` (Farbgebung) |
+| `render/shaders/world.*.glsl` | Vertex- und Fragment-Shader der Welt, lesbar formatiert und kommentiert; importiert von `render/program.js` |
+| `render/shaders/{quad,sky,bloom_down,bloom_up,composite,depth}.*.glsl` | Nachbearbeitung (`render/post.js`) und Schattenkarte (`render/shadow.js`) |
+| `render/shaders/lib/*.glsl` | Shader-Teile für `#include "lib/….glsl"` (ohne `#version`): `grade.glsl` (Farbgebung), `look.glsl` (Mond- und Kontaktschatten, Bodenflecken), `dither.glsl` |
 
 Shader: `tools/glsl.js` setzt beim Bauen `#include` ein und entfernt Kommentare und Einrückung; ins Spiel kommt die
 kompakte Form. `node tools/glsl.js <datei>` zeigt sie. Weitere Programme (Bloom, Schatten) baut
-`createProgram(vertex, fragment, uniformNamen)` in `render/program.js`. Die festen Koordinaten im Fragment-Shader
+`createProgram(vertex, fragment, uniformNamen)` in `render/program.js`. Der Welt-Shader wird zweimal übersetzt, mit
+`#define LOOK 0` und `#define LOOK 1`; was nur Look 1 betrifft, steht zwischen `#if LOOK` und `#else` (siehe unten).
+Die Shader von Look 1 (Welt, Nachbearbeitung, Schattenkarte) stößt `startProgram()` beim Start nur an; abgeholt werden
+sie mit `finishProgram()` erst nach dem Weltaufbau. So übersetzt der Browser sie, während das Spiel die Welt baut, und
+das Laden dauert kaum länger. Die festen Koordinaten im Fragment-Shader
 (Laternenlicht, Hausschatten) sind Kopien aus `world/index.js`; wer dort ein Haus oder eine Laterne verschiebt, muss
 sie hier nachziehen (Kommentar im Shader).
 
@@ -88,4 +93,22 @@ sie hier nachziehen (Kommentar im Shader).
 - **Ein/Aus:** Der Ton startet mit „Nachtflug beginnen“ (der Tipp erlaubt dem Browser den Ton). „Ton aus“ steht in
   `localStorage` unter `wickwood.sound.v1` und gilt beim nächsten Start weiter; der Spielstand bleibt davon getrennt.
 
-Den Umbau beschreibt `ARCHITEKTUR_PLAN.md` (7c und 7d später). Der Look, dort noch „V0.3.5“, kommt jetzt als V0.3.6.
+## Look 1 (ab V0.3.6)
+
+- **Zwei Looks:** `graphics.look` ist 1 (Look 1) oder 0 (der Look von V0.3.4, Zeichen für Zeichen derselbe Shader, alte
+  Eule, alter Rauch). `main.js` setzt es einmal beim Start: 0 nur, wenn der Shader von Look 1 auf dem Gerät nicht
+  übersetzt. Die Bildtests setzen es selbst: t14 zeichnet im alten Look und beweist damit Bild für Bild „gleich V0.3.4“,
+  t19 prüft Look 1.
+- **Ein Frame im Look 1** (`view/scene.js`): `beginPost()` zeichnet den Himmel (der CSS-Verlauf von `#sky`, jetzt in der
+  Leinwand, dazu der Mondhof), dann die Welt wie bisher; der Welt-Shader schreibt in den Alphakanal, was leuchtet
+  (Fenster, Laternen, Glühwürmchen, Mond, Sterne). Nach der Eule zeichnet `finishFrame()` den weichen Rauch und
+  `endPost()` das Bloom (vier Stufen hinunter und wieder hinauf) und die Vignette.
+- **Mondschatten:** Der Mond steht still, darum zeichnet `render/shadow.js` die Schattenkarte einmal beim Laden
+  (2048 × 2048, der zentrale Bereich ±125 m). Im alten Baum gibt es keinen Mondschatten (Laternenlicht wie vorher).
+- **Kontaktschatten** unter Eule, Figuren und Gegenständen: die zwölf nächsten zur Kamera (`Living.casters()`), im
+  Shader als weicher Fleck, der mit der Höhe wächst und verblasst.
+- **Qualität Niedrig:** ohne Nachbearbeitung und Mondschatten; Kontaktschatten, Rauch und neue Eule bleiben.
+- **Rückfall:** Klappt die Nachbearbeitung oder die Schattenkarte auf einem Gerät nicht, meldet das Spiel das einmal
+  in der Konsole und zeichnet ohne sie weiter. `window.__wickwood.look` zeigt, was aktiv ist.
+
+Den Umbau beschreibt `ARCHITEKTUR_PLAN.md` (7c und 7d später).

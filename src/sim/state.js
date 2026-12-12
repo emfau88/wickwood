@@ -42,7 +42,8 @@ export const camera = {
 
 export const input = { keys: {}, touch: { x: 0, y: 0, flap: false } };
 
-export const graphics = { quality: 0, scale: 1, lowTime: 0 };
+// look: 1 = Look 1 (V0.3.6), 0 = the V0.3.4 look (only if Look 1 does not compile, and for the image tests).
+export const graphics = { quality: 0, scale: 1, lowTime: 0, look: 1 };
 
 export const ui = { callUntil: 0, toastUntil: 0, nearPerch: null };
 

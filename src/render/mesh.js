@@ -1,4 +1,6 @@
 // Mesh: collects triangles (position, normal, colour, emission, kind) and uploads them to the GPU.
+// Colour per vertex (V0.3.6, Look 1 owl): tri() takes three colours instead of one, and mesh.paint(p, colour), if set,
+// changes the colour of each vertex by its position. Meshes without either get exactly the bytes they had before.
 // Layer 1 (render). Owns no shared state.
 // World RNG: no.
 
@@ -28,7 +30,9 @@ export class Mesh {
         if (dot(q, n) < 0) q = mul(q, -1);
         vn = norm(add(mul(n, 0.26), mul(q, 0.74)));
       }
-      this.a.push(...p, ...vn, ...col, e);
+      let vc = Array.isArray(col[0]) ? col[i] : col;
+      if (this.paint) vc = this.paint(p, vc);
+      this.a.push(...p, ...vn, ...vc, e);
     });
   }
   quad(a, b, c, d, col, e = 0) {

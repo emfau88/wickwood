@@ -1,0 +1,174 @@
+{
+ "size": [
+  960,
+  540
+ ],
+ "views": [
+  {
+   "name": "dorf_laterne",
+   "look1": "604cc991",
+   "look0": "b30aa579",
+   "colours1": 53551,
+   "colours0": 28389
+  },
+  {
+   "name": "alter_baum",
+   "look1": "22f01fff",
+   "look0": "cf4614be",
+   "colours1": 28835,
+   "colours0": 16411
+  },
+  {
+   "name": "muehle_fluss",
+   "look1": "6b9efca4",
+   "look0": "b583d0e1",
+   "colours1": 35518,
+   "colours0": 20473
+  },
+  {
+   "name": "ruinen",
+   "look1": "57428620",
+   "look0": "5db32476",
+   "colours1": 17349,
+   "colours0": 9579
+  },
+  {
+   "name": "mondsee_himmel",
+   "look1": "78921a7d",
+   "look0": "5607530c",
+   "colours1": 16566,
+   "colours0": 8965
+  },
+  {
+   "name": "aussenwelt",
+   "look1": "42ecf64b",
+   "look0": "ee017382",
+   "colours1": 20573,
+   "colours0": 10171
+  },
+  {
+   "name": "eule_nah",
+   "look1": "02960847",
+   "look0": "268c46ff",
+   "colours1": 31512,
+   "colours0": 16602
+  },
+  {
+   "name": "figuren",
+   "look1": "0ae1f6db",
+   "look0": "bb73f9c7",
+   "colours1": 59937,
+   "colours0": 28197
+  },
+  {
+   "name": "eule_vorn",
+   "look1": "9b2c6dc2",
+   "look0": "5d9cf748",
+   "colours1": 30783,
+   "colours0": 16075
+  },
+  {
+   "name": "eule_ruecken",
+   "look1": "0639b495",
+   "look0": "73dcbbc1",
+   "colours1": 36053,
+   "colours0": 19112
+  },
+  {
+   "name": "eule_fluegel",
+   "look1": "2c6d8a4b",
+   "look0": "a01fb64f",
+   "colours1": 37986,
+   "colours0": 19245
+  }
+ ],
+ "status": {
+  "look": 1,
+  "post": true,
+  "shadow": true,
+  "shadowSize": 2048
+ },
+ "repeat": true,
+ "low": [
+  {
+   "name": "dorf_laterne",
+   "hash": "6ed96876",
+   "size": [
+    720,
+    405
+   ]
+  },
+  {
+   "name": "ruinen",
+   "hash": "0902afcc",
+   "size": [
+    720,
+    405
+   ]
+  }
+ ],
+ "errors": [],
+ "fallback": [
+  {
+   "name": "ohne Framebuffer",
+   "status": {
+    "look": 1,
+    "post": false,
+    "shadow": false,
+    "shadowSize": 0
+   },
+   "hash": "bcdc49e4",
+   "colours": 33914,
+   "errors": [],
+   "warnings": [
+    "Wickwood: Mondschatten nicht verfuegbar: Schatten-Framebuffer unvollstaendig",
+    "Wickwood: Nachbearbeitung abgeschaltet: Framebuffer 960x540 RGBA8 unvollstaendig"
+   ]
+  },
+  {
+   "name": "Look-1-Shader uebersetzt nicht",
+   "status": {
+    "look": 0,
+    "post": true,
+    "shadow": true,
+    "shadowSize": 2048
+   },
+   "hash": "b30aa579",
+   "colours": 28389,
+   "errors": [],
+   "warnings": [
+    "Wickwood: Look 1 nicht verfuegbar, alter Look: ERROR: 0:28: '@' : invalid character\n\u0000 ERROR: 0:167: '@' : invalid character\n\u0000"
+   ]
+  }
+ ],
+ "sky": [
+  {
+   "size": [
+    915,
+    412
+   ],
+   "max": 1,
+   "mean": 0.5279404742957186,
+   "errors": []
+  },
+  {
+   "size": [
+    412,
+    915
+   ],
+   "max": 1,
+   "mean": 0.5272905724441614,
+   "errors": []
+  },
+  {
+   "size": [
+    1280,
+    720
+   ],
+   "max": 1,
+   "mean": 0.5277528211805556,
+   "errors": []
+  }
+ ],
+ "secs": 5.97
+}

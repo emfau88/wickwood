@@ -780,7 +780,10 @@ export function initLiving() {
           for (let z of [-0.32, 0.33])
             draw(foxLeg, MM(root, MM(T(s * 0.16, 0.42, z), RX(s * Math.sign(z) * swing))));
       } else if (a.type === 'mouse') {
-        draw(mouseBody, MM(root, T(0, a.carried ? -0.09 : Math.abs(Math.sin(a.phase)) * 0.045, 0)));
+        let m = MM(root, T(0, a.carried ? -0.09 : Math.abs(Math.sin(a.phase)) * 0.045, 0));
+        // Look 1: the mouse at 45 % (the audit found it about nine times too big); grab range unchanged
+        if (graphics.look === 1) m = MM(m, [0.45, 0, 0, 0, 0, 0.45, 0, 0, 0, 0, 0.45, 0, 0, 0, 0, 1]);
+        draw(mouseBody, m);
       } else draw(hen, MM(root, T(0, Math.abs(Math.sin(a.phase)) * 0.035, 0)));
     }
     function renderLiving() {
@@ -815,6 +818,12 @@ export function initLiving() {
           draw(targetRing, T(nearest.p[0], nearest.p[1] + 0.075, nearest.p[2]));
         }
       }
+    }
+    // Contact shadows (Look 1, view/scene.js): put(x, lowest point, z, radius) for every figure and item on the ground.
+    const casterRadius = { human: 0.42, fox: 0.45, hen: 0.3, mouse: 0.17 };
+    function casters(put) {
+      for (let a of agents) if (!a.carried) put(a.p[0], a.p[1], a.p[2], casterRadius[a.type] || 0.3);
+      for (let a of items) if (!a.carried && !a.returned) put(a.p[0], a.p[1], a.p[2], 0.22);
     }
     function direction(p) {
       let dx = p[0] - flight.pos[0],
@@ -904,6 +913,7 @@ export function initLiving() {
       onCall,
       save,
       light,
+      casters,
       get state() {
         return {
           agents: agents.map(a => ({

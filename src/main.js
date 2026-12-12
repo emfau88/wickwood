@@ -8,23 +8,26 @@ import { clamp, mix } from './core/math.js';
 import { mark } from './debug/marks.js';
 import { installTestHook } from './debug/testhook.js';
 import { Living, initLiving } from './living/index.js';
+import { initOwl1 } from './owl/look1.js';
 import { initOwl } from './owl/model.js';
 import { metrics } from './render/draw.js';
 import { canvas, gl, initGL } from './render/gl.js';
-import { initProgram } from './render/program.js';
+import { initPost, post, readyPost } from './render/post.js';
+import { finishLook1, initProgram } from './render/program.js';
+import { initShadow, shadow, startShadow } from './render/shadow.js';
 import { updateCamera } from './sim/camera.js';
 import { initTerrainGrid } from './sim/collision.js';
 import { move } from './sim/flight.js';
 import { toast } from './sim/notify.js';
-import { anim, camera, flight, initState, input, key, runtime } from './sim/state.js';
+import { anim, camera, flight, graphics, initState, input, key, runtime } from './sim/state.js';
 import { AudioSystem, initAudio } from './ui/audio.js';
 import { updateDiagnostics } from './ui/diagnostics.js';
 import { updateHUD } from './ui/hud.js';
 import { bindInput } from './ui/input.js';
 import { renderOwl } from './view/owl.js';
 import { resize } from './view/resize.js';
-import { renderWorld } from './view/scene.js';
-import { initChunks, initCollisionGrid, worldChunks } from './world/chunks.js';
+import { finishFrame, renderWorld } from './view/scene.js';
+import { decoChunks, initChunks, initCollisionGrid, worldChunks } from './world/chunks.js';
 import { initEffects } from './world/effects.js';
 import { coll, initWorld, locations, perches } from './world/index.js';
 import { TEXT } from './content/texts.de.js';
@@ -49,6 +52,7 @@ function frame(now) {
   renderWorld(target);
   Living.render();
   renderOwl();
+  finishFrame();
   updateHUD();
   if (runtime.frame % 4 === 0) Living.hud();
   updateDiagnostics(dt);
@@ -103,6 +107,10 @@ function exposeConsoleApi() {
     get audio() {
       return AudioSystem.stats;
     },
+    // Look 1: which look is drawn, and whether post pass and moon shadows work on this device
+    get look() {
+      return { look: graphics.look, post: post.ready, shadow: shadow.ready, shadowSize: shadow.size };
+    },
     get camera() {
       return {
         pos: camera.cam?.slice(),
@@ -131,13 +139,20 @@ function main() {
     $('intro').innerHTML = '<div class="panel">' + TEXT.errors.noWebGL + '</div>';
     return;
   }
+  // Look 1 shaders only start compiling here; the GPU process compiles them while the world is built (V0.3.6).
   initProgram();
+  initPost();
+  startShadow();
   mark('ww:world0');
   initWorld(); // world RNG: 229,482 draws
   mark('ww:world1', true);
   initOwl(); // world RNG: 966 draws
   mark('ww:owl1', true);
   initChunks();
+  graphics.look = finishLook1() ? 1 : 0;
+  readyPost();
+  initOwl1(); // Look 1 owl, no world RNG
+  initShadow([worldChunks, decoChunks]);
   mark('ww:chunks1');
   initCollisionGrid();
   initEffects(); // world RNG: 180 draws

@@ -3,7 +3,7 @@
 Voraussetzung: Node.js ab 22.2, einmal `npm ci` (esbuild, Prettier, ESLint, nur zur Entwicklung) und Playwright mit Chromium (`npm i -g playwright`, oder lokal; `lib.js` findet beides).
 
 ```
-npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 105 s
+npm test             # alles: schnelle Prüfungen + Browser-Tests, etwa 140 s
 npm run test:fast    # nur ohne Browser, etwa 2 s
 npm run build        # nur bauen: dist/wickwood.html und dist/wickwood.pure.html
 npm run test:perf    # Leistung im Wechsel gegen V0.3.4, etwa 5 min, nur bei ruhigem Rechner (siehe unten)
@@ -17,6 +17,11 @@ Anker ist die eingefrorene `Wickwood_V0.3.4/wickwood_v0.3.4.html`.
 `wickwood.sound.v1 = 'off'` vor dem Laden). Dann startet das Spiel ohne Ton und zeigt „Ton an“ wie V0.3.4, und alle
 Vergleiche mit der Referenz bleiben gültig. Dass der Ton am Spiel nichts ändert, zeigt t18. Browser ohne Testschalter
 (t1 „ohne Hook“) bekommen die Einstellung nicht und laufen mit Ton wie bei einem Spieler. `perf.js` misst mit Ton.
+
+**Look (ab V0.3.6):** Alle Tests laufen im Look 1, wie ein Spieler ihn sieht. Bewegung, Interaktion, Layout und HUD-Texte
+gleichen der Referenz trotzdem Byte für Byte: Der Look ändert nichts am Spiel. Nur der Bildvergleich t14 stellt vor jedem
+Bild `graphics.look = 0` ein; dann zeichnet der Build mit demselben Shader wie V0.3.4 und muss Bild für Bild gleich sein.
+Look 1 selbst prüft t19. `perf.js` misst Look 1.
 
 | Prüfung | Soll |
 |---|---|
@@ -34,6 +39,7 @@ Vergleiche mit der Referenz bleiben gültig. Dass der Ton am Spiel nichts änder
 | t13 Test-Zugang | ohne Schalter kein `window.__ww` und keine Zeitmarken; mit Schalter alle 51 Namen, 7 Zeitmarken in Reihenfolge, Zufallsfolge wie die Sollwerte |
 | t16 Exporte | nach dem Start ist kein exportierter Wert eines Moduls `undefined` (ein `init…()` vergessen oder zu spät) |
 | t18 Klang (ab V0.3.5, nur Build) | 29 feste Aktionen bei angehaltener Uhr einmal mit „Ton aus“ und einmal mit Ton: Eule, Kamera, lebendige Welt und HUD danach jeweils gleich (der Ton ändert nichts am Spiel); mit Ton alle 17 Klangarten gespielt (Flügel, Abheben, Landen, Schritte, Anstoßen, Greifen, Loslassen, Nest, Schlüssel, Krallenstoß, Fuchs, Ruf, Heimkehr, Hühner, Maus, Mühle, Frosch), Hintergrundspuren mit Pegel, höchstens 28 Stimmen, 0 Konsolenfehler; „Ton aus“ wird gemerkt und gilt nach Neuladen; alle Klänge offline gerechnet ohne Übersteuerung und ungültige Werte |
+| t19 Look 1 (ab V0.3.6, nur Build) | elf feste Ansichten (die acht aus t14 und drei Nahaufnahmen der Eule) im Look 1 und im alten Look: jede mit Inhalt, Look 1 überall anders als der alte Look, wiederholbar, Qualität Niedrig anders als Auto; Rückfall, wenn Framebuffer nicht gehen (weiter im Look 1 ohne Nachbearbeitung und Mondschatten, genau zwei Warnungen) und wenn der Shader von Look 1 nicht übersetzt (alter Look, Bild gleich dem alten Look); Himmel aus `sky.frag.glsl` gleich dem CSS-Verlauf `#sky` (höchstens 1/255, drei Größen); 0 Konsolenfehler. Schreibt `look1_*.png` und `look0_*.png` |
 
 Ergebnisse und Protokolle jedes Laufs: `tests/out/ref/` und `tests/out/dist/` (nicht im Git).
 
@@ -91,7 +97,9 @@ muss darüber liegen, oder es braucht mehr Runden und einen ruhigeren Rechner.
 | `ref-instrument.js` | macht aus einer eingefrorenen Einzeldatei die Referenz mit Test-Zugang (gleiche sechs Textstellen wie `audit/tests/instrument.js`) |
 | `browser/t1 … t12` | Kopien aus `audit/tests/`, nur `require('../lib')` angepasst; t3, t4, t11 halten zusätzlich die Uhr an |
 | `browser/t13_hook.js` | neu: prüft den eingebauten Test-Zugang |
-| `browser/t14_images.js` | neu: Bildvergleich an acht festen Kamerapositionen, siehe unten |
+| `browser/t14_images.js` | neu: Bildvergleich an acht festen Kamerapositionen im alten Look, siehe unten |
+| `browser/views.js` | die festen Ansichten für t14 und t19 |
+| `browser/t19_look.js` | neu (V0.3.6): Look 1, siehe Tabelle oben |
 | `browser/t15_layout.js` | neu: Lage, Größe und berechneter Stil jedes HTML-Elements (Handy und Rechner, vor und nach dem Start), bei angehaltener Uhr |
 | `browser/t17_texts.js` | neu: HUD-Texte bei angehaltener Uhr, Frame für Frame (siehe `golden/v0.3.4/README.md`) |
 | `browser/t18_sound.js` | neu (V0.3.5): Klang, siehe Tabelle oben; baut für den Offline-Teil `src/ui/sounds.js` mit esbuild in eine Prüfseite |
@@ -127,7 +135,8 @@ Mäuse, Nachtwächter) nach 26 s lebendiger Welt.
 - Die Uhr ist angehalten. Für jede Ansicht setzt der Test Eule, Kamera, Flügel und Spielzeit über `window.__ww` und lässt
   dann genau einen echten Frame des Spiels laufen (`frame()` mit `dt = 0`: Kamera, Welt, Wasser, Mühlrad,
   Glühwürmchen, Rauch, Figuren, Eule). Noch im selben Frame liest `gl.readPixels` die Leinwand. HUD und DOM zählen nicht.
-- Fest eingestellt: 960 × 540 Pixel, DPR 1, Qualität Auto, Skalierung 1, keine adaptive Auflösung, kein Ton.
+- Fest eingestellt: 960 × 540 Pixel, DPR 1, Qualität Auto, Skalierung 1, keine adaptive Auflösung, kein Ton, alter Look
+  (`graphics.look = 0`, ab V0.3.6; die Referenz kennt das Feld nicht und zeichnet ohnehin so).
 - Ergebnis `res_images.json`: je Ansicht ein FNV-1a-Hash über die RGBA-Bytes (Zeilen von oben nach unten), Größe,
   Zeichenaufrufe, Dreiecke, Zahl der Farben. Dazu `img_<name>.png` zum Ansehen; der Himmel ist dort einfarbig, weil der
   Himmelsverlauf im Spiel aus CSS hinter der durchsichtigen Leinwand kommt.

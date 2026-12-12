@@ -140,6 +140,8 @@ if (!fast) {
   const snd = run('t18_sound', targets.dist);
   const sndInfo = lastLine(snd.out);
   report(snd.code === 0, 't18_sound: Spiel mit Ton = ohne Ton, alle Klaenge gespielt, Ton aus merkt sich, Klaenge offline sauber', sndInfo + (snd.code === 0 ? '' : ' (tests/out/dist/res_sound.json)'));
+  const lk = run('t19_look', targets.dist);
+  report(lk.code === 0, 't19_look: Look 1 zeichnet alle Ansichten, wiederholbar, Rueckfall ohne Framebuffer und ohne Look-1-Shader, Himmel = CSS', lastLine(lk.out) + (lk.code === 0 ? '' : ' (tests/out/dist/res_look.json)'));
 }
 
 // ---- Bericht --------------------------------------------------------------------------------------------

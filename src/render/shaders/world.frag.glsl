@@ -2,6 +2,10 @@
 // Fragment shader for every pass: moonlit lighting, warm village light, house shadows, fog, water, grading.
 // The fixed coordinates below are world x/z positions copied from world/index.js; they are not read from there.
 // Changing a lantern or house in the world does not move its light or shadow here (ARCHITEKTUR_PLAN.md 1.6).
+//
+// render/program.js compiles this file twice. LOOK 0 is the V0.3.4 look, token for token: everything between
+// "#if LOOK" and "#else" falls away, the "#else" parts are the old lines. LOOK 1 (V0.3.6, "Look 1") adds moon shadows,
+// contact shadows, ground patches, soft smoke and the glow mask for the post pass (lib/look.glsl, render/post.js).
 precision highp float;
 precision highp int;
 
@@ -11,7 +15,16 @@ in float em; // emission code: -1 ground, 0 lit, 1 glowing, 2 sky body (moon): n
 uniform vec3 eye; // camera position
 uniform vec3 lanternLight; // lantern carried by the nearest villager (living/index.js light()), far away if none
 uniform float tm; // simulation time in seconds
-uniform int kind; // pass: 0 world, 1 water, 2 vegetation, 3 everything else
+uniform int kind; // pass: 0 world, 1 water, 2 vegetation, 3 everything else; LOOK 1 also 4 smoke
+#if LOOK
+uniform mat4 shadowVP; // world to moon shadow map (render/shadow.js)
+uniform highp sampler2DShadow shadowMap;
+uniform float shadowOn; // 1 with moon shadows, 0 without (no shadow map, or quality Low)
+uniform vec4 casters[12]; // contact shadows: x, height of the lowest point, z, radius (view/scene.js)
+uniform int casterCount;
+uniform int post; // 1: the post pass follows and reads the glow mask from alpha; 0: straight to the canvas
+uniform float alpha; // smoke opacity (kind 4)
+#endif
 
 out vec4 outColor;
 
@@ -22,9 +35,15 @@ float warm(vec2 p, vec2 q, float r) {
 }
 
 #include "lib/grade.glsl"
+#if LOOK
+#include "lib/look.glsl"
+#endif
 
 void main() {
   vec3 n = normalize(N);
+#if LOOK
+  vec3 n0 = n; // before the softening below: the real slope of the terrain
+#endif
   // ground: normals half-way to straight up, softer light on the terrain
   if (em < -.9) {
     n = normalize(mix(n, vec3(0., 1., 0.), .5));
@@ -32,6 +51,10 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   vec3 v = normalize(eye - pos);
   float l = max(0., dot(n, normalize(vec3(-.5, .85, -.35)))); // moonlight
+#if LOOK
+  float sh = moonShadow(pos, n); // 1 lit by the moon, 0 in the shadow of a house, tree or hill
+  l *= mix(.3, 1., sh);
+#endif
   float rim = pow(1. - abs(dot(n, v)), 3.);
   float d = length(eye - pos);
   vec3 base = col;
@@ -41,6 +64,9 @@ void main() {
     float a = sin(pos.x * .09 + sin(pos.z * .061) * 2.3) * .5 + .5, b = sin(pos.z * .13 - pos.x * .047 + 1.7) * .5 + .5;
     vec3 mead = mix(mix(vec3(.14, .29, .22), vec3(.21, .36, .23), a), vec3(.12, .25, .30), b * .6);
     base = mix(col, mead * (.9 + .2 * (col.g - .3)), .75);
+#if LOOK
+    base = groundPatches(base, n0, pos);
+#endif
   }
   vec3 hemi = mix(vec3(.05, .04, .09), vec3(.11, .15, .26), n.y * .5 + .5); // sky light from above
   vec3 lit = base * ((.38 + .80 * l) * vec3(.95, 1., 1.05) + hemi) + vec3(.03, .07, .17) * rim * .4;
@@ -82,6 +108,10 @@ void main() {
     }
     lit *= 1. - ao;
   }
+#if LOOK
+  // contact shadows under the owl, figures and items, on the world, water and plants
+  if (kind <= 2 && em < .1) lit *= 1. - .55 * contact(pos);
+#endif
 
   // fog: grows with distance, thicker near the ground; bluer higher up
   float f = 1. - exp(-d * .0060);
@@ -96,6 +126,9 @@ void main() {
     float moon = exp(-abs(pos.x - eye.x + (pos.z - eye.z) * .36) * .32);
     float glint = pow(max(0., sin(pos.z * 8. + pos.x * 1.8 + tm * 2.)), 12.) * moon;
     rgb = mix(col * .72, vec3(.32, .44, .49), .17 + fr * .55) + vec3(.10, .18, .20) * (wave * .12) + vec3(.47, .48, .36) * glint * .43;
+#if LOOK
+    rgb *= mix(.72, 1., sh) * (1. - .45 * contact(pos));
+#endif
   }
 
   // sky bodies: no fog; glowing parts: less fog
@@ -105,5 +138,16 @@ void main() {
   } else if (em > .1 && kind != 1) {
     f *= .6;
   }
+#if LOOK
+  vec3 graded = grade(clamp(mix(rgb, fog, f), 0., 1.));
+  // smoke: soft at the edges, see-through (blending in view/scene.js)
+  if (kind == 4) {
+    outColor = vec4(mix(graded, vec3(.42, .48, .57), .4), alpha * pow(abs(dot(n, v)), 1.6));
+    return;
+  }
+  // glow mask for the bloom: windows, lanterns, fireflies, eye shine (emission 1) and moon and stars (2)
+  outColor = vec4(graded, post == 1 ? (em > 1.5 ? 1. : smoothstep(.6, 1., em)) : 1.);
+#else
   outColor = vec4(grade(clamp(mix(rgb, fog, f), 0., 1.)), 1.);
+#endif
 }

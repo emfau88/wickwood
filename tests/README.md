@@ -23,6 +23,12 @@ gleichen der Referenz trotzdem Byte für Byte: Der Look ändert nichts am Spiel.
 Bild `graphics.look = 0` ein; dann zeichnet der Build mit demselben Shader wie V0.3.4 und muss Bild für Bild gleich sein.
 Look 1 selbst prüft t19. `perf.js` misst Look 1.
 
+**Schimmerblume (ab V0.3.7):** Alle Tests außer t20 laufen ohne die Blume (`lib.js` setzt `window.__WW_FLOWER__ = false`
+vor dem Laden; das Spiel beachtet den Schalter nur zusammen mit `__WW_TEST__`). Dann hat die lebendige Welt dieselben
+fünf Fundstücke wie V0.3.4, und alle Vergleiche mit der Referenz bleiben gültig. Dass die Blume am Spiel nichts ändert,
+zeigt t20 (Teil E). `perf.js` misst wie ein Spieler mit der Blume am Baum; `perf.js --blume` fliegt die ganze Route mit der
+Blume in den Krallen (Glitzer und Blasen).
+
 | Prüfung | Soll |
 |---|---|
 | eingefrorene Versionen (`tools/check-frozen.js`) | V0.3.2 bis V0.3.4, HTML und ZIP, unverändert |
@@ -40,6 +46,7 @@ Look 1 selbst prüft t19. `perf.js` misst Look 1.
 | t16 Exporte | nach dem Start ist kein exportierter Wert eines Moduls `undefined` (ein `init…()` vergessen oder zu spät) |
 | t18 Klang (ab V0.3.5, nur Build) | 29 feste Aktionen bei angehaltener Uhr einmal mit „Ton aus“ und einmal mit Ton: Eule, Kamera, lebendige Welt und HUD danach jeweils gleich (der Ton ändert nichts am Spiel); mit Ton alle 17 Klangarten gespielt (Flügel, Abheben, Landen, Schritte, Anstoßen, Greifen, Loslassen, Nest, Schlüssel, Krallenstoß, Fuchs, Ruf, Heimkehr, Hühner, Maus, Mühle, Frosch), Hintergrundspuren mit Pegel, höchstens 28 Stimmen, 0 Konsolenfehler; „Ton aus“ wird gemerkt und gilt nach Neuladen; alle Klänge offline gerechnet ohne Übersteuerung und ungültige Werte |
 | t19 Look 1 (ab V0.3.6, nur Build) | elf feste Ansichten (die acht aus t14 und drei Nahaufnahmen der Eule) im Look 1 und im alten Look: jede mit Inhalt, Look 1 überall anders als der alte Look, wiederholbar, Qualität Niedrig anders als Auto; Rückfall, wenn Framebuffer nicht gehen (weiter im Look 1 ohne Nachbearbeitung und Mondschatten, genau zwei Warnungen) und wenn der Shader von Look 1 nicht übersetzt (alter Look, Bild gleich dem alten Look); Himmel aus `sky.frag.glsl` gleich dem CSS-Verlauf `#sky` (höchstens 1/255, drei Größen); 0 Konsolenfehler. Schreibt `look1_*.png` und `look0_*.png` |
+| t20 Schimmerblume (ab V0.3.7, nur Build) | A: die Blume steht frei auf dem Boden vor dem alten Baum und ist greifbar; B: Glitzer und Blasen entstehen nur im Flug mit der Blume (nicht ohne Blume, nicht im Sitzen und Watscheln), so viele wie eingestellt (Gleiten, Flügelschlag, Qualität Niedrig halb so viele); C: jedes Teilchen landet auf dem Boden, Dach oder Fels darunter (höchstens 1 cm daneben), fällt so langsam wie eingestellt, ist nie unter dem Boden und liegt danach still, auch nach dem Loslassen und 60 s weiter; D: Obergrenze 6000 Glitzer und 400 Blasen, danach ersetzen neue die ältesten; E: zwei Seiten, eine mit und eine ohne Blume, gleicher Ablauf (an der Blume greifen, 6 s fliegen, Feder ins Nest): Eule, Kamera, Bewohner, Tiere und andere Fundstücke gleich; F: ein Spielstand ohne Blume lädt mit Blume wie ohne, die Blume kommt auf ihren eigenen Platz im Nest; G: nach dem Neuladen keine Teilchen mehr, Blume weiter im Nest, Spielstand weiter Version 1; H: 0 Konsolenfehler. Schreibt `blume_*.png` und `res_flower.json` |
 
 Ergebnisse und Protokolle jedes Laufs: `tests/out/ref/` und `tests/out/dist/` (nicht im Git).
 
@@ -100,6 +107,7 @@ muss darüber liegen, oder es braucht mehr Runden und einen ruhigeren Rechner.
 | `browser/t14_images.js` | neu: Bildvergleich an acht festen Kamerapositionen im alten Look, siehe unten |
 | `browser/views.js` | die festen Ansichten für t14 und t19 |
 | `browser/t19_look.js` | neu (V0.3.6): Look 1, siehe Tabelle oben |
+| `browser/t20_flower.js` | neu (V0.3.7): Schimmerblume, siehe Tabelle oben |
 | `browser/t15_layout.js` | neu: Lage, Größe und berechneter Stil jedes HTML-Elements (Handy und Rechner, vor und nach dem Start), bei angehaltener Uhr |
 | `browser/t17_texts.js` | neu: HUD-Texte bei angehaltener Uhr, Frame für Frame (siehe `golden/v0.3.4/README.md`) |
 | `browser/t18_sound.js` | neu (V0.3.5): Klang, siehe Tabelle oben; baut für den Offline-Teil `src/ui/sounds.js` mit esbuild in eine Prüfseite |

@@ -15,7 +15,7 @@ in float em; // emission code: -1 ground, 0 lit, 1 glowing, 2 sky body (moon): n
 uniform vec3 eye; // camera position
 uniform vec3 lanternLight; // lantern carried by the nearest villager (living/index.js light()), far away if none
 uniform float tm; // simulation time in seconds
-uniform int kind; // pass: 0 world, 1 water, 2 vegetation, 3 everything else; LOOK 1 also 4 smoke
+uniform int kind; // pass: 0 world, 1 water, 2 vegetation, 3 everything else; LOOK 1 also 4 smoke, 5 shimmer
 #if LOOK
 uniform mat4 shadowVP; // world to moon shadow map (render/shadow.js)
 uniform highp sampler2DShadow shadowMap;
@@ -68,6 +68,10 @@ void main() {
     base = groundPatches(base, n0, pos);
 #endif
   }
+#if LOOK
+  // shimmer flower (V0.3.7): petal colours move through the rainbow with time, viewing angle and place
+  if (kind == 5 && em < .9) base = shimmer(col, n, v, pos);
+#endif
   vec3 hemi = mix(vec3(.05, .04, .09), vec3(.11, .15, .26), n.y * .5 + .5); // sky light from above
   vec3 lit = base * ((.38 + .80 * l) * vec3(.95, 1., 1.05) + hemi) + vec3(.03, .07, .17) * rim * .4;
 
@@ -118,6 +122,9 @@ void main() {
   f = clamp(f + .12 * exp(-max(pos.y, 0.) * .105) * (1. - exp(-d * .045)), 0., .94);
   vec3 fog = mix(vec3(.06, .15, .21), vec3(.11, .18, .34), clamp(pos.y / 55., 0., 1.));
   vec3 rgb = mix(lit, col, clamp(em, 0., 1.)); // glowing parts keep their own colour
+#if LOOK
+  if (kind == 5 && em < .9) rgb = mix(rgb, base * 1.1, .5); // the petals shine a little by themselves
+#endif
 
   // water: waves, fresnel and a moon glint along the line from the camera towards the moon
   if (kind == 1) {
@@ -146,7 +153,9 @@ void main() {
     return;
   }
   // glow mask for the bloom: windows, lanterns, fireflies, eye shine (emission 1) and moon and stars (2)
-  outColor = vec4(graded, post == 1 ? (em > 1.5 ? 1. : smoothstep(.6, 1., em)) : 1.);
+  float glow = em > 1.5 ? 1. : smoothstep(.6, 1., em);
+  if (kind == 5) glow = max(glow, .22); // the shimmer flower glows softly
+  outColor = vec4(graded, post == 1 ? glow : 1.);
 #else
   outColor = vec4(grade(clamp(mix(rgb, fog, f), 0., 1.)), 1.);
 #endif

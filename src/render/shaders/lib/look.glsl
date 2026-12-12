@@ -53,3 +53,10 @@ vec3 groundPatches(vec3 base, vec3 n0, vec3 p) {
   float slope = 1. - abs(n0.y);
   return mix(base, vec3(.29, .29, .28) * (.85 + .3 * nz), smoothstep(.22, .5, slope) * .5);
 }
+
+// Shimmer flower (V0.3.7, kind 5): the petal's own colour c, pulled towards a rainbow colour that moves with time tm,
+// the viewing angle (like a soap film) and the place on the petal.
+vec3 shimmer(vec3 c, vec3 n, vec3 v, vec3 p) {
+  float h = tm * .08 + dot(p, vec3(2.1, 3.3, 1.7)) + (1. - abs(dot(n, v))) * 1.2;
+  return mix(c, .55 + .45 * cos(6.2831853 * (h + vec3(0., .33, .67))), .7);
+}

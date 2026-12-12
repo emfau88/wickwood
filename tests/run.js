@@ -142,6 +142,8 @@ if (!fast) {
   report(snd.code === 0, 't18_sound: Spiel mit Ton = ohne Ton, alle Klaenge gespielt, Ton aus merkt sich, Klaenge offline sauber', sndInfo + (snd.code === 0 ? '' : ' (tests/out/dist/res_sound.json)'));
   const lk = run('t19_look', targets.dist);
   report(lk.code === 0, 't19_look: Look 1 zeichnet alle Ansichten, wiederholbar, Rueckfall ohne Framebuffer und ohne Look-1-Shader, Himmel = CSS', lastLine(lk.out) + (lk.code === 0 ? '' : ' (tests/out/dist/res_look.json)'));
+  const fl = run('t20_flower', targets.dist);
+  report(fl.code === 0, 't20_flower: Schimmerblume greifbar, Glitzer und Blasen nur im Flug mit Blume, landen und bleiben liegen, Obergrenze, Spiel gleich, alter Spielstand, Neuladen leert', lastLine(fl.out) + (fl.code === 0 ? '' : ' (tests/out/dist/res_flower.json)'));
 }
 
 // ---- Bericht --------------------------------------------------------------------------------------------

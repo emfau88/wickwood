@@ -15,6 +15,7 @@ import { canvas, gl, initGL } from './render/gl.js';
 import { initPost, post, readyPost } from './render/post.js';
 import { finishLook1, initProgram } from './render/program.js';
 import { initShadow, shadow, startShadow } from './render/shadow.js';
+import { initSparkles, readySparkles } from './render/sparkles.js';
 import { updateCamera } from './sim/camera.js';
 import { initTerrainGrid } from './sim/collision.js';
 import { move } from './sim/flight.js';
@@ -143,6 +144,7 @@ function main() {
   initProgram();
   initPost();
   startShadow();
+  initSparkles();
   mark('ww:world0');
   initWorld(); // world RNG: 229,482 draws
   mark('ww:world1', true);
@@ -151,6 +153,7 @@ function main() {
   initChunks();
   graphics.look = finishLook1() ? 1 : 0;
   readyPost();
+  readySparkles();
   initOwl1(); // Look 1 owl, no world RNG
   initShadow([worldChunks, decoChunks]);
   mark('ww:chunks1');

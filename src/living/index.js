@@ -20,6 +20,8 @@ import { ITEMS } from '../content/items.js';
 import { HEN_YARD, RESIDENTS } from '../content/residents.js';
 import { TEXT } from '../content/texts.de.js';
 import { fill } from '../core/text.js';
+import { CENTRE, flowerMeshes } from './flower.js';
+import { sparkles, stepSparkles } from './sparkles.js';
 
 export let Living;
 
@@ -191,6 +193,7 @@ export function initLiving() {
       for (let j = 0; j < 3; j++)
         E(m, [(j - 1) * 0.075, 0.48, 0.3], [0.055, 0.16, 0.19], C(PALETTE.animals.henTail));
     });
+    const flowerModel = flowerMeshes();
     const models = {
       key: mesh(m => {
         tube(
@@ -354,8 +357,19 @@ export function initLiving() {
       items.push(a);
       return a;
     }
-    for (const it of ITEMS) item(it.id, it.name, it.type, it.x, it.z, it.owner);
+    // V0.3.7: the shimmer flower. The tests that compare with V0.3.4 switch it off (tests/lib.js); players always
+    // have it.
+    const flowerOn = !(window.__WW_TEST__ === true && window.__WW_FLOWER__ === false);
+    for (const it of ITEMS)
+      if (it.type !== 'flower' || flowerOn) item(it.id, it.name, it.type, it.x, it.z, it.owner);
     const lost = items.find(it => it.id === 'key'); // the night watchman's lost key
+    const flower = items.find(it => it.type === 'flower') || null;
+    // Place in the nest: the first five items keep the places they had before the flower (a fifth of a circle
+    // apart); the flower lies between the first two.
+    const nestAngle = a => {
+      const i = items.indexOf(a);
+      return i < 5 ? (i * TAU) / 5 : ((i - 4.5) * TAU) / 5;
+    };
     const nearHome = p => Math.hypot(p[0] - home[0], p[2] - home[2]) < 2.7 && Math.abs(p[1] - home[1]) < 2.2;
     // Ground, roof and nest supports for dropped items; no object may fall forever.
     function support(p) {
@@ -437,8 +451,7 @@ export function initLiving() {
             continue;
           a.p = v.p.slice();
           if (v.stored && Math.hypot(a.p[0] - tx, a.p[2] - tz) < 3.2 && a.p[1] < nestFloor - 3) {
-            let i = items.indexOf(a),
-              angle = (i * TAU) / items.length;
+            let angle = nestAngle(a);
             a.p = [home[0] + Math.cos(angle) * 1.05, nestFloor, home[2] + Math.sin(angle) * 1.05];
           }
           a.stored = !!v.stored && nearHome(a.p);
@@ -650,8 +663,7 @@ export function initLiving() {
           return;
         }
         if (drop.type !== 'mouse' && nearHome(p) && flight.perched) {
-          let i = items.indexOf(drop),
-            angle = (i * TAU) / items.length;
+          let angle = nestAngle(drop);
           p = [home[0] + Math.cos(angle) * 1.05, nestFloor + 0.16, home[2] + Math.sin(angle) * 1.05];
         }
         drop.p = p;
@@ -753,6 +765,13 @@ export function initLiving() {
         acc -= cfg.step;
       }
       nearest = candidate();
+      // glitter and bubbles while the flower is carried in flight (living/sparkles.js)
+      stepSparkles(
+        dt,
+        !!flower && held === flower && !flight.perched && runtime.active,
+        flowerBloom(),
+        runtime.simTime,
+      );
     }
     function visible(p, range) {
       let off = sub(p, camera.cam),
@@ -793,6 +812,10 @@ export function initLiving() {
         if (a.returned) continue;
         let p = a.carried ? carryPos() : a.p;
         if (!a.carried && !visible(p, 65)) continue;
+        if (a === flower) {
+          drawFlower();
+          continue;
+        }
         draw(
           models[a.type],
           MM(T(...p), RY(a.carried ? -flight.yaw : Math.sin(clock * 0.4 + a.p[0]) * 0.25)),
@@ -809,14 +832,44 @@ export function initLiving() {
             !visible(a.p, 25)
           )
             continue;
-          let p = add(a.p, [0, 0.67 + Math.sin(clock * 3 + a.p[0]) * 0.13, 0]);
+          let p = add(a.p, [0, 0.67 + (a === flower ? 0.85 : 0) + Math.sin(clock * 3 + a.p[0]) * 0.13, 0]);
           draw(marker, MM(T(...p), RY(clock * 1.6)));
         }
         if (nearest) {
-          let p = add(nearest.p, [0, 0.86 + Math.sin(clock * 3) * 0.1, 0]);
+          let p = add(nearest.p, [0, 0.86 + (nearest === flower ? 0.85 : 0) + Math.sin(clock * 3) * 0.1, 0]);
           draw(marker, MM(T(...p), RY(clock * 1.6)));
           draw(targetRing, T(nearest.p[0], nearest.p[1] + 0.075, nearest.p[2]));
         }
+      }
+    }
+    // The flower: upright on the ground (turning slowly); carried, it hangs from the talons, tilted backwards.
+    // Five sparks circle the bloom. Look 1 draws the bloom as kind 5 (shimmer, world.frag).
+    // On the ground 2.3 times the model (about 1.25 m, a magic flower); in the talons smaller.
+    const scale = k => [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, 0, 0, 0, 1],
+      GROUND = 2.3,
+      CARRIED = 1.3;
+    function flowerMatrix() {
+      if (!flower.carried) return MM(T(...flower.p), MM(RY(clock * 0.25), scale(GROUND)));
+      const hang = MM(RX(-0.75), MM(T(0, -0.14 * CARRIED, 0), scale(CARRIED)));
+      return MM(T(...carryPos()), MM(RY(-flight.yaw), hang));
+    }
+    function flowerBloom() {
+      return flower ? transform(flowerMatrix(), CENTRE) : null;
+    }
+    function drawFlower() {
+      const m = flowerMatrix(),
+        c = transform(m, CENTRE);
+      draw(flowerModel.stem, m);
+      if (graphics.look === 1) gl.uniform1i(u.kind, 5);
+      draw(flowerModel.bloom, m);
+      gl.uniform1i(u.kind, 3);
+      for (let i = 0; i < 5; i++) {
+        const a = clock * 0.9 + (i * TAU) / 5,
+          r = (0.27 + 0.05 * Math.sin(clock * 1.7 + i * 2)) * (flower.carried ? CARRIED : GROUND);
+        draw(
+          flowerModel.spark,
+          T(c[0] + Math.cos(a) * r, c[1] + 0.09 * Math.sin(clock * 1.3 + i), c[2] + Math.sin(a) * r),
+        );
       }
     }
     // Contact shadows (Look 1, view/scene.js): put(x, lowest point, z, radius) for every figure and item on the ground.
@@ -914,6 +967,8 @@ export function initLiving() {
       save,
       light,
       casters,
+      // glitter and bubbles from the shimmer flower (living/sparkles.js), for drawing and tests
+      sparkles,
       get state() {
         return {
           agents: agents.map(a => ({

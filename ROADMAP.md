@@ -14,6 +14,7 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 | V0.3.4-src | Fundament: dasselbe Spiel, aus 36 Modulen in `src/` gebaut, mit Regressions-Gate (`npm test`) | `Wickwood_V0.3.4-src/TESTBERICHT.md` |
 | V0.3.5 | Klang 1, auf deinen Wunsch vor dem Look: Wind, Grillen, Wasser, Mühle, Hühner, Frösche, Flügelschläge, Landen nach Untergrund, Schritte, Greifen, Nest, Schlüssel, Fuchs, Eulenruf, Heimkehr. Alles im Browser erzeugt, ohne Sounddateien. Ton startet mit dem Spiel, „Ton aus“ wird gemerkt. | `Wickwood_V0.3.5/TESTBERICHT.md` |
 | V0.3.6 | Look 1: Mondschatten von Häusern, Bäumen und Hügeln, Kontaktschatten unter Eule, Figuren und Gegenständen, sanftes Leuchten (Bloom) auf Fenstern, Laternen, Glühwürmchen und Mond, Mondhof, Vignette, Farbflecken im Gelände, weicher Rauch, kleinere Mäuse, neue Eule (glatt, geschichtete Rückenfedern, gebänderte Flügel und Schwanz, gestreifte Brust). Spielverhalten unverändert. | `Wickwood_V0.3.6/TESTBERICHT.md` |
+| V0.3.7 | Schimmerblume, auf deinen Wunsch vor V0.4: eine Regenbogenblume vor dem Eingang des alten Baums. Wer sie im Flug trägt, streut Glitzer und Seifenblasen, die langsam zu Boden fallen und liegen bleiben (bis zum Neuladen). Sonst ist das Spiel unverändert. | `Wickwood_V0.3.7/TESTBERICHT.md` |
 
 ## Übersicht
 
@@ -23,6 +24,7 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 | 2 | ~~V0.3.4~~ | ~~Nachgewiesene Fehler beheben~~ | erledigt am 11.12.2026, siehe oben | – |
 | 3 | ~~V0.3.5 „Klang 1“~~ | ~~Klänge und Hintergrund~~ | erledigt am 12.12.2026, siehe oben | dein Urteil nach dem Hören (Hörproben-Seite und im Spiel) |
 | 4 | ~~V0.3.6 „Look 1“~~ | ~~Licht, Schatten, Eule~~ | erledigt am 12.12.2026, siehe oben | von dir abgenommen am 12.12.2026 („ist ok“) |
+| 4b | ~~V0.3.7 „Schimmerblume“~~ | ~~Blume mit Glitzer- und Blasenspur~~ | erledigt am 12.12.2026, siehe oben | dein Urteil auf dem Handy: Aussehen, Menge, flüssig? |
 | 5 | V0.4 | Gameplay Discovery | Eine spielbare Nacht (Konzept „Nachtbote“) | Go/No-Go für das Konzept |
 | 6 | V0.5 | Identität und Progression | Mehrere Nächte, Beziehungen, das Nest als Spiegel | Umfang für die Produktion |
 | 7 | V0.6 „Look 2“ | Welt und Optik ausbauen | Vegetation, Landmarken, Ersatz der Platzhalter, Klang 2 (Musik, Stimmen der Bewohner) | Inhalt für V1.0 |
@@ -94,6 +96,18 @@ Alle Punkte gelten unabhängig vom späteren Spielkonzept: Dorf, Baum und Eule b
 - 60 FPS bei 4-facher CPU-Drosselung; Renderzeit auf deinem Handy höchstens 8 ms (gemessen per Chrome Remote Debugging)
 - Ladezeit höchstens 20 % länger
 - alle Bewegungs- und Interaktionstests unverändert grün
+
+## 4b · V0.3.7 „Schimmerblume“ (erledigt am 12.12.2026)
+
+Dein Wunsch vom 12.12.2026, eingeschoben vor V0.4. Plan und Entscheidungen: [`PLAN_SCHIMMERBLUME.md`](PLAN_SCHIMMERBLUME.md).
+
+- Die Blume steht vor dem Eingang des alten Baums und ist ein Fundstück wie die anderen: greifen, tragen, fallen
+  lassen, ins Nest legen. Im Look 1 wandern ihre Farben durch den Regenbogen.
+- Solange die Eule sie im Flug trägt, entstehen Glitzer und Seifenblasen (mehr beim Flügelschlag). Sie fallen langsam
+  auf Boden, Dächer, Felsen oder Wasser und bleiben liegen. Höchstens 6000 Glitzer und 400 Blasen; danach verblassen die
+  ältesten.
+- Nach dem Neuladen ist die Spur weg (deine Entscheidung). Spielstand und Spielverhalten sind sonst unverändert.
+- **Offen für dich:** Gefällt dir die Blume und die Spur auf dem Handy, und läuft es flüssig?
 
 ## 5 · V0.4 – Gameplay Discovery („Der Nachtbote“, nach deiner Konzeptentscheidung)
 

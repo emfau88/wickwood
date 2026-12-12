@@ -1,0 +1,139 @@
+{
+ "flower": {
+  "id": "flower",
+  "name": "Schimmerblume",
+  "pos": [
+   -25,
+   5.1301408651562115,
+   27.5
+  ],
+  "stored": false,
+  "returned": false,
+  "carried": false,
+  "fall": false,
+  "support": "Boden",
+  "supportY": 5.1301408651562115,
+  "inside": false,
+  "tree": 8.077747210701757
+ },
+ "only": {
+  "withoutFlower": [
+   0,
+   0
+  ],
+  "grabbed": true,
+  "perched": [
+   0,
+   0
+  ],
+  "stillPerched": true,
+  "stillHeld": "flower",
+  "glide": [
+   79,
+   6
+  ],
+  "flap": [
+   120,
+   7
+  ],
+  "flapLow": [
+   60,
+   3
+  ]
+ },
+ "flight": {
+  "held": "flower",
+  "counts": [
+   835,
+   53
+  ],
+  "pos": [
+   -16.3383122600034,
+   17.70929080752083,
+   -73.30538097855653
+  ],
+  "t": 22.99999999999999
+ },
+ "landing": {
+  "n": 888,
+  "maxErr": 0.0000013060849972656996,
+  "surfaces": {
+   "Boden": 800,
+   "Dach": 86,
+   "Fels": 2
+  },
+  "nBad": 0,
+  "bad": [],
+  "same": true,
+  "heldAfter": null
+ },
+ "cap": {
+  "grabbed": true,
+  "kinds": [
+   {
+    "name": "glitter",
+    "total": 8635,
+    "cap": 6000,
+    "head": 2635
+   },
+   {
+    "name": "bubble",
+    "total": 508,
+    "cap": 400,
+    "head": 108
+   }
+  ]
+ },
+ "same": {
+  "heldA": "flower",
+  "heldB": null,
+  "featherA": true,
+  "featherB": true,
+  "flown": true,
+  "nest": true
+ },
+ "nest": {
+  "grabbed": true,
+  "made": [
+   224,
+   13
+  ],
+  "stored": true,
+  "angle": 0.6283185307179598,
+  "r": 1.0500000000000014,
+  "feather": [
+   -28.329467844093696,
+   14.241237232353617,
+   36.1171745149071
+  ]
+ },
+ "reload": {
+  "totals": [
+   0,
+   0
+  ],
+  "flower": {
+   "id": "flower",
+   "name": "Schimmerblume",
+   "pos": [
+    -26.630532155906305,
+    14.241237232353617,
+    36.1171745149071
+   ],
+   "stored": true,
+   "returned": false,
+   "carried": false,
+   "fall": false
+  },
+  "version": 1,
+  "ids": [
+   "key",
+   "gem",
+   "feather",
+   "coin",
+   "gem2",
+   "flower"
+  ]
+ },
+ "errors": []
+}

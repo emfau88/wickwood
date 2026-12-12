@@ -1,6 +1,6 @@
-# Quelltext (Stand V0.3.6)
+# Quelltext (Stand V0.3.7)
 
-Das Spiel besteht aus 41 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
+Das Spiel besteht aus 44 ES-Modulen. `npm run build` (`node tools/build.js`) bündelt sie mit esbuild zu einer einzigen
 HTML-Datei, die offline läuft und nichts nachlädt:
 
 - `dist/wickwood.html` ist die Auslieferung. Sie enthält den Test-Zugang (`debug/testhook.js`) und 6 Zeitmarken
@@ -25,10 +25,10 @@ Ein Modul importiert nur aus seiner eigenen oder einer tieferen Schicht. `tools/
 | Schicht | Ordner | Inhalt |
 |---|---|---|
 | 0 | `core/` | `config` (Tuning `CONFIG` mit Stammform `CONFIG.tree`, Farbpalette `PALETTE`), `math`, `color`, `rng` (die Welt-Zufallsfolge), `dom`, `text` (`fill()` für Platzhalter), `events` (Spielereignisse für Zuhörer wie den Ton: `on`, `emit`) |
-| 1 | `render/` | `gl` (Kontext), `program` (Welt-Shader in zwei Looks, Uniforms `u`), `mesh` (auch Farben je Ecke), `geometry` (box, ell, tube, Landeflächen), `draw` (+ Zähler `metrics`), `post` (Himmel, Bloom, Vignette), `shadow` (Mondschatten), `shaders/` |
+| 1 | `render/` | `gl` (Kontext), `program` (Welt-Shader in zwei Looks, Uniforms `u`), `mesh` (auch Farben je Ecke), `geometry` (box, ell, tube, Landeflächen), `draw` (+ Zähler `metrics`), `post` (Himmel, Bloom, Vignette), `shadow` (Mondschatten), `sparkles` (Glitzer und Blasen, Instancing), `shaders/` |
 | 2 | `world/`, `owl/` | Fabriken: `world/index` (Gelände, Fluss, Dorf, Baum, Natur, Himmel, Kollisionskörper), `world/chunks` (GPU-Upload, Kollisionsraster), `world/effects` (Glühwürmchen, Rauch), `owl/model` (Eule V0.3.4), `owl/look1` (Eule Look 1, ohne Welt-Zufall) |
 | 3 | `sim/` | `state` (flight, camera, input, runtime, graphics, ui, anim), `collision`, `flight` (inkl. Heimkehr `reset`), `camera`, `notify` (`toast`) |
-| 4 | `living/` | Dorfbewohner, Tiere, Gegenstände, Spielstand `wickwood.living.v1` |
+| 4 | `living/` | Dorfbewohner, Tiere, Gegenstände, Spielstand `wickwood.living.v1`; `flower` (Modell der Schimmerblume), `sparkles` (Glitzer und Blasen entstehen lassen, Landepunkt) |
 | 5 | `view/`, `ui/` | `view/scene`, `view/owl`, `view/resize`; `ui/hud`, `ui/input`, `ui/audio` (Ton: Hintergrund, Ereignisse, Ein/Aus), `ui/sounds` (alle Klänge als Rezepte, ohne Spielzustand), `ui/diagnostics` |
 | 6 | `main.js`, `debug/` | Startreihenfolge und Frame-Ablauf; Test-Zugang und Zeitmarken |
 | – | `content/` | nur Daten, importiert nichts; nutzbar ab Schicht 2: `locations` (Orte), `village` (Häuser, Laternen, Wege), `residents` (Bewohner mit Routen, Hühnerhof), `items` (Gegenstände), `texts.de` (alle Spielertexte, die das Spiel schreibt) |
@@ -110,5 +110,29 @@ sie hier nachziehen (Kommentar im Shader).
 - **Qualität Niedrig:** ohne Nachbearbeitung und Mondschatten; Kontaktschatten, Rauch und neue Eule bleiben.
 - **Rückfall:** Klappt die Nachbearbeitung oder die Schattenkarte auf einem Gerät nicht, meldet das Spiel das einmal
   in der Konsole und zeichnet ohne sie weiter. `window.__wickwood.look` zeigt, was aktiv ist.
+
+## Schimmerblume (ab V0.3.7)
+
+- **Fundstück:** `content/items.js` hat die Blume als sechsten Eintrag (Typ `flower`), vor dem Eingang des alten Baums.
+  Neue Fundstücke kommen ans Ende der Liste: Der Platz in der Liste ist der Platz im Nest (`nestAngle` in
+  `living/index.js`; die ersten fünf behalten ihre Plätze aus V0.3.4). Das Modell baut `living/flower.js` aus Stiel,
+  Blättern, zwei Kränzen gewölbter Blütenblätter und Staubgefäßen, ohne Welt-Zufall.
+- **Schimmer:** Im Look 1 zeichnet der Welt-Shader die Blüte als Art 5 (`shimmer()` in `shaders/lib/look.glsl`). Der
+  Farbton wandert mit Zeit, Lage und Blickwinkel, und die Blüte leuchtet leicht im Bloom. Im alten Look hat jedes
+  Blütenblatt eine feste Farbe.
+- **Glitzer und Blasen:** `living/sparkles.js` erzeugt sie, solange die Eule mit der Blume fliegt: mehr beim
+  Flügelschlag, auf „Niedrig“ halb so viele. Jedes Teilchen ist beim Entstehen fertig berechnet: Start, Landepunkt,
+  Startzeit und Falldauer. Der Landepunkt ist die Fläche darunter (`walkSupport` mit Wasser, sonst
+  `physicalSurface`). Wo ein Teilchen gerade ist, rechnet der Vertex-Shader aus `runtime.simTime` (`render/sparkles.js`,
+  `shaders/sparkle.*.glsl`); die CPU rechnet nach dem Entstehen nichts mehr.
+  - Je Art ein Ringpuffer: 6000 Glitzer, 400 Blasen. Ist er voll, verblassen die ältesten.
+  - Hochgeladen werden nur neue Teilchen.
+  - Je Art ein Zeichenaufruf (Instancing).
+- **Nicht gespeichert:** Nach dem Neuladen ist die Spur weg. Der Spielstand merkt sich nur die Blume selbst, wie jedes
+  Fundstück.
+- **Zufall:** ein zustandsloser Hash aus der Teilchennummer, nichts aus der Welt- oder einer anderen Folge. Bewohner und
+  Tiere laufen mit und ohne Blume gleich (t20).
+- **Tests:** Mit Testschalter und `window.__WW_FLOWER__ = false` vor dem Laden lässt das Spiel die Blume weg.
+  `tests/lib.js` tut das für alle Tests außer t20; so bleiben die Vergleiche mit V0.3.4 gültig.
 
 Den Umbau beschreibt `ARCHITEKTUR_PLAN.md` (7c und 7d später).

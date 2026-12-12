@@ -176,5 +176,11 @@ export const PALETTE = deepFreeze({
     coinFace: 'f3d48f',
     targetRing: 'ffde92',
     marker: 'f5d6a0',
+    // shimmer flower: stem, leaves, glowing core, the sparks around it, and one colour per petal
+    flowerStem: '4f8a5a',
+    flowerLeaf: '63a86c',
+    flowerCore: 'fff3cf',
+    flowerSpark: 'fff7e0',
+    flowerPetals: ['ff9cc4', 'ffc38a', 'fff29a', '9df2bd', '96d6ff', 'c3a6ff', 'ffa3e6', 'a6fff1'],
   },
 });

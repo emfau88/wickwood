@@ -2,6 +2,9 @@
 //   node tests/perf.js               Referenz, Build, Referenz, Build (2 Laeufe je Ziel, etwa 5 min)   (npm run test:perf)
 //   node tests/perf.js --rounds 3    3 Laeufe je Ziel
 //   node tests/perf.js --self        Referenz gegen Referenz: zeigt, wie stark die Messung von selbst streut
+//   node tests/perf.js --blume       der Build fliegt die Route mit der Schimmerblume in den Krallen (Glitzer und Blasen)
+//   node tests/perf.js --ref Wickwood_V0.3.6/wickwood_v0.3.6.html   andere Referenz; ab V0.3.6 hat die Auslieferung den
+//                                    Test-Zugang eingebaut und wird so gemessen, aeltere bekommen ihn aus ref-instrument.js
 // Szenario phone_cpu4x_vsync aus audit/tests/t6_perf.js: 915x412, DPR 2,625, CPU 4x gedrosselt, Autopilot-Route etwa 65 s.
 // Eine Huelle um requestAnimationFrame misst die JavaScript-Zeit jedes Spiel-Frames; am Spielcode aendert sich nichts.
 // Referenz = V0.3.4 mit Test-Zugang aus ref-instrument.js, Build = dist/wickwood.html mit Testschalter (lib.js); beide setzen
@@ -9,14 +12,17 @@
 // Ergebnis: Tabelle hier, alle Werte in tests/out/perf.json. Kein Bestanden/Durchgefallen: die Schwelle folgt erst aus --self-Laeufen.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
-const { chromium, sleep, withSound } = require('./lib');
+const { chromium, sleep, withSound, withFlower } = require('./lib');
 // Ab V0.3.5 mit Ton wie bei einem Spieler: der Build spielt Klaenge, die Referenz V0.3.4 hat keine beim Start.
-// Der Unterschied zeigt also, was der Ton kostet.
+// Der Unterschied zeigt also, was der Ton kostet. Ab V0.3.7 ebenso mit der Schimmerblume am alten Baum.
 withSound();
+withFlower();
 
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), WORK = path.join(OUT, 'perf');
-const REFERENCE = path.join(ROOT, 'Wickwood_V0.3.4', 'wickwood_v0.3.4.html');
-const argv = process.argv.slice(2), self = argv.includes('--self');
+const argv = process.argv.slice(2), fi = argv.indexOf('--ref');
+const REFERENCE = fi >= 0 ? path.resolve(argv[fi + 1]) : path.join(ROOT, 'Wickwood_V0.3.4', 'wickwood_v0.3.4.html');
+const HOOKED = fs.readFileSync(REFERENCE, 'utf8').includes('__WW_TEST__');
+const self = argv.includes('--self'), blume = argv.includes('--blume');
 const ri = argv.indexOf('--rounds'), rounds = ri >= 0 ? Number(argv[ri + 1]) : 2;
 if (!Number.isInteger(rounds) || rounds < 1) { console.error('--rounds braucht eine ganze Zahl ab 1'); process.exit(2); }
 const SCENARIO = { name: 'phone_cpu4x_vsync', viewport: { width: 915, height: 412 }, dpr: 2.625, throttle: 4, routeTimeoutMs: 75000 };
@@ -51,6 +57,20 @@ const AUTOPILOT = () => {
   tick.__ap = true;
   requestAnimationFrame(tick);
 };
+// --blume: vor der Route die Schimmerblume greifen (aus der Luft neben ihr), dann traegt die Eule sie die ganze Route
+const GRAB = () => {
+  const w = window.__ww, F = w.flight, L = w.Living, it = L.state.items.find(i => i.id === 'flower');
+  if (!it) return false;
+  const yawTo = (a, b) => Math.atan2(b[0] - a[0], -(b[2] - a[2]));
+  for (let k = 0; k < 12; k++) for (const hh of [0.6, 1.2]) {
+    const a = (k / 12) * 6.283, p = [it.pos[0] + Math.cos(a) * 1.2, it.pos[1] + hh, it.pos[2] + Math.sin(a) * 1.2];
+    if (w.solid(p)) continue;
+    Object.assign(F, { pos: p, yaw: yawTo(p, it.pos), pitch: 0, bank: 0, speed: 0, perched: false, landTarget: null, autoLand: false });
+    L.update(1 / 60);
+    if (L.state.nearest === 'flower') { L.interact(); return L.state.held === 'flower'; }
+  }
+  return false;
+};
 const q = (s, p) => s[Math.min(s.length - 1, Math.floor(s.length * p))];
 const r2 = v => Math.round(v * 100) / 100;
 function stats(a) {
@@ -58,7 +78,7 @@ function stats(a) {
   return { n: s.length, p50: r2(q(s, 0.5)), p95: r2(q(s, 0.95)), p99: r2(q(s, 0.99)), max: r2(s.at(-1)), over20pct: r2(a.filter(v => v > 20).length / a.length * 100) };
 }
 
-async function measure(file) {
+async function measure(file, grab) {
   const browser = await chromium.launch({ headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
   try {
     const ctx = await browser.newContext({ viewport: SCENARIO.viewport, deviceScaleFactor: SCENARIO.dpr, isMobile: true, hasTouch: true });
@@ -72,14 +92,18 @@ async function measure(file) {
     await page.waitForFunction(() => window.__ww, null, { timeout: 120000 });
     const loadMs = Date.now() - t0;
     const marks = await page.evaluate(() => Object.fromEntries(performance.getEntriesByType('mark').map(e => [e.name, e.startTime])));
-    await page.click('#start'); await page.evaluate(AUTOPILOT); await sleep(1500);
+    await page.click('#start');
+    const grabbed = grab ? await page.evaluate(GRAB) : null;
+    await page.evaluate(AUTOPILOT); await sleep(1500);
     await page.evaluate(() => { const P = window.__perf; P.js = []; P.iv = []; P.t0 = performance.now(); P.on = true; });
     const tr = Date.now();
     while (!(await page.evaluate(() => window.__ap.done)) && Date.now() - tr < SCENARIO.routeTimeoutMs) await sleep(1000);
     const r = await page.evaluate(() => {
       const P = window.__perf; P.on = false; P.t1 = performance.now();
       const long = P.long.filter(([s]) => s >= P.t0 && s <= P.t1);
-      return { js: P.js, iv: P.iv, long: long.length, longMs: long.reduce((a, l) => a + l[1], 0), ap: window.__ap };
+      const L = window.__ww.Living, sp = L.sparkles && L.sparkles.kinds;
+      return { js: P.js, iv: P.iv, long: long.length, longMs: long.reduce((a, l) => a + l[1], 0), ap: window.__ap,
+        held: L.state.held, particles: sp ? sp.map(k => k.name + ' ' + k.total + (k.total > k.cap ? ' (liegen ' + k.cap + ')' : '')).join(', ') : null };
     });
     const sumIv = r.iv.reduce((a, b) => a + b, 0);
     return {
@@ -88,6 +112,7 @@ async function measure(file) {
       loadMs, worldGenMs: Math.round(marks['ww:living1'] - marks['ww:start']),
       createWorldMs: Math.round(marks['ww:world1'] - marks['ww:world0']), chunksMs: Math.round(marks['ww:chunks1'] - marks['ww:owl1']),
       route: r.ap.idx + '/' + r.ap.of, routeDone: r.ap.done, pageErrors: errors,
+      ...(grab ? { grabbed, heldAtEnd: r.held, particles: r.particles } : {}),
     };
   } finally { await browser.close(); }
 }
@@ -102,9 +127,11 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
   const IDLE = 'Der Rechner muss waehrenddessen ruhig sein: keine anderen Tests, Builds, Downloads oder Videos; Netzteil angeschlossen.';
   console.log('Leistung im Wechsel, Szenario ' + SCENARIO.name + ' (915x412, DPR 2,625, CPU 4x, Autopilot ~65 s), ' + rounds + ' Lauf/Laeufe je Ziel.\n' + IDLE);
   fs.rmSync(WORK, { recursive: true, force: true });
-  const prep = spawnSync(process.execPath, [path.join(__dirname, 'ref-instrument.js'), REFERENCE, path.join(WORK, 'ref')], { encoding: 'utf8' });
-  if (prep.status !== 0) { console.error('Referenz vorbereiten fehlgeschlagen:\n' + prep.stdout + prep.stderr); process.exit(1); }
-  const targets = [{ label: 'ref', file: path.join(WORK, 'ref', 'inst.html') }];
+  if (!HOOKED) {
+    const prep = spawnSync(process.execPath, [path.join(__dirname, 'ref-instrument.js'), REFERENCE, path.join(WORK, 'ref')], { encoding: 'utf8' });
+    if (prep.status !== 0) { console.error('Referenz vorbereiten fehlgeschlagen:\n' + prep.stdout + prep.stderr); process.exit(1); }
+  }
+  const targets = [{ label: 'ref', file: HOOKED ? REFERENCE : path.join(WORK, 'ref', 'inst.html') }];
   if (self) targets.push({ label: 'ref2', file: targets[0].file });
   else {
     const b = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'build.js')], { cwd: ROOT, encoding: 'utf8' });
@@ -113,7 +140,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
   }
   const probe = await chromium.launch({ headless: true }), browserVersion = probe.version(); await probe.close();
   const result = {
-    note: IDLE, mode: self ? 'self (Referenz gegen Referenz)' : 'Referenz gegen Build', scenario: SCENARIO, rounds,
+    note: IDLE, mode: self ? 'self (Referenz gegen Referenz)' : 'Referenz gegen Build' + (blume ? ', Build mit der Schimmerblume in den Krallen' : ''), scenario: SCENARIO, rounds,
     targets: Object.fromEntries(targets.map(t => [t.label, path.relative(ROOT, t.file).replace(/\\/g, '/')])),
     machine: { cpu: os.cpus()[0].model.trim(),cores: os.cpus().length, ramGB: Math.round(os.totalmem() / 2 ** 30), platform: os.platform() + ' ' + os.release(), node: process.version, chromium: browserVersion },
     started: new Date().toISOString(), runs: [],
@@ -122,9 +149,9 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
   for (let round = 1; round <= rounds; round++) {
     for (const t of targets) {
       process.stdout.write('Lauf ' + t.label + ' #' + round + ' ... ');
-      const m = await measure(t.file);
+      const m = await measure(t.file, blume && t.label === 'build');
       result.runs.push({ target: t.label, round, ...m }); save();
-      console.log(m.fpsMean + ' FPS, JS p95 ' + m.jsPerFrame.p95 + ' ms, Route ' + m.route + (m.pageErrors.length ? ', FEHLER: ' + m.pageErrors.join(' | ') : ''));
+      console.log(m.fpsMean + ' FPS, JS p95 ' + m.jsPerFrame.p95 + ' ms, Route ' + m.route + (m.particles ? ', Blume ' + (m.grabbed && m.heldAtEnd === 'flower' ? 'getragen' : 'NICHT getragen') + ', ' + m.particles : '') + (m.pageErrors.length ? ', FEHLER: ' + m.pageErrors.join(' | ') : ''));
     }
   }
   result.median = {};
@@ -146,7 +173,7 @@ const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >>
   line(targets[1].label + ' - ' + targets[0].label, COLS.map(([k]) => result.delta[k]));
   console.log('\nFPS = mittlere Bildrate · Int = Frame-Abstand in ms · JS = JavaScript pro Frame in ms · Long = Long Tasks waehrend der Route'
     + ' · Laden = bis Test-Zugang bereit, ms · Welt = ww:start bis ww:living1, ms');
-  const bad = result.runs.filter(r => !r.routeDone || r.pageErrors.length);
+  const bad = result.runs.filter(r => !r.routeDone || r.pageErrors.length || (r.particles && !(r.grabbed && r.heldAtEnd === 'flower')));
   if (bad.length) console.log('UNGUELTIG: ' + bad.map(r => r.target + ' #' + r.round + (r.routeDone ? ' Seitenfehler' : ' Route nicht beendet')).join(', '));
   console.log('Alle Werte: tests/out/perf.json. ' + IDLE);
   process.exit(bad.length ? 1 : 0);

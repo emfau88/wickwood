@@ -1,24 +1,29 @@
-// renderWorld(): sky, world chunks, water, mill wheel, fireflies, smoke. finishFrame(): Look 1 smoke and post pass.
+// renderWorld(): sky, world chunks, water, mill wheel, fireflies, smoke. finishFrame(): Look 1 smoke, glitter and soap
+// bubbles from the shimmer flower (V0.3.7, any look, only once there are some), Look 1 post pass.
 // The look of a frame: graphics.look 0 draws exactly as V0.3.4; 1 (V0.3.6) adds moon and contact shadows, soft smoke
 // and, unless quality is Low, the post pass with sky, moon halo, bloom and vignette (render/post.js).
-// Layer 5 (view). Owns no state (frameLook and framePost only carry the look from renderWorld to finishFrame).
+// Layer 5 (view). Owns no state (frameLook, framePost and frameView only carry the frame from renderWorld to
+// finishFrame).
 // World RNG: no.
 
 import { CONFIG } from '../core/config.js';
-import { I, MM, PI, RX, T, clamp, dot, len, look, norm, persp, sub } from '../core/math.js';
+import { I, MM, PI, RX, T, clamp, cross, dot, len, look, norm, persp, sub } from '../core/math.js';
 import { Living } from '../living/index.js';
+import { FLOATS, sparkleCount, sparkles } from '../living/sparkles.js';
 import { draw, metrics } from '../render/draw.js';
 import { canvas, gl } from '../render/gl.js';
 import { beginPost, endPost, post } from '../render/post.js';
 import { prog, selectWorld, u } from '../render/program.js';
 import { shadow } from '../render/shadow.js';
+import { drawSparkles } from '../render/sparkles.js';
 import { camera, flight, graphics, runtime } from '../sim/state.js';
 import { decoChunks, skyMesh, waterChunks, worldChunks } from '../world/chunks.js';
 import { fireMesh, flies, smokeMesh, softSmokeMesh } from '../world/effects.js';
 import { houses, wheelMesh, wy2 } from '../world/index.js';
 
 let frameLook = 0,
-  framePost = false;
+  framePost = false,
+  frameView = null;
 const casterData = new Float32Array(48);
 
 // Moon centre and radius in canvas pixels for the halo, or null if it is behind the camera. The sky moves with the
@@ -55,6 +60,16 @@ export function renderWorld(target) {
     persp(fov, canvas.width / canvas.height, CONFIG.camera.near, CONFIG.camera.far),
     look(camera.cam, target),
   );
+  const ahead = norm(sub(target, camera.cam)),
+    side = norm(cross(ahead, [0, 1, 0]));
+  frameView = {
+    vp,
+    eye: camera.cam,
+    right: side,
+    up: cross(side, ahead),
+    tm: runtime.simTime,
+    focal: canvas.height / 2 / Math.tan(fov / 2),
+  };
   frameLook = selectWorld(graphics.look);
   framePost = frameLook === 1 && post.ready && graphics.quality !== 1;
   if (framePost && !beginPost(moonOnScreen(vp, fov))) framePost = false;
@@ -119,9 +134,19 @@ export function renderWorld(target) {
   }
 }
 
-// Look 1: soft chimney smoke (see-through, so after everything solid), then the post pass. Nothing in look 0.
+// See-through things after everything solid: Look 1 soft chimney smoke, then glitter and bubbles; then the post pass.
+// In look 0 without glitter nothing happens here.
 export function finishFrame() {
-  if (!frameLook) return;
+  if (frameLook) smoke();
+  if (frameView && drawSparkles(sparkles.kinds, FLOATS, sparkleCount, { ...frameView, post: framePost }))
+    gl.useProgram(prog);
+  if (framePost) {
+    endPost();
+    gl.useProgram(prog);
+  }
+}
+
+function smoke() {
   gl.uniform1i(u.kind, 4);
   gl.enable(gl.BLEND);
   // colour over the picture; the canvas alpha keeps the glow mask (post pass) or becomes coverage (no post pass)
@@ -151,8 +176,4 @@ export function finishFrame() {
   }
   gl.depthMask(true);
   gl.disable(gl.BLEND);
-  if (framePost) {
-    endPost();
-    gl.useProgram(prog);
-  }
 }

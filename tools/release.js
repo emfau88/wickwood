@@ -86,5 +86,5 @@ if (dry) {
 fs.writeFileSync(FROZEN, frozenJson(frozen));
 console.log('\ntools/frozen.json ergaenzt um ' + htmlRel + ' und ' + zipName + '.');
 if (runNode('tools/check-frozen.js') !== 0) fail('check-frozen meldet eine Abweichung.');
-console.log('\nRELEASE ' + version + ' fertig. Noch von Hand: Link auf der Startseite index.html und in README.md, Testbericht in ' + dirName
+console.log('\nRELEASE ' + version + ' fertig. Noch von Hand: Link auf der Startseite index.html, in README.md und in spielen/index.html (fester Link zur besten Version), Testbericht in ' + dirName
   + '/, dann ' + dirName + '/, ' + zipName + ' und tools/frozen.json committen.');

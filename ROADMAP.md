@@ -28,7 +28,7 @@ Grundregel: Jeder Schritt endet mit einer spielbaren HTML-Datei plus ZIP, Vorher
 | 4 | ~~V0.3.6 „Look 1“~~ | ~~Licht, Schatten, Eule~~ | erledigt am 12.12.2026, siehe oben | von dir abgenommen am 12.12.2026 („ist ok“) |
 | 4b | ~~V0.3.7 „Schimmerblume“~~ | ~~Blume mit Glitzer- und Blasenspur~~ | erledigt am 12.12.2026, siehe oben | dein Urteil auf dem Handy: Aussehen, Menge, flüssig? |
 | 4c | ~~V0.3.8 „Lavablume“~~ | ~~Blume mit Lavatropfen, Pfützen, Dampf~~ | erledigt am 12.12.2026, siehe unten | dein Urteil: „gar nicht spektakulär“ |
-| 4c2 | ~~V0.3.9 „Lavaschweif“~~ | ~~Feuerschweif, viel mehr Tropfen, glühende Spur am Boden~~ | erledigt am 12.12.2026, siehe unten | dein Urteil auf dem Handy |
+| 4c2 | ~~V0.3.9 „Lavaschweif“~~ | ~~Feuerschweif, viel mehr Tropfen, glühende Spur am Boden~~ | erledigt am 12.12.2026, siehe unten | dein Urteil: „gefällt mir“ |
 | 4d | V0.3.10 „Feuer 1: Häuser“ | Häuser brennen, Feuer springt über, Einsturz, Ruinen | ein Dorf, das abbrennen kann | dein Urteil auf dem Handy |
 | 4e | V0.3.11 „Feuer 2: Bäume“ | Bäume brennen, Funkenflug in den Wald, Grenzen | ein Wald, der brennen kann | dein Urteil auf dem Handy |
 | 4f | V0.3.12 „Feuer 3: Bewohner und Tiere“ | Flucht, Verbrennen, Folgen | Bewohner und Tiere fliehen oder verbrennen | dein Urteil auf dem Handy |
@@ -131,7 +131,8 @@ verbrennen, Häuser und Bäume brennen, Lava schadet der Eule nicht.
 - **V0.3.9 „Lavaschweif“ (erledigt am 12.12.2026):** hinter der Blüte ein Feuerschweif aus Flammen (40 bis 80 je
   Sekunde) und Glutfunken (90 bis 220), die in der Luft vergehen. Dazu 10 bis 24 Tropfen je Sekunde statt 2,5 bis 7;
   die Lachen sind größer und glühen etwa eine Minute, sodass am Boden eine glühende Spur bleibt.
-  - **Offen für dich:** Gefällt dir der Schweif auf dem Handy, und läuft es flüssig?
+  - **Dein Urteil (12.12.2026):** „ja gefällt mir“. Seitdem steht V0.3.9 auf der Startseite und im README als beste
+    Version; der feste Link `https://emfau88.github.io/wickwood/spielen/` führt immer zur besten Version.
   - **Vor V0.3.10 zu klären:** Bei so vielen Tropfen trifft ein Flug übers Dorf viele Dächer. Zündet jeder Tropfen auf
     einem Dach oder nur manche?
 - **V0.3.10 „Feuer 1: Häuser“:** Häuser fangen Feuer, das Feuer springt von Haus zu Haus, Einsturz, Ruinen.

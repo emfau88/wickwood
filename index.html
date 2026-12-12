@@ -15,6 +15,14 @@
   a.alt{display:block;margin:10px auto;padding:13px 18px;border-radius:12px;border:1px solid #5b6f8f;color:#e9e2cf;text-decoration:none;font:15px/1.3 system-ui,sans-serif;background:rgba(10,20,40,.35)}
   small,.note{display:block;font:13px/1.5 system-ui,sans-serif;color:#aab6c8}
   .note{margin-top:26px;text-align:left;background:rgba(5,12,28,.45);border-radius:12px;padding:12px 16px}
+  .best{margin:26px auto 0;padding:16px 16px 14px;border:2px solid #e6c27e;border-radius:18px;background:rgba(230,194,126,.10);box-shadow:0 0 28px rgba(230,194,126,.25)}
+  .badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#f2d9a0;color:#1b1a1f;font:800 12px/1.2 system-ui,sans-serif;letter-spacing:.14em}
+  .best a.play{margin:14px auto 10px;font-size:20px}
+  .best a.play span{display:block;margin-top:6px;font:600 14px/1.2 system-ui,sans-serif;letter-spacing:.04em}
+  .best small{margin-top:2px}
+  details.old{margin-top:26px;text-align:left}
+  details.old summary{cursor:pointer;padding:13px 18px;border-radius:12px;border:1px solid #3e4f6b;color:#aab6c8;font:15px/1.3 system-ui,sans-serif;background:rgba(10,20,40,.35)}
+  details.old a.alt{opacity:.8;font-size:14px}
 </style>
 </head>
 <body>
@@ -22,24 +30,31 @@
   <div class="eyebrow">EIN NÄCHTLICHES MÄRCHEN</div>
   <h1>WICKWOOD</h1>
   <p>Unter dem uralten Baum schläft ein Dorf. Über seinen Dächern gehört die Nacht dir.</p>
-  <a class="play" href="Wickwood_V0.3.9/wickwood_v0.3.9.html">NACHTFLUG STARTEN · V0.3.9</a>
-  <a class="alt" href="Wickwood_V0.3.8/wickwood_v0.3.8.html">V0.3.8 · Lavablume ohne Schweif, zum Vergleich</a>
-  <a class="alt" href="Wickwood_V0.3.7/wickwood_v0.3.7.html">V0.3.7 · Schimmerblume ohne Lavablume, zum Vergleich</a>
-  <a class="alt" href="Wickwood_V0.3.6/wickwood_v0.3.6.html">V0.3.6 · Look 1 ohne Schimmerblume, zum Vergleich</a>
-  <a class="alt" href="Wickwood_V0.3.5/wickwood_v0.3.5.html">V0.3.5 · alter Look, zum Vergleich</a>
-  <a class="alt" href="experimente/klang_v1/klangproben.html">Hörproben · jeder Klang einzeln zum Antippen</a>
-  <a class="alt" href="Wickwood_V0.3.4/wickwood_v0.3.4.html">V0.3.4 · ohne Klang</a>
-  <a class="alt" href="Wickwood_V0.3.4-src/wickwood_v0.3.4-src.html">V0.3.4-src · dasselbe Spiel aus dem neuen Quelltext (Fundament), zum Vergleich mit V0.3.4</a>
-  <a class="alt" href="experimente/hud-test_v1/wickwood_hud-test.html">HUD-Test · drei Varianten zum Umschalten</a>
-  <a class="alt" href="Wickwood_V0.3.3/wickwood_v0.3.3.html">V0.3.3 · neuer Farblook, noch ohne Fehlerbehebungen</a>
-  <a class="alt" href="Wickwood_V0.3.2/wickwood_v0.3.2.html">V0.3.2 · Referenz mit altem Farblook</a>
-  <a class="alt" href="Wickwood_V0.3.9.zip">Offline-Version herunterladen (ZIP)</a>
-  <a class="alt" href="https://github.com/emfau88/wickwood">Projekt auf GitHub</a>
+  <div class="best">
+    <div class="badge">★ BESTE VERSION · EMPFOHLEN</div>
+    <a class="play" href="Wickwood_V0.3.9/wickwood_v0.3.9.html">NACHTFLUG STARTEN<span>V0.3.9 · Lavaschweif</span></a>
+    <small>Die neueste und beste Version. Zum Merken: <a href="spielen/" style="color:#f2d9a0">emfau88.github.io/wickwood/spielen/</a><br>führt immer zur besten Version.</small>
+    <a class="alt" href="Wickwood_V0.3.9.zip">Beste Version offline (ZIP)</a>
+  </div>
   <div class="note">
     Am besten im Querformat, auf Android in Chrome. Ab V0.3.5 mit Ton: Handy-Lautstärke hoch, „Ton aus“ oben links. Ruckelt V0.3.9, hilft die Qualität „Niedrig“.<br>
     Neu in V0.3.9: Die Lavablume in den Vergessenen Ruinen zieht im Flug einen Feuerschweif hinter sich her und hinterlässt am Boden eine glühende Spur. Die Schimmerblume steht vor dem Eingang des alten Baums.<br>
     Der Spielstand wird im Browser gespeichert. Alle Versionen teilen sich denselben Spielstand. V0.3.4 holt Gegenstände, die in Felsen oder Pfeilern feststeckten, automatisch heraus.
   </div>
+  <details class="old">
+    <summary>Ältere Versionen und Experimente · nur zum Vergleich</summary>
+    <a class="alt" href="Wickwood_V0.3.8/wickwood_v0.3.8.html">V0.3.8 · Lavablume ohne Schweif</a>
+    <a class="alt" href="Wickwood_V0.3.7/wickwood_v0.3.7.html">V0.3.7 · Schimmerblume ohne Lavablume</a>
+    <a class="alt" href="Wickwood_V0.3.6/wickwood_v0.3.6.html">V0.3.6 · Look 1 ohne Schimmerblume</a>
+    <a class="alt" href="Wickwood_V0.3.5/wickwood_v0.3.5.html">V0.3.5 · alter Look</a>
+    <a class="alt" href="experimente/klang_v1/klangproben.html">Hörproben · jeder Klang einzeln zum Antippen</a>
+    <a class="alt" href="Wickwood_V0.3.4/wickwood_v0.3.4.html">V0.3.4 · ohne Klang</a>
+    <a class="alt" href="Wickwood_V0.3.4-src/wickwood_v0.3.4-src.html">V0.3.4-src · dasselbe Spiel aus dem neuen Quelltext (Fundament), zum Vergleich mit V0.3.4</a>
+    <a class="alt" href="experimente/hud-test_v1/wickwood_hud-test.html">HUD-Test · drei Varianten zum Umschalten</a>
+    <a class="alt" href="Wickwood_V0.3.3/wickwood_v0.3.3.html">V0.3.3 · neuer Farblook, noch ohne Fehlerbehebungen</a>
+    <a class="alt" href="Wickwood_V0.3.2/wickwood_v0.3.2.html">V0.3.2 · Referenz mit altem Farblook</a>
+  </details>
+  <a class="alt" href="https://github.com/emfau88/wickwood">Projekt auf GitHub</a>
 </main>
 </body>
 </html>
